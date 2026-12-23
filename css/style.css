@@ -371,7 +371,33 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .about__statement .w.on { color: var(--ink); }
 .about__statement .wm { height: .74em; color: currentColor; vertical-align: -0.02em; }
 
-.stats { margin-top: 18vh; }
+.prox-apps { margin-top: 12vh; padding: 0 var(--pad); }
+.prox-apps__head {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(26, 26, 26, .24); margin-bottom: 24px;
+}
+.prox-apps__sync { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); }
+.prox-apps__sync.is-online { color: var(--ink); }
+.prox-apps__sync.is-online .dot { background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, .2); }
+.prox-apps__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.bot-card {
+  position: relative; padding: 26px 26px 24px; background: var(--paper-2);
+  border: 1px solid rgba(26, 26, 26, .26); border-left: 3px solid var(--accent);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.bot-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--mute); flex-wrap: wrap; }
+.bot-card__status { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--mute); }
+.bot-card__status.is-online { color: #15803D; }
+.bot-card__status.is-online .dot { background: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, .22); }
+.bot-card__status.is-offline { color: var(--mute); }
+.bot-card__status.is-offline .dot { background: #8C8C86; animation: none; }
+.bot-card__title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bot-card__name { margin: 0; font-size: clamp(26px, 2.3vw, 38px); font-weight: 400; letter-spacing: -0.04em; line-height: 1; }
+.bot-card__cmd { padding: 4px 8px; border: 1px solid rgba(26, 26, 26, .28); background: var(--paper); color: var(--ink); font-size: 10.5px; }
+.bot-card__desc { margin: 0; font-size: 14.5px; line-height: 1.5; color: #3F3F3B; }
+.bot-card .tags { margin-top: auto; }
+
+.stats { margin-top: 12vh; }
 .stat-row {
   position: relative; display: grid; grid-template-columns: repeat(8, 1fr); align-items: end;
   padding: 3.4vw var(--pad) 2.6vw; border-top: 1px solid rgba(26, 26, 26, .2);
@@ -499,6 +525,15 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .voice-feed__game { color: var(--mute); font-size: 10px; white-space: nowrap; }
 .voice-feed__cnt { font-size: 11px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .voice-feed__empty { padding: 11px 12px; color: var(--mute); font-size: 10px; }
+.voice-feed__bots {
+  display: flex; flex-wrap: wrap; gap: 8px 16px;
+  padding: 9px 12px; border-top: 1px solid var(--line); background: var(--paper-2); font-size: 10px;
+}
+.voice-feed__bot { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); }
+.voice-feed__bot b { color: var(--ink); font-weight: 600; }
+.voice-feed__bot.is-online { color: #15803D; }
+.voice-feed__bot.is-online .dot { background: #16A34A; box-shadow: 0 0 0 2px rgba(22, 163, 74, .2); }
+.voice-feed__bot.is-offline .dot { background: #8C8C86; animation: none; }
 .globe__stage { grid-column: 4 / 9; position: relative; aspect-ratio: 1 / 1; max-height: 84vh; justify-self: center; width: min(100%, 84vh); border: 1px solid var(--line-soft); color: var(--ink); }
 .globe__stage canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .globe__stage canvas:active { cursor: grabbing; }
@@ -654,6 +689,8 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
   .about__wrap { grid-template-columns: 1fr; gap: 8vh; }
   .about__left, .about__right { grid-column: 1 / -1; padding-right: 0; }
   .about__preview { width: 70%; }
+  .prox-apps__head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .prox-apps__grid { grid-template-columns: 1fr; }
   .stat-row__idx { grid-column: 1 / 9; margin-bottom: 10px; }
   .stat-row__value { grid-column: 1 / 9; font-size: 18vw; }
   .stat-row__label { grid-column: 1 / 9; justify-self: start; text-align: left; margin-top: 12px; }
