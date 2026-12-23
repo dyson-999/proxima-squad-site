@@ -555,15 +555,15 @@
     ctx.font = '600 14px "JetBrains Mono", monospace';
     ctx.fillText("[ CALLSIGN ]", 56, 224);
     ctx.fillStyle = "#FFFFFF";
-    const callsign = (data.name || "NOVA").toUpperCase();
+    const callsign = (data.name || "OUTLAW").toUpperCase();
     ctx.font = '300 84px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(callsign, 52, 314);
 
     // Metadata grid (3 cells)
     const cells = [
       ["MAIN DIVISION", (data.game || "Valorant").toUpperCase()],
-      ["TIER / ROLE", (data.role || "Operator").toUpperCase()],
-      ["REGION HUB", (data.region || "Europe").toUpperCase()]
+      ["OUTLAW RANK", (data.role || "Camp Drifter").toUpperCase()],
+      ["REGION HUB", (data.region || "Sri Lanka (SLT)").toUpperCase()]
     ];
     const cy = 378, ch = 112, cw = (rx - 112) / 3;
     cells.forEach(([k, v], i) => {

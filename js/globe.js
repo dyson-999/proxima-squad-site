@@ -126,7 +126,7 @@
 
       filterBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
       if (hubEl) hubEl.textContent = h.id;
-      const msg = `${h.city.toUpperCase()} HUB · ${h.members} MEMBERS · ${h.ping}MS UPLINK`;
+      const msg = h.statusLine || `${h.city.toUpperCase()} HUB · ${h.members} MEMBERS · ${h.ping}MS UPLINK`;
       if (statusEl) {
         if (animate) PX.scramble(statusEl, msg, { duration: 680 });
         else statusEl.textContent = msg;

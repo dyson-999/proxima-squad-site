@@ -26,13 +26,13 @@
   function pickArtForGame(gameName, fallback) {
     const g = (gameName || "").toLowerCase();
     if (g.includes("valorant")) return "target";
-    if (g.includes("apex")) return "stairs";
-    if (g.includes("counter-strike") || g.includes("cs2") || g.includes("cs:")) return "grid";
-    if (g.includes("league") || g.includes("dota")) return "rings";
-    if (g.includes("fortnite")) return "bars";
-    if (g.includes("rocket")) return "wave";
-    if (g.includes("minecraft")) return "dots";
-    if (g.includes("overwatch") || g.includes("warzone") || g.includes("call of duty")) return "mark";
+    if (g.includes("finals") || g.includes("apex")) return "stairs";
+    if (g.includes("counter-strike") || g.includes("cs2") || g.includes("rob run")) return "grid";
+    if (g.includes("league") || g.includes("dota") || g.includes("red dead") || g.includes("rdr")) return "rings";
+    if (g.includes("assetto") || g.includes("fortnite")) return "bars";
+    if (g.includes("rocket") || g.includes("radio") || g.includes("campfire")) return "wave";
+    if (g.includes("fall guys") || g.includes("minecraft")) return "dots";
+    if (g.includes("overwatch") || g.includes("warzone") || g.includes("prox")) return "mark";
     return fallback || "wave";
   }
 
@@ -62,6 +62,7 @@
     const rooms = Array.isArray(payload.voiceChannels) ? payload.voiceChannels : [];
     const events = Array.isArray(payload.events) ? payload.events : [];
     const topGames = Array.isArray(payload.topGames) ? payload.topGames : [];
+    const bots = Array.isArray(payload.bots) ? payload.bots : [];
 
     /* 1. Hero top live telemetry readout (#heroCoords) */
     const heroCoords = PX.$("#heroCoords");
@@ -126,7 +127,7 @@
       }
     }
 
-    /* 3. About Crosshair Stats (live total members + online count) */
+    /* 3. About Crosshair Stats (live total members + online count + live Prox Apps count) */
     const statRows = PX.$$("#aboutStats .stat-row");
     if (statRows.length && total > 0) {
       const valEl = statRows[0].querySelector(".stat-row__value");
@@ -137,11 +138,43 @@
       }
     }
 
-    /* 4. Network Live Voice Channels Feed (#voiceFeed) */
+    /* 3B. Live Prox Apps Bot Status (#proxApps + About Row 2) */
+    if (bots.length) {
+      const onlineBots = bots.filter((b) => b.online).length;
+      const syncEl = PX.$("#proxAppsSync");
+      if (syncEl) {
+        syncEl.classList.toggle("is-online", onlineBots > 0);
+        syncEl.innerHTML = `<i class="dot"></i> ${onlineBots} / ${bots.length} BOTS ONLINE · LIVE`;
+      }
+
+      bots.forEach((b) => {
+        const card = PX.$(`#proxApps .bot-card[data-bot-id="${b.id}"]`);
+        if (!card) return;
+        const statusEl = card.querySelector("[data-bot-status]");
+        if (statusEl) {
+          statusEl.classList.remove("is-pending", "is-online", "is-offline");
+          statusEl.classList.add(b.online ? "is-online" : "is-offline");
+          const voiceNote = b.online && b.voiceChannel ? ` · IN ${String(b.voiceChannel).toUpperCase()}` : "";
+          statusEl.innerHTML = `<i class="dot"></i> ${b.online ? "ONLINE" : "OFFLINE"}${voiceNote}`;
+        }
+      });
+
+      if (statRows.length > 1) {
+        const botValEl = statRows[1].querySelector(".stat-row__value");
+        const botLblEl = statRows[1].querySelector(".stat-row__label");
+        if (botValEl) botValEl.textContent = PX.pad(bots.length);
+        if (botLblEl) {
+          botLblEl.textContent = `Custom Prox Apps · ${onlineBots}/${bots.length} online now`;
+        }
+      }
+    }
+
+    /* 4. Network Live Voice Channels & Bot Status Feed (#voiceFeed) */
     const voiceFeed = PX.$("#voiceFeed");
     if (voiceFeed) {
       voiceFeed.hidden = false;
       const head = `<div class="voice-feed__head mono"><span><i class="dot"></i> LIVE VOICE · ${inVoice} ACTIVE</span><span>${fmtNum(online)} ONLINE</span></div>`;
+      let bodyHtml = "";
       if (rooms.length) {
         const list = rooms.slice(0, 4).map((vc) => {
           const gameTxt = vc.game ? vc.game.toUpperCase() : "OPEN COMMS";
@@ -149,13 +182,26 @@
           const countTxt = vc.limit > 0 ? `${PX.pad(vc.members)}/${PX.pad(vc.limit)}` : PX.pad(vc.members);
           return `<div class="voice-feed__row"><span class="voice-feed__name">${vc.name}${streamBadge}</span><span class="voice-feed__game mono">${gameTxt}</span><b class="voice-feed__cnt mono">${countTxt}</b></div>`;
         }).join("");
-        voiceFeed.innerHTML = head + `<div class="voice-feed__list">${list}</div>`;
+        bodyHtml = `<div class="voice-feed__list">${list}</div>`;
       } else {
         const gameSummary = topGames.length
           ? `NOW PLAYING: ${topGames.slice(0, 2).map((g) => `${g.name.toUpperCase()} (${g.players})`).join(" · ")}`
           : "ALL VOICE CHANNELS OPEN — HOP IN TO START A LOBBY";
-        voiceFeed.innerHTML = head + `<div class="voice-feed__empty mono">${gameSummary}</div>`;
+        bodyHtml = `<div class="voice-feed__empty mono">${gameSummary}</div>`;
       }
+
+      let botsStrip = "";
+      if (bots.length) {
+        const pills = bots.map((b) => {
+          const cls = b.online ? "is-online" : "is-offline";
+          const stateTxt = b.online
+            ? (b.voiceChannel ? `ONLINE · ${String(b.voiceChannel).toUpperCase()}` : "ONLINE")
+            : "OFFLINE";
+          return `<span class="voice-feed__bot ${cls}"><i class="dot"></i> <b>${b.name}</b> · ${stateTxt}</span>`;
+        }).join("");
+        botsStrip = `<div class="voice-feed__bots mono">${pills}</div>`;
+      }
+      voiceFeed.innerHTML = head + bodyHtml + botsStrip;
     }
 
     /* 5. CTA Card Live Presence Badge (#ctaLive) */
@@ -285,21 +331,23 @@
     live.apply({
       ok: true,
       guild: "Proxima Squad",
-      totalMembers: 12486,
-      onlineCount: 842,
-      inVoiceTotal: 14,
-      activeVoiceCount: 3,
+      totalMembers: 206,
+      onlineCount: 29,
+      inVoiceTotal: 6,
+      activeVoiceCount: 2,
       voiceChannels: [
-        { id: "1", name: "War Room #1", members: 5, limit: 5, game: "Valorant", games: ["Valorant"], streaming: true },
-        { id: "2", name: "CS2 Retake Lab", members: 5, limit: 0, game: "Counter-Strike 2", games: ["Counter-Strike 2"], streaming: false },
-        { id: "3", name: "Apex Trios", members: 4, limit: 0, game: "Apex Legends", games: ["Apex Legends"], streaming: false }
+        { id: "1", name: "Hangout", members: 3, limit: 0, game: "Red Dead Redemption 2", games: ["Red Dead Redemption 2"], streaming: false },
+        { id: "2", name: "Rob Run", members: 3, limit: 0, game: "ROB RUN", games: ["ROB RUN"], streaming: true }
       ],
       topGames: [
-        { name: "Valorant", players: 19 },
-        { name: "Counter-Strike 2", players: 11 }
+        { name: "VALORANT", players: 4 },
+        { name: "ROB RUN", players: 3 },
+        { name: "League of Legends", players: 2 }
       ],
-      events: [
-        { id: "e1", title: "Proxima Cup S4 — Qualifiers", meta: "SAT 18:00 UTC · WAR ROOM · 64 INTERESTED", status: "scheduled" }
+      events: [],
+      bots: [
+        { id: "prox-morgan", name: "Prox Morgan", command: "/prox", tag: "VOICE & CAMPFIRE AI", online: true, status: "online", inVoice: true, voiceChannel: "Hangout" },
+        { id: "frontier-radio", name: "Frontier Radio", command: "/play", tag: "WILD WEST RADIO", online: true, status: "online", inVoice: false, voiceChannel: null }
       ],
       updatedAt: new Date().toISOString()
     });

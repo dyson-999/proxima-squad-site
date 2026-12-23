@@ -56,6 +56,36 @@
       btnsEl.append(b1, b2);
     }
 
+    // Prox Apps — 2 custom active bots panel (#proxApps)
+    const appsEl = PX.$("#proxApps");
+    if (appsEl && Array.isArray(cfg.bots) && cfg.bots.length) {
+      appsEl.innerHTML = `
+        <div class="prox-apps__head">
+          <span class="mono tag">[ PROX APPS — ${PX.pad(cfg.bots.length)} ]</span>
+          <span class="mono prox-apps__sync" id="proxAppsSync"><i class="dot"></i> SYNCING LIVE BOT STATUS</span>
+        </div>
+        <div class="prox-apps__grid">
+          ${cfg.bots.map((b, i) => `
+            <article class="bot-card" data-bot-id="${b.id}">
+              <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+              <div class="bot-card__top mono">
+                <span class="bot-card__tag">APP ${PX.pad(i + 1)} // ${b.tag}</span>
+                <span class="bot-card__status is-pending" data-bot-status><i class="dot"></i> CHECKING</span>
+              </div>
+              <div class="bot-card__title-row">
+                <h3 class="bot-card__name">${b.name}</h3>
+                <span class="bot-card__cmd mono">${b.command}</span>
+              </div>
+              <p class="bot-card__desc">${b.summary}</p>
+              <div class="tags" data-bot-badges>
+                ${(b.badges || []).map((t) => `<span>${t}</span>`).join("")}
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
     // 4-row alternating stats grid with '+' crosshair markers on vertical grid intersections
     if (statsEl) {
       statsEl.innerHTML = "";
