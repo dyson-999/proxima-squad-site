@@ -1,0 +1,312 @@
+/* =====================================================================
+   PROXIMA SQUAD — main bootstrap
+   Hydrates official wordmarks, persistent chrome, 10-column shutter menu,
+   SVG sine-wave sound toggle, UTC clocks, modals, preloader, and starts
+   all 8 section controllers + visibility-gated RAF loop.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const PX = window.PX;
+  const CFG = PX.cfg;
+
+  /* ---------------- Inject official vector wordmarks ---------------- */
+  PX.$$("[data-wordmark]").forEach((el) => {
+    el.innerHTML = PX.wordmarkSVG(CFG.brand.name);
+  });
+
+  /* ---------------- Hydrate Hero Copy ---------------- */
+  const heroTag = PX.$("#heroTag");
+  const heroCoords = PX.$("#heroCoords");
+  const heroH1 = PX.$("#heroH1");
+  const heroStatement = PX.$("#heroStatement");
+  const heroCue = PX.$("#heroCue");
+  const stage2Tag = PX.$("#stage2Tag");
+  const stage2Caption = PX.$("#stage2Caption");
+  const helixTag = PX.$("#helixTag");
+  const helixKicker = PX.$("#helixKicker");
+
+  if (heroTag) heroTag.textContent = CFG.hero.tag;
+  if (heroCoords) heroCoords.textContent = CFG.brand.coords;
+  if (heroStatement) heroStatement.textContent = CFG.hero.statement;
+  if (heroCue) heroCue.textContent = CFG.hero.scrollCue;
+  if (stage2Tag) stage2Tag.textContent = CFG.hero.stage2Tag;
+  if (stage2Caption) stage2Caption.textContent = CFG.hero.stage2Caption;
+  if (helixTag) helixTag.textContent = CFG.squads.tag;
+  if (helixKicker) helixKicker.textContent = CFG.squads.kicker;
+
+  // Editorial H1 with inline official wordmark (never plain text replacement)
+  if (heroH1) {
+    const wm = PX.wordmarkSVG(CFG.brand.name);
+    heroH1.innerHTML = [
+      `<span class="line"><span>${wm}is a Discord</span></span>`,
+      `<span class="line"><span>squad built for</span></span>`,
+      `<span class="line"><span>the late lobby.</span></span>`
+    ].join("");
+  }
+
+  /* ---------------- Topbar Navigation + Primary CTA ---------------- */
+  const topNav = PX.$("#topNav");
+  const chromeCta = PX.$("#chromeCta");
+  if (chromeCta) {
+    chromeCta.href = CFG.links.discord;
+    const sp = chromeCta.querySelector("span");
+    if (sp) sp.textContent = CFG.links.primaryCtaLabel;
+  }
+
+  const navLinks = [];
+  if (topNav) {
+    topNav.innerHTML = "";
+    CFG.nav.forEach((n) => {
+      const a = document.createElement("a");
+      a.href = "#" + n.id;
+      a.textContent = n.label;
+      a.dataset.target = n.id;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        PX.audio.blip(1100, 0.04, 0.03);
+        PX.scrollToId(n.id);
+      });
+      topNav.appendChild(a);
+      navLinks.push(a);
+    });
+  }
+
+  // Highlight exclusively ONE active section in topbar (deterministic scroll check, zero double-brackets)
+  const navSections = CFG.nav.map((n) => document.getElementById(n.id)).filter(Boolean);
+  let lastActiveNav = "";
+  function updateActiveNav() {
+    const threshold = window.innerHeight * 0.42;
+    let activeId = navSections[0] ? navSections[0].id : "";
+    for (let i = 0; i < navSections.length; i++) {
+      if (navSections[i].getBoundingClientRect().top <= threshold) {
+        activeId = navSections[i].id;
+      }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24 && navSections.length) {
+      activeId = navSections[navSections.length - 1].id;
+    }
+    if (activeId !== lastActiveNav) {
+      lastActiveNav = activeId;
+      navLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.target === activeId));
+    }
+  }
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  PX.onResize(updateActiveNav);
+  updateActiveNav();
+
+  // Brand topbar link smooth scroll
+  const brandLink = PX.$(".topbar__brand");
+  if (brandLink) {
+    brandLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------------- Animated SVG Sine-Wave Sound Toggle ---------------- */
+  const soundBtn = PX.$("#soundToggle");
+  const soundWave = PX.$("#soundWave");
+  const soundLabel = PX.$("#soundLabel");
+
+  if (soundBtn) {
+    soundBtn.addEventListener("click", () => {
+      const on = PX.audio.toggle();
+      soundBtn.setAttribute("aria-pressed", String(on));
+      if (soundLabel) soundLabel.textContent = on ? "Sound on" : "Sound off";
+      if (on) PX.audio.blip(1280, 0.06, 0.04);
+    });
+  }
+
+  if (soundWave) {
+    PX.addTicker(null, (time) => {
+      const amp = PX.audio.amp * 5.6;
+      if (amp < 0.05) {
+        soundWave.setAttribute("d", "M0 8 L32 8");
+        return;
+      }
+      let d = "M0 8";
+      for (let x = 2; x <= 32; x += 2) {
+        const env = Math.sin((x / 32) * Math.PI);
+        const y = 8 + Math.sin(x * 0.44 - time * 8.5) * amp * env;
+        d += ` L${x} ${y.toFixed(2)}`;
+      }
+      soundWave.setAttribute("d", d);
+    });
+  }
+
+  /* ---------------- 10-Column Fullscreen Shutter Menu ---------------- */
+  const menu = PX.$("#menu");
+  const menuOpenBtn = PX.$("#menuOpen");
+  const menuLabel = PX.$("#menuLabel");
+  const menuLinksEl = PX.$("#menuLinks");
+  const menuUtilsEl = PX.$("#menuUtils");
+  const menuCoords = PX.$("#menuCoords");
+  const shutters = PX.$$(".menu__shutters i", menu);
+
+  if (menuCoords) menuCoords.textContent = CFG.brand.coords + " // " + CFG.brand.name.toUpperCase();
+
+  // Staggered shutter delays across 10 vertical columns
+  shutters.forEach((col, i) => {
+    col.style.transitionDelay = `${(i * 38)}ms`;
+  });
+
+  if (menuLinksEl) {
+    menuLinksEl.innerHTML = "";
+    CFG.nav.forEach((n, i) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#" + n.id;
+      a.innerHTML = `<small>${PX.pad(i + 1)}</small><span>${n.label}</span>`;
+      a.style.transitionDelay = `${360 + i * 42}ms`;
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMenu();
+        setTimeout(() => PX.scrollToId(n.id), 320);
+      });
+      li.appendChild(a);
+      menuLinksEl.appendChild(li);
+    });
+  }
+
+  if (menuUtilsEl) {
+    menuUtilsEl.innerHTML = "";
+    const joinBtn = PX.el("a", "btn btn--rail", `<span>${CFG.links.primaryCtaLabel}</span><b class="btn__arrow">↗</b>`);
+    joinBtn.href = CFG.links.discord; joinBtn.target = "_blank"; joinBtn.rel = "noopener";
+    const passBtn = PX.el("button", "btn btn--rail", `<span>Mint squad pass</span><b class="btn__arrow">→</b>`);
+    passBtn.type = "button";
+    passBtn.addEventListener("click", () => { closeMenu(); setTimeout(() => PX.openPassModal && PX.openPassModal(), 340); });
+    const sndBtn = PX.el("button", "btn btn--rail", `<span>Toggle audio</span><b class="btn__arrow">♪</b>`);
+    sndBtn.type = "button";
+    sndBtn.addEventListener("click", () => soundBtn && soundBtn.click());
+    menuUtilsEl.append(joinBtn, passBtn, sndBtn);
+  }
+
+  let isMenuOpen = false;
+  let closeTimer = null;
+  function openMenu() {
+    if (isMenuOpen || !menu) return;
+    isMenuOpen = true;
+    if (closeTimer) clearTimeout(closeTimer);
+    menu.classList.remove("is-closing");
+    menu.classList.add("is-open");
+    menu.setAttribute("aria-hidden", "false");
+    document.body.classList.add("menu-open");
+    if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
+    if (menuLabel) menuLabel.textContent = "Close";
+    PX.audio.blip(780, 0.06, 0.035);
+  }
+  function closeMenu() {
+    if (!isMenuOpen || !menu) return;
+    isMenuOpen = false;
+    menu.classList.add("is-closing");
+    menu.classList.remove("is-open");
+    menu.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("menu-open");
+    if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "false");
+    if (menuLabel) menuLabel.textContent = "Menu";
+    PX.audio.blip(520, 0.05, 0.03);
+    closeTimer = setTimeout(() => menu.classList.remove("is-closing"), 850);
+  }
+  if (menuOpenBtn) {
+    menuOpenBtn.addEventListener("click", () => (isMenuOpen ? closeMenu() : openMenu()));
+  }
+
+  /* ---------------- Live UTC Clocks (Menu, CTA card, Footer) ---------------- */
+  const utcClock = PX.$("#utcClock");
+  const utcDate = PX.$("#utcDate");
+  const ctaClock = PX.$("#ctaClock");
+  const footerClock = PX.$("#footerClock");
+
+  function updateClocks() {
+    const d = new Date();
+    const hh = PX.pad(d.getUTCHours());
+    const mm = PX.pad(d.getUTCMinutes());
+    const ss = PX.pad(d.getUTCSeconds());
+    const dateStr = `${d.getUTCFullYear()}-${PX.pad(d.getUTCMonth() + 1)}-${PX.pad(d.getUTCDate())}`;
+    if (utcClock) utcClock.textContent = `${hh}:${mm}:${ss}`;
+    if (utcDate) utcDate.textContent = dateStr;
+    if (ctaClock) ctaClock.textContent = `UTC ${hh}:${mm}:${ss}`;
+    if (footerClock) footerClock.textContent = `UTC ${hh}:${mm}:${ss} // ${dateStr}`;
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+  /* ---------------- Modals Management ---------------- */
+  let activeModal = null;
+  PX.openModal = function (modalEl) {
+    if (!modalEl) return;
+    activeModal = modalEl;
+    modalEl.classList.add("is-open");
+    modalEl.setAttribute("aria-hidden", "false");
+  };
+  PX.closeModal = function (modalEl) {
+    const m = modalEl || activeModal;
+    if (!m) return;
+    m.classList.remove("is-open");
+    m.setAttribute("aria-hidden", "true");
+    if (activeModal === m) activeModal = null;
+  };
+  PX.$$(".modal").forEach((m) => {
+    PX.$$("[data-close]", m).forEach((el) => el.addEventListener("click", () => PX.closeModal(m)));
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (activeModal) PX.closeModal(activeModal);
+      else if (isMenuOpen) closeMenu();
+    }
+    if (activeModal && activeModal.id === "archiveModal") {
+      if (e.key === "ArrowLeft") PX.$("#amPrev")?.click();
+      if (e.key === "ArrowRight") PX.$("#amNext")?.click();
+    }
+  });
+
+  /* ---------------- Initialize All 8 Sections ---------------- */
+  PX.initIntro();
+  PX.initHelix();
+  PX.initAbout();
+  PX.initArchive();
+  PX.initStars();
+  PX.initGlobe();
+  PX.initQuotes();
+  PX.initCTA();
+  PX.initFooter();
+  if (PX.initLive) PX.initLive();
+
+  PX.startLoop();
+
+  /* ---------------- Boot Preloader (000 -> 100) ---------------- */
+  const pre = PX.$("#preloader");
+  const preCount = PX.$("#preCount");
+  const preLine = PX.$("#preLine");
+  const preStatus = PX.$("#preStatus");
+  const preCoords = PX.$("#preCoords");
+  if (preCoords) preCoords.textContent = CFG.brand.coords;
+
+  const lines = CFG.preloader.lines;
+  const bootStart = performance.now();
+  const bootDur = PX.reduced ? 250 : 1250;
+
+  function tickBoot(now) {
+    const t = PX.m.clamp((now - bootStart) / bootDur);
+    const eased = PX.m.easeInOutCubic(t);
+    const pct = Math.round(eased * 100);
+    if (preCount) preCount.textContent = PX.pad(pct, 3);
+    if (preLine) preLine.style.transform = `scaleX(${eased.toFixed(4)})`;
+    if (preStatus) {
+      const idx = Math.min(lines.length - 1, Math.floor(t * lines.length));
+      preStatus.textContent = lines[idx];
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(tickBoot);
+    } else {
+      document.documentElement.classList.remove("is-loading");
+      document.body.classList.add("is-ready");
+      if (pre) {
+        pre.classList.add("is-done");
+        setTimeout(() => pre.remove(), 1100);
+      }
+    }
+  }
+  requestAnimationFrame(tickBoot);
+})();

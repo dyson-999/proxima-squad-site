@@ -1,0 +1,609 @@
+/* =====================================================================
+   PROXIMA SQUAD — procedural editorial art & card textures
+   Zero external image dependencies · Swiss-brutalist high-contrast
+   Uses official brand colours (#FD4449 / #1A1A1A / #ECECE8 / #09090C)
+   and exact official wordmark + emblem vector paths.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const PX = window.PX;
+  const C = PX.C;
+  const art = (PX.art = {});
+
+  function makeCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  function drawCrosshair(ctx, x, y, size, color) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, size * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(x - size, y); ctx.lineTo(x + size, y);
+    ctx.moveTo(x, y - size); ctx.lineTo(x, y + size);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGrid(ctx, w, h, cols, rows, color) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = 1;
+    for (let i = 1; i < cols; i++) {
+      const x = Math.round((w / cols) * i) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let j = 1; j < rows; j++) {
+      const y = Math.round((h / rows) * j) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ---------------- 8 procedural graphic motifs ---------------- */
+  art.drawMotif = function (ctx, type, seed, w, h, opts = {}) {
+    const r = PX.rng(seed || 1);
+    const light = !!opts.light;
+    const bg = opts.bg || (light ? C.paper : C.stage);
+    const fg = opts.fg || (light ? C.ink : C.paper);
+    const dim = light ? "rgba(26,26,26,0.14)" : "rgba(255,255,255,0.12)";
+    const mid = light ? "rgba(26,26,26,0.42)" : "rgba(255,255,255,0.34)";
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    drawGrid(ctx, w, h, 8, 6, dim);
+
+    const cx = w * 0.5, cy = h * 0.5;
+    const min = Math.min(w, h);
+
+    if (type === "target") {
+      // Precision architectural crosshair + stepped concentric circles + red quadrant
+      ctx.save();
+      ctx.strokeStyle = mid; ctx.lineWidth = Math.max(1, min * 0.004);
+      [0.42, 0.31, 0.2, 0.1].forEach((rad, i) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, min * rad, 0, Math.PI * 2);
+        if (i === 1) ctx.setLineDash([min * 0.02, min * 0.014]);
+        else ctx.setLineDash([]);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      // Red architectural arc wedge
+      ctx.fillStyle = C.accent;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, min * 0.31, -Math.PI * 0.45, -Math.PI * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      // Cut inner hole so it reads as precision dial
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(cx, cy, min * 0.16, 0, Math.PI * 2); ctx.fill();
+      // Orthogonal sightlines
+      ctx.strokeStyle = fg; ctx.lineWidth = Math.max(1, min * 0.003);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, cy); ctx.lineTo(w * 0.92, cy);
+      ctx.moveTo(cx, h * 0.08); ctx.lineTo(cx, h * 0.92);
+      ctx.stroke();
+      // Center crisp dot
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(cx - min * 0.018, cy - min * 0.018, min * 0.036, min * 0.036);
+      // Scale ticks
+      for (let i = 0; i < 36; i++) {
+        const a = (i / 36) * Math.PI * 2;
+        const r1 = min * 0.43, r2 = min * (i % 3 === 0 ? 0.47 : 0.45);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (type === "stairs") {
+      // Swiss brutalist stepped monoliths + diagonal slash
+      const steps = 7;
+      const pad = w * 0.1;
+      const sw = (w - pad * 2) / steps;
+      const sh = (h - pad * 2) / steps;
+      for (let i = 0; i < steps; i++) {
+        const x = pad + i * sw;
+        const y = h - pad - (i + 1) * sh;
+        ctx.fillStyle = i === steps - 2 ? C.accent : (i % 2 === 0 ? fg : mid);
+        ctx.fillRect(x, y, sw * 0.88, (i + 1) * sh);
+        ctx.strokeStyle = bg; ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, sw * 0.88, (i + 1) * sh);
+      }
+      ctx.strokeStyle = C.accent; ctx.lineWidth = Math.max(2, min * 0.006);
+      ctx.beginPath(); ctx.moveTo(pad, h - pad); ctx.lineTo(w - pad, pad); ctx.stroke();
+    } else if (type === "grid") {
+      // Modular brutalist bento matrix with high-contrast accent blocks
+      const cols = 6, rows = 5;
+      const pad = w * 0.08;
+      const cw = (w - pad * 2) / cols, ch = (h - pad * 2) / rows;
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const v = r();
+          const x = pad + gx * cw, y = pad + gy * ch;
+          if (v > 0.82) {
+            ctx.fillStyle = C.accent;
+            ctx.fillRect(x + 3, y + 3, cw - 6, ch - 6);
+          } else if (v > 0.56) {
+            ctx.fillStyle = fg;
+            ctx.fillRect(x + 3, y + 3, cw - 6, ch - 6);
+          } else if (v > 0.34) {
+            ctx.strokeStyle = fg; ctx.lineWidth = 1.5;
+            ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
+            ctx.beginPath(); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + cw - 3, y + ch - 3); ctx.stroke();
+          } else {
+            ctx.strokeStyle = mid; ctx.lineWidth = 1;
+            ctx.strokeRect(x + 3, y + 3, cw - 6, ch - 6);
+          }
+        }
+      }
+    } else if (type === "rings") {
+      // Eccentric orbital rings + axis line + accent satellite
+      ctx.save();
+      for (let i = 0; i < 9; i++) {
+        const t = i / 8;
+        const rad = min * (0.07 + t * 0.38);
+        const ox = cx + (t - 0.5) * w * 0.14;
+        const oy = cy - (t - 0.5) * h * 0.1;
+        ctx.strokeStyle = i === 5 ? C.accent : (i % 2 === 0 ? fg : mid);
+        ctx.lineWidth = i === 5 ? Math.max(2, min * 0.008) : Math.max(1, min * 0.003);
+        ctx.beginPath(); ctx.arc(ox, oy, rad, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(cx + min * 0.22, cy - min * 0.22, min * 0.06, min * 0.06);
+      ctx.restore();
+    } else if (type === "bars") {
+      // Vertical architectural spectrum / brutalist barcode blocks
+      const n = 22;
+      const padX = w * 0.09, padY = h * 0.14;
+      const bw = (w - padX * 2) / n;
+      for (let i = 0; i < n; i++) {
+        const val = 0.2 + 0.78 * Math.abs(Math.sin((i + seed) * 0.65) * 0.65 + r() * 0.35);
+        const bh = (h - padY * 2) * val;
+        const x = padX + i * bw;
+        const y = h - padY - bh;
+        ctx.fillStyle = (i === 6 || i === 15) ? C.accent : (i % 3 === 0 ? fg : mid);
+        ctx.fillRect(x + 2, y, Math.max(2, bw - 5), bh);
+      }
+      // Horizontal datum bar
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(padX, h * 0.52, w - padX * 2, Math.max(2, min * 0.006));
+    } else if (type === "wave") {
+      // Topographic contour interference bands
+      ctx.save();
+      const lines = 20;
+      for (let i = 0; i < lines; i++) {
+        const yBase = h * 0.12 + (i / (lines - 1)) * h * 0.76;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += Math.max(4, w / 90)) {
+          const nx = x / w;
+          const amp = min * 0.08 * Math.sin(nx * Math.PI);
+          const y = yBase + Math.sin(nx * 8.5 + i * 0.42 + seed) * amp + Math.cos(nx * 4.2 - i * 0.2) * amp * 0.45;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = (i === 9 || i === 10) ? C.accent : (i % 2 === 0 ? fg : mid);
+        ctx.lineWidth = (i === 9 || i === 10) ? Math.max(2, min * 0.007) : Math.max(1, min * 0.003);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (type === "dots") {
+      // Architectural halftone matrix + solid red anchor square
+      const cols = 12, rows = 9;
+      const padX = w * 0.1, padY = h * 0.12;
+      const dx = (w - padX * 2) / (cols - 1);
+      const dy = (h - padY * 2) / (rows - 1);
+      for (let j = 0; j < rows; j++) {
+        for (let i = 0; i < cols; i++) {
+          const x = padX + i * dx, y = padY + j * dy;
+          const dist = Math.hypot((i - cols * 0.45) / cols, (j - rows * 0.45) / rows);
+          const sz = Math.max(2, (1.0 - dist * 1.35) * min * 0.042);
+          ctx.fillStyle = dist < 0.2 ? C.accent : fg;
+          ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
+        }
+      }
+      ctx.strokeStyle = C.accent; ctx.lineWidth = Math.max(2, min * 0.006);
+      ctx.strokeRect(w * 0.24, h * 0.24, w * 0.36, h * 0.36);
+    } else {
+      // "mark" — monumental official Proxima emblem over architectural drafting lines
+      ctx.save();
+      ctx.strokeStyle = mid; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(w, h);
+      ctx.moveTo(w, 0); ctx.lineTo(0, h);
+      ctx.stroke();
+      const mh = min * 0.62;
+      const mw = mh * PX.MARK_RATIO;
+      PX.drawMark(ctx, cx - mw * 0.5, cy - mh * 0.5, mh, C.accent);
+      // Bounding frame around emblem
+      ctx.strokeStyle = fg; ctx.lineWidth = Math.max(1, min * 0.003);
+      ctx.strokeRect(cx - mw * 0.62, cy - mh * 0.58, mw * 1.24, mh * 1.16);
+      ctx.restore();
+    }
+
+    // Registration crosshairs
+    drawCrosshair(ctx, w * 0.06, h * 0.07, min * 0.025, fg);
+    drawCrosshair(ctx, w * 0.94, h * 0.93, min * 0.025, C.accent);
+  };
+
+  /* ---------------- Stage 1 WebGL reel posters (1600×900) ---------------- */
+  art.poster = function (spec, w = 1600, h = 900) {
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+    const type = spec.type || "monument";
+
+    ctx.fillStyle = C.stage;
+    ctx.fillRect(0, 0, w, h);
+
+    // Faint 8-col architectural grid
+    drawGrid(ctx, w, h, 8, 4, "rgba(255,255,255,0.06)");
+
+    if (type === "monument") {
+      // Monumental official wordmark stretching across dark obsidian architecture + giant emblem silhouette
+      const mh = h * 1.05;
+      const mw = mh * PX.MARK_RATIO;
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      PX.drawMark(ctx, w * 0.72 - mw * 0.5, h * 0.5 - mh * 0.5, mh, "#FFFFFF");
+      ctx.restore();
+
+      // Solid red architectural vertical beam on column 6
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(w * 0.625, 0, w * 0.125, h);
+      // Black cutout emblem inside the red beam
+      const emH = h * 0.34, emW = emH * PX.MARK_RATIO;
+      PX.drawMark(ctx, w * 0.6875 - emW * 0.5, h * 0.5 - emH * 0.5, emH, C.stage);
+
+      // Giant official wordmark in brand red/white across upper-right to lower-left composition
+      PX.drawWordmark(ctx, w * 0.06, h * 0.16, w * 0.52, "rgba(255,255,255,0.12)");
+      PX.drawWordmark(ctx, w * 0.44, h * 0.72, w * 0.50, C.paper);
+
+      // Horizontal datum hairlines
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, h * 0.64); ctx.lineTo(w, h * 0.64); ctx.stroke();
+    } else if (type === "emblem") {
+      // High-contrast split: deep charcoal left, archival paper right, giant centered red emblem
+      ctx.fillStyle = C.official;
+      ctx.fillRect(0, 0, w * 0.5, h);
+      ctx.fillStyle = "#141419";
+      ctx.fillRect(w * 0.5, 0, w * 0.5, h);
+      drawGrid(ctx, w, h, 8, 6, "rgba(255,255,255,0.06)");
+
+      // Architectural framing ring
+      ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(w * 0.66, h * 0.5, h * 0.38, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.arc(w * 0.66, h * 0.5, h * 0.45, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const mh = h * 0.62, mw = mh * PX.MARK_RATIO;
+      PX.drawMark(ctx, w * 0.66 - mw * 0.5, h * 0.5 - mh * 0.5, mh, C.accent);
+      PX.drawWordmark(ctx, w * 0.56, h * 0.09, w * 0.36, "rgba(255,255,255,0.2)");
+    } else if (type === "bento") {
+      // Brutalist bento grid on right two-thirds with mixed archival paper / obsidian / red tiles
+      const bx = w * 0.375, bw = w * 0.625;
+      const cells = [
+        [0, 0, 0.5, 0.45, C.official, "target"],
+        [0.5, 0, 0.5, 0.45, C.accent, "mark"],
+        [0, 0.45, 0.35, 0.55, C.paper, "bars"],
+        [0.35, 0.45, 0.65, 0.55, "#111116", "wave"]
+      ];
+      cells.forEach(([fx, fy, fw, fh, bg, motif], idx) => {
+        const x = bx + fx * bw, y = fy * h, cw = fw * bw, ch = fh * h;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip();
+        if (bg === C.accent) {
+          ctx.fillStyle = C.accent; ctx.fillRect(x, y, cw, ch);
+          const emH = ch * 0.58, emW = emH * PX.MARK_RATIO;
+          PX.drawMark(ctx, x + cw * 0.5 - emW * 0.5, y + ch * 0.5 - emH * 0.5, emH, C.stage);
+        } else {
+          ctx.translate(x, y);
+          art.drawMotif(ctx, motif, 40 + idx * 7, cw, ch, { light: bg === C.paper, bg });
+        }
+        ctx.restore();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, cw, ch);
+      });
+      // Left-side subtle ghost wordmark
+      PX.drawWordmark(ctx, w * 0.05, h * 0.72, w * 0.28, "rgba(255,255,255,0.08)");
+    } else if (type === "field") {
+      // Architectural bracket / tournament schematic across dark stage
+      ctx.fillStyle = "#0D0D11"; ctx.fillRect(0, 0, w, h);
+      drawGrid(ctx, w, h, 12, 8, "rgba(255,255,255,0.055)");
+
+      // Stepped bracket lines on right half
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2;
+      const x0 = w * 0.44, stepX = w * 0.12;
+      for (let i = 0; i < 8; i++) {
+        const y = h * (0.14 + i * 0.1);
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + stepX, y); ctx.stroke();
+        ctx.fillStyle = i === 2 ? C.accent : "rgba(255,255,255,0.16)";
+        ctx.fillRect(x0 - 14, y - 6, 12, 12);
+      }
+      for (let i = 0; i < 4; i++) {
+        const y1 = h * (0.14 + i * 0.2), y2 = y1 + h * 0.1, ym = (y1 + y2) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x0 + stepX, y1); ctx.lineTo(x0 + stepX, y2);
+        ctx.moveTo(x0 + stepX, ym); ctx.lineTo(x0 + stepX * 2, ym);
+        ctx.stroke();
+      }
+      for (let i = 0; i < 2; i++) {
+        const y1 = h * (0.19 + i * 0.4), y2 = y1 + h * 0.2, ym = (y1 + y2) * 0.5;
+        ctx.beginPath();
+        ctx.moveTo(x0 + stepX * 2, y1); ctx.lineTo(x0 + stepX * 2, y2);
+        ctx.moveTo(x0 + stepX * 2, ym); ctx.lineTo(x0 + stepX * 3, ym);
+        ctx.stroke();
+      }
+      // Highlight winning trace in official brand red
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, h * 0.34); ctx.lineTo(x0 + stepX, h * 0.34);
+      ctx.lineTo(x0 + stepX, h * 0.39); ctx.lineTo(x0 + stepX * 2, h * 0.39);
+      ctx.lineTo(x0 + stepX * 2, h * 0.49); ctx.lineTo(x0 + stepX * 3.6, h * 0.49);
+      ctx.stroke();
+
+      const emH = h * 0.24, emW = emH * PX.MARK_RATIO;
+      PX.drawMark(ctx, x0 + stepX * 3.7, h * 0.49 - emH * 0.5, emH, C.accent);
+      PX.drawWordmark(ctx, w * 0.52, h * 0.80, w * 0.42, "rgba(255,255,255,0.16)");
+    } else {
+      // "radar" — full-bleed high-contrast telemetry rings + red beam + monumental wordmark
+      const cx = w * 0.68, cy = h * 0.5;
+      for (let i = 1; i <= 7; i++) {
+        ctx.strokeStyle = i === 4 ? C.accent : "rgba(255,255,255,0.14)";
+        ctx.lineWidth = i === 4 ? 2.5 : 1;
+        ctx.beginPath(); ctx.arc(cx, cy, i * h * 0.085, 0, Math.PI * 2); ctx.stroke();
+      }
+      // Radial spokes
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * h * 0.7, cy + Math.sin(a) * h * 0.7); ctx.stroke();
+      }
+      // Accent wedge sweep
+      ctx.fillStyle = "rgba(253, 68, 73, 0.22)";
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, h * 0.52, -0.55, 0.15); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(0.15) * h * 0.55, cy + Math.sin(0.15) * h * 0.55); ctx.stroke();
+
+      PX.drawWordmark(ctx, w * 0.48, h * 0.43, w * 0.46, C.paper);
+    }
+
+    // Editorial corner stamps
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.font = '500 18px "JetBrains Mono", monospace';
+    ctx.fillText(spec.kicker || "PROXIMA SQUAD", w * 0.625 + 24, 54);
+    ctx.fillText(spec.line ? spec.line.toUpperCase() : "", w * 0.625 + 24, h - 38);
+
+    drawCrosshair(ctx, w * 0.5, h * 0.5, 16, "rgba(255,255,255,0.35)");
+    drawCrosshair(ctx, w * 0.625, h * 0.25, 14, C.accent);
+    return c;
+  };
+
+  /* ---------------- Stage 2 orbiting 3D card textures (512×340) ---------------- */
+  art.orbitCard = function (idx, total) {
+    const w = 512, h = 340;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+    const motifs = ["target", "stairs", "grid", "rings", "bars", "wave", "dots", "mark"];
+    const motif = motifs[idx % motifs.length];
+    const squads = PX.cfg.squads.items;
+    const item = squads[idx % squads.length];
+
+    // Dark obsidian architectural card
+    ctx.fillStyle = "#0F0F14";
+    ctx.fillRect(0, 0, w, h);
+
+    // Artwork panel inset
+    ctx.save();
+    ctx.translate(18, 52);
+    art.drawMotif(ctx, motif, idx * 13 + 5, w - 36, h - 104, { bg: "#14141A", fg: "#D8D8D2" });
+    ctx.restore();
+
+    // Crisp dark architectural frame + 1px hairline border + 4px left red accent rail
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(0, 0, 5, h);
+
+    // Header telemetry bar
+    ctx.fillStyle = "#ECECE8";
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 20, 32);
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(w - 28, 22, 10, 10);
+
+    // Footer label + mini official mark
+    ctx.fillStyle = "rgba(255,255,255,0.58)";
+    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.fillText(item.game.toUpperCase(), 20, h - 18);
+    PX.drawMark(ctx, w - 38, h - 38, 24, C.accent);
+    return c;
+  };
+
+  /* ---------------- Section 2 Helix 3D card textures (720×920) ---------------- */
+  art.helixCard = function (item, idx) {
+    const w = 720, h = 920;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#141419";
+    ctx.fillRect(0, 0, w, h);
+
+    // Top bar
+    ctx.fillStyle = "#0D0D11";
+    ctx.fillRect(0, 0, w, 78);
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(0, 0, 8, h);
+
+    // Main graphic region
+    const gx = 36, gy = 108, gw = w - 72, gh = 540;
+    ctx.save();
+    ctx.translate(gx, gy);
+    art.drawMotif(ctx, item.art, item.seed * 17 + idx, gw, gh, {
+      bg: idx % 3 === 1 ? C.paper : "#0B0B0F",
+      light: idx % 3 === 1
+    });
+    ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 2;
+    ctx.strokeRect(gx, gy, gw, gh);
+
+    // Top telemetry
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '600 22px "JetBrains Mono", monospace';
+    ctx.fillText("[ " + PX.pad(idx + 1, 2) + " / 10 ]  " + item.code, 36, 48);
+    PX.drawMark(ctx, w - 68, 22, 34, C.accent);
+
+    // Lower editorial block
+    ctx.fillStyle = C.accent;
+    ctx.font = '600 18px "JetBrains Mono", monospace';
+    ctx.fillText(item.game.toUpperCase(), 36, 704);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '400 46px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(item.title, 36, 764);
+
+    // Tag pills (0px radius)
+    let tx = 36;
+    ctx.font = '500 16px "JetBrains Mono", monospace';
+    (item.tags || []).forEach((tag) => {
+      const tw = ctx.measureText(tag.toUpperCase()).width + 26;
+      ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.5;
+      ctx.strokeRect(tx, 798, tw, 36);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillText(tag.toUpperCase(), tx + 13, 822);
+      tx += tw + 12;
+    });
+
+    // Official wordmark footer stamp
+    PX.drawWordmark(ctx, w - 196, h - 54, 160, "rgba(255,255,255,0.4)");
+
+    // Outer frame
+    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+    return c;
+  };
+
+  /* ---------------- Archive & preview cards ---------------- */
+  art.card = function (type, seed, opts = {}, w = 640, h = 512) {
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+    art.drawMotif(ctx, type, seed, w, h, opts);
+    if (opts.code) {
+      ctx.fillStyle = opts.light ? C.ink : C.paper;
+      ctx.font = '600 17px "JetBrains Mono", monospace';
+      ctx.fillText(opts.code, Math.max(54, w * 0.11), Math.max(38, h * 0.082));
+    }
+    if (opts.stamp !== false) {
+      PX.drawMark(ctx, w - 48, 20, 28, C.accent);
+    }
+    return c;
+  };
+
+  /* ---------------- Downloadable Squad Pass PNG (1200×700) ---------------- */
+  art.drawPass = function (canvas, data) {
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext("2d");
+
+    // Deep architectural obsidian base
+    ctx.fillStyle = C.stage;
+    ctx.fillRect(0, 0, w, h);
+
+    // 8-col faint grid
+    drawGrid(ctx, w, h, 8, 5, "rgba(255,255,255,0.06)");
+
+    // Top 8px official red bar + left 8px official red rail
+    ctx.fillStyle = C.accent;
+    ctx.fillRect(0, 0, w, 8);
+    ctx.fillRect(0, 0, 8, h);
+
+    // Right-side architectural panel with contour waves & giant emblem
+    const rx = w * 0.64;
+    ctx.fillStyle = "#111116";
+    ctx.fillRect(rx, 8, w - rx, h - 8);
+    ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx, h); ctx.stroke();
+
+    // Topographic wavy wireframe inside right panel
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rx, 8, w - rx, h - 8); ctx.clip();
+    const seedNum = data.serial.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    for (let i = 0; i < 18; i++) {
+      const y0 = 60 + i * 36;
+      ctx.beginPath();
+      for (let x = rx; x <= w; x += 8) {
+        const t = (x - rx) / (w - rx);
+        const y = y0 + Math.sin(t * 7.5 + i * 0.4 + seedNum * 0.1) * 26 * Math.sin(t * Math.PI);
+        if (x === rx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i === 9 ? "rgba(253,68,73,0.75)" : "rgba(255,255,255,0.09)";
+      ctx.lineWidth = i === 9 ? 2 : 1;
+      ctx.stroke();
+    }
+    // Giant official emblem
+    const emH = 290, emW = emH * PX.MARK_RATIO;
+    PX.drawMark(ctx, rx + (w - rx - emW) * 0.5, h * 0.44 - emH * 0.5, emH, C.accent);
+    ctx.restore();
+
+    // Top-left official wordmark
+    PX.drawWordmark(ctx, 56, 54, 240, "#FFFFFF");
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.fillText("OFFICIAL MEMBER CREDENTIAL // " + PX.cfg.brand.est, 56, 146);
+
+    // Callsign
+    ctx.fillStyle = C.accent;
+    ctx.font = '600 14px "JetBrains Mono", monospace';
+    ctx.fillText("[ CALLSIGN ]", 56, 224);
+    ctx.fillStyle = "#FFFFFF";
+    const callsign = (data.name || "NOVA").toUpperCase();
+    ctx.font = '300 84px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(callsign, 52, 314);
+
+    // Metadata grid (3 cells)
+    const cells = [
+      ["MAIN DIVISION", (data.game || "Valorant").toUpperCase()],
+      ["TIER / ROLE", (data.role || "Operator").toUpperCase()],
+      ["REGION HUB", (data.region || "Europe").toUpperCase()]
+    ];
+    const cy = 378, ch = 112, cw = (rx - 112) / 3;
+    cells.forEach(([k, v], i) => {
+      const x = 56 + i * cw;
+      ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1.2;
+      ctx.strokeRect(x, cy, cw, ch);
+      ctx.fillStyle = "rgba(255,255,255,0.48)";
+      ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.fillText(k, x + 16, cy + 34);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(v.length > 15 ? v.slice(0, 14) + "…" : v, x + 16, cy + 78);
+    });
+
+    // Bottom serial & procedural architectural barcode
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.fillText("SERIAL  " + data.serial, 56, 566);
+    ctx.fillText("SIGNAL  " + PX.cfg.brand.coords, 56, 594);
+    ctx.fillText("ISSUED  " + new Date().toISOString().slice(0, 10), 56, 622);
+
+    // Barcode on right panel footer
+    const bx = rx + 42, by = h - 122, bw = w - rx - 84, bh = 54;
+    const rng = PX.rng(seedNum);
+    let cur = bx;
+    while (cur < bx + bw - 4) {
+      const barW = 2 + Math.floor(rng() * 7);
+      const gap = 2 + Math.floor(rng() * 6);
+      ctx.fillStyle = rng() > 0.86 ? C.accent : "#ECECE8";
+      ctx.fillRect(cur, by, Math.min(barW, bx + bw - cur), bh);
+      cur += barW + gap;
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.58)";
+    ctx.font = '500 13px "JetBrains Mono", monospace';
+    ctx.fillText("VERIFIED · PROXIMA SQUAD DISCORD", bx, h - 42);
+
+    // Crosshairs & outer border
+    drawCrosshair(ctx, rx, cy, 10, C.accent);
+    drawCrosshair(ctx, 56, cy, 10, "#FFFFFF");
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+  };
+})();

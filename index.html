@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proxima Squad — Discord gaming collective</title>
+  <meta name="description" content="Proxima Squad — a Discord gaming squad built for the late lobby. Scrims, cups, clips and comms across every timezone.">
+  <meta name="theme-color" content="#09090C">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
+  <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Persistent 8-column hairline grid -->
+  <div class="grid-overlay" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <!-- ============ PRELOADER ============ -->
+  <div class="preloader" id="preloader" aria-live="polite">
+    <div class="preloader__row">
+      <span class="preloader__mark" data-wordmark></span>
+      <span class="preloader__count" id="preCount">000</span>
+    </div>
+    <div class="preloader__line"><i id="preLine"></i></div>
+    <div class="preloader__meta mono"><span>[ BOOT ]</span><span id="preStatus">Mounting lobby</span><span id="preCoords"></span></div>
+  </div>
+
+  <!-- ============ TOPBAR (mix-blend-mode: difference) ============ -->
+  <header class="topbar" id="topbar">
+    <a class="topbar__brand" href="#intro" aria-label="Proxima Squad — home" data-wordmark></a>
+    <nav class="topbar__nav mono" id="topNav" aria-label="Sections"></nav>
+    <div class="topbar__right">
+      <button class="sound-toggle mono" id="soundToggle" aria-pressed="false" aria-label="Toggle sound">
+        <svg viewBox="0 0 32 16" width="32" height="16" aria-hidden="true"><path id="soundWave" d="M0 8 L32 8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span id="soundLabel">Sound off</span>
+      </button>
+      <span class="topbar__cta-slot" aria-hidden="true"></span>
+      <button class="menu-trigger mono" id="menuOpen" aria-expanded="false" aria-controls="menu"><span class="menu-trigger__bars"><i></i><i></i></span><span id="menuLabel">Menu</span></button>
+    </div>
+  </header>
+  <a class="btn btn--rail btn--chrome chrome-cta" id="chromeCta" href="#" target="_blank" rel="noopener"><span>Join Discord</span><b class="btn__arrow">↗</b></a>
+
+  <!-- ============ SHUTTER MENU ============ -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <div class="menu__shutters"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="menu__inner">
+      <div class="menu__head mono"><span>[ INDEX ]</span><span id="menuCoords"></span></div>
+      <ol class="menu__links" id="menuLinks"></ol>
+      <div class="menu__foot">
+        <div class="menu__utils" id="menuUtils"></div>
+        <div class="menu__clock mono"><span class="menu__clock-label">UTC</span><span id="utcClock">00:00:00</span><span id="utcDate"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+
+    <!-- ============ 01 INTRO — PINNED 2-STAGE ============ -->
+    <section class="s-intro" id="intro" data-theme="dark">
+      <div class="pin">
+        <canvas class="gl-canvas" id="introGL" aria-hidden="true"></canvas>
+        <div class="intro__grid" aria-hidden="true"></div>
+
+        <div class="intro__stage1" id="introStage1">
+          <div class="intro__tl mono"><span id="heroTag"></span><span id="heroCoords"></span><span id="reelIndex">REEL 01 / 05</span></div>
+          <h1 class="intro__h1" id="heroH1"></h1>
+          <div class="live-card" id="liveCard">
+            <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+            <canvas class="live-card__thumb" id="liveThumb" width="240" height="160"></canvas>
+            <div class="live-card__body">
+              <div class="live-card__kicker mono"><i class="dot"></i><span id="liveKickerLabel">Live events</span><span id="liveIdx">01/04</span></div>
+              <div class="live-card__title" id="liveTitle"></div>
+              <div class="live-card__meta mono" id="liveMeta"></div>
+            </div>
+          </div>
+          <div class="intro__br">
+            <p class="mono" id="heroStatement"></p>
+            <div class="scroll-cue mono"><span id="heroCue"></span><i></i></div>
+          </div>
+        </div>
+
+        <div class="intro__stage2" id="introStage2">
+          <div class="intro__s2-left">
+            <span class="mono" id="stage2Tag"></span>
+            <p id="stage2Caption"></p>
+          </div>
+          <div class="intro__s2-right mono">
+            <span>ROT <b id="emblemRot">000.0°</b></span>
+            <span>TILT <b id="emblemTilt">+0.00</b></span>
+            <span>ORBIT <b id="emblemOrbit">3 × 14</b></span>
+          </div>
+          <div class="intro__s2-bar mono"><span>EMBLEM</span><i><b id="emblemBar"></b></i><span id="emblemPct">000%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 HELIX ============ -->
+    <section class="s-helix" id="squads" data-theme="dark">
+      <div class="pin">
+        <canvas class="gl-canvas" id="helixGL" aria-hidden="true"></canvas>
+        <div class="helix__top mono">
+          <span id="helixTag"></span>
+          <span class="helix__kicker" id="helixKicker"></span>
+          <span>SECTOR <b id="helixSector">01</b> / 10</span>
+        </div>
+        <h2 class="helix__title" id="helixTitle" aria-live="polite"></h2>
+        <ol class="helix__rail mono" id="helixRail" aria-label="Squad index"></ol>
+        <div class="helix__bottom">
+          <div class="helix__summary">
+            <span class="mono helix__game" id="helixGame"></span>
+            <p id="helixSummary"></p>
+            <div class="tags" id="helixTags"></div>
+          </div>
+          <div class="helix__telemetry mono" id="helixTelemetry">θ 000.0° · Y +0.00 · CARD 01 / 10</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 ABOUT ============ -->
+    <section class="s-about light" id="about" data-theme="light">
+      <div class="about__wrap">
+        <div class="about__left">
+          <span class="mono tag" id="aboutTag"></span>
+          <div class="about__preview">
+            <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+            <canvas id="aboutCanvas" width="480" height="600"></canvas>
+            <div class="about__preview-meta mono"><span>PREVIEW</span><span id="aboutPreviewIdx">01</span></div>
+          </div>
+        </div>
+        <div class="about__right">
+          <p class="about__statement" id="aboutStatement"></p>
+          <div class="btn-row" id="aboutButtons"></div>
+        </div>
+      </div>
+      <div class="stats" id="aboutStats"></div>
+    </section>
+
+    <!-- ============ 04 ARCHIVE — HORIZONTAL ============ -->
+    <section class="s-archive light" id="archive" data-theme="light">
+      <div class="pin">
+        <div class="archive__rules" aria-hidden="true"></div>
+        <div class="archive__head">
+          <span class="mono tag" id="archiveTag"></span>
+          <h2 class="archive__title" id="archiveTitle"></h2>
+          <p class="archive__intro" id="archiveIntro"></p>
+          <span class="mono archive__count" id="archiveCount">01 / 08</span>
+        </div>
+        <div class="archive__viewport">
+          <div class="archive__track" id="archiveTrack"></div>
+        </div>
+        <div class="ruler" id="archiveRuler">
+          <div class="ruler__ticks" id="rulerTicks"></div>
+          <div class="ruler__head" id="rulerHead"><span class="mono" id="rulerLabel">000</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 STAR CHART ============ -->
+    <section class="s-stars" id="path" data-theme="dark">
+      <div class="pin">
+        <canvas class="stars__canvas" id="starsCanvas" aria-hidden="true"></canvas>
+        <div class="stars__head">
+          <span class="mono tag" id="pathTag"></span>
+          <h2 class="stars__title" id="pathTitle"></h2>
+        </div>
+        <div class="deliverable" id="deliverable">
+          <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+          <div class="deliverable__top mono"><span id="delCode">T-01</span><span>DELIVERABLE</span></div>
+          <h3 class="deliverable__name" id="delName"></h3>
+          <p class="deliverable__text" id="delText"></p>
+          <div class="tags tags--dark" id="delPerks"></div>
+        </div>
+        <div class="tiers mono" id="tiers"></div>
+        <div class="stars__telemetry mono" id="starsTelemetry"></div>
+      </div>
+    </section>
+
+    <!-- ============ 06 GLOBE ============ -->
+    <section class="s-globe light" id="network" data-theme="light">
+      <div class="globe__wrap">
+        <div class="globe__info">
+          <span class="mono tag" id="netTag"></span>
+          <h2 class="globe__title" id="netTitle"></h2>
+          <p class="globe__intro" id="netIntro"></p>
+          <div class="globe__filters" id="globeFilters"></div>
+          <div class="globe__readout mono">
+            <div><span>LAT</span><b id="globeLat">+00.00°</b></div>
+            <div><span>LON</span><b id="globeLon">+000.00°</b></div>
+            <div><span>HUB</span><b id="globeHub">—</b></div>
+          </div>
+          <div class="globe__status mono"><i class="dot"></i><span id="globeStatus">Awaiting uplink</span></div>
+          <div class="voice-feed" id="voiceFeed" hidden></div>
+        </div>
+        <div class="globe__stage">
+          <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+          <canvas id="globeCanvas" aria-label="Interactive wireframe globe — drag to rotate"></canvas>
+          <span class="globe__hint mono">DRAG TO ROTATE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 QUOTES ============ -->
+    <section class="s-quotes light" id="logs" data-theme="light">
+      <div class="quotes__head">
+        <span class="mono tag" id="logsTag"></span>
+        <h2 class="quotes__title" id="logsTitle"></h2>
+      </div>
+      <div class="quotes" id="quotes"></div>
+    </section>
+
+    <!-- ============ 08 CTA SHADER ============ -->
+    <section class="s-cta" id="join" data-theme="light">
+      <canvas class="cta__canvas" id="ctaGL" aria-hidden="true"></canvas>
+      <div class="cta__card-wrap">
+        <div class="cta__card">
+          <span class="xh xh--tl"></span><span class="xh xh--tr"></span>
+          <div class="cta__card-top mono"><span id="ctaTag"></span><span id="ctaLive" class="cta__live"></span><span id="ctaClock">UTC 00:00</span></div>
+          <div class="cta__wordmark" data-wordmark></div>
+          <h2 class="cta__title" id="ctaTitle"></h2>
+          <p class="cta__body" id="ctaBody"></p>
+          <div class="cta__hang" id="ctaButtons"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" id="footer">
+    <i class="footer__divider footer__divider--a"></i><i class="footer__divider footer__divider--b"></i>
+    <div class="footer__top">
+      <div class="footer__brand">
+        <div class="footer__wordmark" data-wordmark></div>
+        <p class="mono" id="footerCoords"></p>
+      </div>
+      <div class="footer__cols" id="footerCols"></div>
+    </div>
+    <div class="footer__bottom">
+      <div class="footer__emblem"><canvas id="footerGL" aria-hidden="true"></canvas><span class="mono">[ EMBLEM — LIVE ]</span></div>
+      <button class="wave-card" id="waveCard" type="button">
+        <canvas id="waveCanvas" aria-hidden="true"></canvas>
+        <span class="wave-card__text">
+          <span class="mono" id="passKicker"></span>
+          <span class="wave-card__title" id="passTitle"></span>
+          <span class="btn btn--rail btn--dark-on"><span id="passCta"></span><b class="btn__arrow">→</b></span>
+        </span>
+      </button>
+    </div>
+    <div class="footer__legal mono"><span id="footerLegal"></span><span id="footerClock"></span></div>
+  </footer>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal" id="archiveModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--archive">
+      <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+      <div class="modal__bar mono"><span id="amId">A-01</span><span id="amCat"></span><button class="modal__close mono" data-close>Close ✕</button></div>
+      <div class="modal__body">
+        <canvas id="amCanvas" width="960" height="640"></canvas>
+        <div class="modal__info">
+          <span class="mono" id="amYear"></span>
+          <h3 id="amTitle"></h3>
+          <p id="amDesc"></p>
+          <div class="modal__stat mono"><span>RECORD</span><b id="amStat"></b></div>
+          <div class="btn-row"><button class="btn btn--rail" id="amPrev">← Prev</button><button class="btn btn--rail" id="amNext">Next →</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="passModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__panel modal__panel--pass">
+      <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+      <div class="modal__bar mono"><span>[ PASS — GENERATOR ]</span><span id="pmSerial"></span><button class="modal__close mono" data-close>Close ✕</button></div>
+      <div class="modal__body modal__body--pass">
+        <form class="pass-form" id="passForm" autocomplete="off">
+          <h3 id="pmTitle">Mint your squad pass</h3>
+          <label class="field"><span class="mono">Callsign</span><input id="pfName" maxlength="16" value="NOVA" spellcheck="false"></label>
+          <label class="field"><span class="mono">Main game</span><select id="pfGame"></select></label>
+          <label class="field"><span class="mono">Tier</span><select id="pfRole"></select></label>
+          <label class="field"><span class="mono">Region</span><select id="pfRegion"></select></label>
+          <div class="btn-row">
+            <button class="btn btn--rail btn--solid" type="button" id="pfDownload">Download PNG</button>
+            <button class="btn btn--rail" type="button" id="pfShuffle">Reroll serial</button>
+          </div>
+        </form>
+        <div class="pass-preview"><canvas id="passCanvas" width="1200" height="700"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/brand-geometry.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/helix.js"></script>
+  <script src="js/sections.js"></script>
+  <script src="js/globe.js"></script>
+  <script src="js/cta.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
