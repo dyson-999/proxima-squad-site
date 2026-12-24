@@ -108,11 +108,12 @@
     // Looping mini mosaic-transition preview canvas (real Proxima Squad gallery moments)
     const pCtx = previewCanvas ? previewCanvas.getContext("2d") : null;
     const previewSpecs = [
-      { motif: "mark",   logo: "assets/gallery/rdo-valentine.jpg",     fit: "cover" },
-      { motif: "target", logo: "assets/gallery/minecraft-proxima.jpg", fit: "cover" },
-      { motif: "wave",   logo: "assets/gallery/wanted-pack-rat.jpg",   fit: "contain" },
-      { motif: "grid",   logo: "assets/gallery/valorant-ace.jpg",      fit: "cover" },
-      { motif: "stairs", logo: "assets/gallery/proxima-gazette.jpg",   fit: "contain" }
+      { motif: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain" },
+      { motif: "target", logo: "assets/gallery/rdo-valentine.jpg",        fit: "cover" },
+      { motif: "wave",   logo: "assets/gallery/minecraft-proxima.jpg",    fit: "cover" },
+      { motif: "grid",   logo: "assets/gallery/wanted-pack-rat.jpg",      fit: "contain" },
+      { motif: "stairs", logo: "assets/gallery/valorant-ace.jpg",         fit: "cover" },
+      { motif: "bars",   logo: "assets/gallery/proxima-gazette.jpg",      fit: "contain" }
     ];
     let slideIdx = 0, slideTimer = 0, slideReveal = 1;
     const slides = previewSpecs.map((sp, i) =>
