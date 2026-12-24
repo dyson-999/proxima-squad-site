@@ -70,7 +70,33 @@
     const iw = img.naturalWidth || 1;
     const ih = img.naturalHeight || 1;
     const aspect = iw / Math.max(1, ih);
-    const useCover = opts.fit === "cover" || (opts.fit === "auto" && aspect >= 1.65 && aspect <= 2.3);
+
+    // Probe for transparent PNG logos (e.g. VALORANT, League, Unity) so logos never crop
+    // and dark logos automatically get a crisp archival paper (#ECECE8) backdrop
+    let hasTransparency = false;
+    let needsLightPlate = false;
+    if (opts.fit === "auto" || opts.fit === "contain" || !opts.fit) {
+      try {
+        const probe = makeCanvas(24, 24);
+        const pctx = probe.getContext("2d");
+        pctx.drawImage(img, 0, 0, 24, 24);
+        const px = pctx.getImageData(0, 0, 24, 24).data;
+        let opaque = 0, transparent = 0, lumaSum = 0;
+        for (let k = 0; k < px.length; k += 4) {
+          if (px[k + 3] < 40) { transparent += 1; }
+          else {
+            opaque += 1;
+            lumaSum += 0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2];
+          }
+        }
+        if (transparent > 80 && opaque > 10) {
+          hasTransparency = true;
+          if ((lumaSum / opaque) < 88) needsLightPlate = true;
+        }
+      } catch (_) {}
+    }
+
+    const useCover = opts.fit === "cover" || (opts.fit === "auto" && !hasTransparency && aspect >= 1.65 && aspect <= 2.3);
 
     if (useCover) {
       // Full-bleed center-cropped screenshot with subtle dark cinematic vignette
@@ -94,20 +120,27 @@
         ctx.fillRect(0, 0, w, h);
       }
     } else {
-      // Uncropped centered frame for official bot logos, WANTED poster & Proxima Gazette
+      // Uncropped centered frame for official bot logos, game logos, WANTED poster & Proxima Gazette
       drawGrid(ctx, w, h, 8, 6, opts.light ? "rgba(26,26,26,0.1)" : "rgba(255,255,255,0.08)");
-      const pad = Math.min(w, h) * 0.06;
+      const pad = Math.min(w, h) * (needsLightPlate ? 0.14 : 0.08);
       const availW = w - pad * 2;
       const availH = h - pad * 2;
       let dw = availW, dh = dw / aspect;
       if (dh > availH) { dh = availH; dw = dh * aspect; }
       const ix = (w - dw) * 0.5;
       const iy = (h - dh) * 0.5;
-      ctx.drawImage(img, ix, iy, dw, dh);
 
-      ctx.strokeStyle = opts.light ? "rgba(26,26,26,0.35)" : "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(ix, iy, dw, dh);
+      if (needsLightPlate) {
+        ctx.fillStyle = C.paper;
+        ctx.fillRect(0, 0, w, h);
+        drawGrid(ctx, w, h, 8, 6, "rgba(26,26,26,0.08)");
+        ctx.drawImage(img, ix, iy, dw, dh);
+      } else {
+        ctx.drawImage(img, ix, iy, dw, dh);
+        ctx.strokeStyle = opts.light ? "rgba(26,26,26,0.35)" : "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ix, iy, dw, dh);
+      }
     }
 
     drawCrosshair(ctx, w * 0.06, h * 0.07, Math.min(w, h) * 0.025, fg);

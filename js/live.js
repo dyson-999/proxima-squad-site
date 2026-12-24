@@ -128,19 +128,18 @@
       });
     });
 
-    // Always include members currently playing games across the server (even when a voice channel is active!)
+    // Always include members currently playing games/apps across the server (even when a voice channel is active!)
     if (topGames.length) {
       topGames.slice(0, 5).forEach((g) => {
         const gLow = String(g.name || "").toLowerCase();
         if (!gLow || seenGames.has(gLow)) return;
         seenGames.add(gLow);
-        const showArt = !isNonGame(g.name);
         cards.push({
           kicker: "Playing now",
           title: g.name,
           meta: `${g.players} SQUAD ${g.players === 1 ? "MEMBER" : "MEMBERS"} IN GAME`,
           art: pickArtForGame(g.name, "bars"),
-          logo: showArt ? gameArtUrl(g.name) : "",
+          logo: gameArtUrl(g.name),
           fit: "auto",
           seed: hashSeed(g.name)
         });
