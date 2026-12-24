@@ -36,6 +36,13 @@
     return fallback || "wave";
   }
 
+  function gameArtUrl(gameName) {
+    const g = String(gameName || "").trim();
+    if (!g) return "";
+    const base = (PX.cfg && PX.cfg.live && PX.cfg.live.apiUrl) ? PX.cfg.live.apiUrl.replace(/\/+$/, "") : "";
+    return `${base}/api/game-art?name=${encodeURIComponent(g)}`;
+  }
+
   function hashSeed(str) {
     let h = 17;
     for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997;
@@ -92,6 +99,8 @@
         title: vc.name,
         meta: parts.join(" · "),
         art: pickArtForGame(vc.game, "wave"),
+        logo: vc.game ? gameArtUrl(vc.game) : "",
+        fit: "cover",
         seed: hashSeed(vc.name + (vc.game || ""))
       });
     });
@@ -114,6 +123,8 @@
           title: g.name,
           meta: `${g.players} SQUAD ${g.players === 1 ? "MEMBER" : "MEMBERS"} IN GAME`,
           art: pickArtForGame(g.name, "bars"),
+          logo: gameArtUrl(g.name),
+          fit: "cover",
           seed: hashSeed(g.name)
         });
       });

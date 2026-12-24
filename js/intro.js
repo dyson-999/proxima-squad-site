@@ -577,7 +577,19 @@
     PX.setHeroLiveItems = function (items) {
       if (!Array.isArray(items) || !items.length) return;
       events = items;
-      eventArts = events.map((ev, idx) => PX.art.card(ev.art || "wave", (ev.seed || (idx + 3)) * 19, { bg: "#0D0D11" }, 240, 160));
+      eventArts = events.map((ev, idx) => PX.art.card(
+        ev.art || "wave",
+        (ev.seed || (idx + 3)) * 19,
+        { bg: "#0D0D11", logo: ev.logo || "", fit: ev.fit || "cover", vignette: false, priority: true },
+        240,
+        160,
+        () => {
+          if (liveCtx && evIdx === idx) {
+            evReveal = 0;
+            PX.drawMosaic(liveCtx, eventArts[idx], 3);
+          }
+        }
+      ));
       evTimer = 0;
       showEvent(0, true);
     };

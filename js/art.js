@@ -665,12 +665,12 @@
         ctx.font = '600 17px "JetBrains Mono", monospace';
         ctx.fillText(opts.code, Math.max(54, w * 0.11), Math.max(38, h * 0.082));
       }
-      if (opts.stamp !== false) {
+      if (opts.stamp !== false && !(logoImg && opts.fit === "cover")) {
         PX.drawMark(ctx, w - 48, 20, 28, C.accent);
       }
     }
 
-    const ready = opts.logo ? art.loadImage(opts.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    const ready = opts.logo ? art.loadImage(opts.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }, opts.priority !== false) : null;
     paint(ready);
     return c;
   };
