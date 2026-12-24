@@ -72,9 +72,12 @@
                 <span class="bot-card__tag">APP ${PX.pad(i + 1)} // ${b.tag}</span>
                 <span class="bot-card__status is-pending" data-bot-status><i class="dot"></i> CHECKING</span>
               </div>
-              <div class="bot-card__title-row">
-                <h3 class="bot-card__name">${b.name}</h3>
-                <span class="bot-card__cmd mono">${b.command}</span>
+              <div class="bot-card__head">
+                ${b.logo ? `<img class="bot-card__logo" src="${b.logo}" alt="${b.name} official logo" width="64" height="64" loading="lazy">` : ""}
+                <div class="bot-card__title-row">
+                  <h3 class="bot-card__name">${b.name}</h3>
+                  <span class="bot-card__cmd mono">${b.command}</span>
+                </div>
               </div>
               <p class="bot-card__desc">${b.summary}</p>
               <div class="tags" data-bot-badges>
@@ -195,9 +198,14 @@
       if (amStat) amStat.textContent = it.stat;
       if (amCanvas) {
         const ctx = amCanvas.getContext("2d");
-        const hi = PX.art.card(it.art, it.seed * 23, { bg: "#0D0D11", code: it.id + " // " + it.year }, 960, 640);
-        ctx.clearRect(0, 0, amCanvas.width, amCanvas.height);
-        ctx.drawImage(hi, 0, 0);
+        const paintModal = (srcCanvas) => {
+          ctx.clearRect(0, 0, amCanvas.width, amCanvas.height);
+          ctx.drawImage(srcCanvas, 0, 0);
+        };
+        const hi = PX.art.card(it.art, it.seed * 23, { bg: "#0D0D11", code: it.id + " // " + it.year, logo: it.logo }, 960, 640, () => {
+          if (items[modalIdx] === it) paintModal(hi);
+        });
+        paintModal(hi);
       }
       if (PX.openModal && modal) PX.openModal(modal);
       PX.audio.blip(1120, 0.05, 0.035);
@@ -224,12 +232,18 @@
 
         const c = btn.querySelector("canvas");
         const ctx = c.getContext("2d");
+        const cardObj = { el: btn, ctx, src: null, lastStep: -1 };
         const src = PX.art.card(it.art, it.seed * 23, {
           bg: i % 3 === 1 ? "#17171D" : C.stage,
-          code: it.id
-        }, 520, 416);
+          code: it.id,
+          logo: it.logo
+        }, 520, 416, () => {
+          const step = cardObj.lastStep >= 0 ? PX.MOSAIC_STEPS[cardObj.lastStep] : 3;
+          PX.drawMosaic(ctx, src, step);
+        });
+        cardObj.src = src;
         PX.drawMosaic(ctx, src, 3);
-        cards.push({ el: btn, ctx, src, lastStep: -1 });
+        cards.push(cardObj);
       });
     }
 

@@ -9,6 +9,50 @@
   const PX = window.PX;
   const C = PX.C;
   const art = (PX.art = {});
+  const imgCache = {};
+
+  art.loadImage = function (src, onLoad) {
+    if (!src) return null;
+    let entry = imgCache[src];
+    if (!entry) {
+      const img = new Image();
+      entry = { img, loaded: false, cbs: [] };
+      imgCache[src] = entry;
+      img.onload = () => {
+        entry.loaded = true;
+        entry.cbs.forEach((fn) => { try { fn(img); } catch (_) {} });
+        entry.cbs.length = 0;
+      };
+      img.src = src;
+    }
+    if (entry.loaded) {
+      if (onLoad) onLoad(entry.img);
+      return entry.img;
+    }
+    if (onLoad) entry.cbs.push(onLoad);
+    return null;
+  };
+
+  art.drawLogoGraphic = function (ctx, img, w, h, opts = {}) {
+    const bg = opts.bg || C.stage;
+    const fg = opts.light ? C.ink : C.paper;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    drawGrid(ctx, w, h, 8, 6, opts.light ? "rgba(26,26,26,0.1)" : "rgba(255,255,255,0.08)");
+
+    const pad = Math.min(w, h) * 0.08;
+    const box = Math.min(w - pad * 2, h - pad * 2);
+    const ix = (w - box) * 0.5;
+    const iy = (h - box) * 0.5;
+    ctx.drawImage(img, ix, iy, box, box);
+
+    ctx.strokeStyle = opts.light ? "rgba(26,26,26,0.35)" : "rgba(255,255,255,0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ix, iy, box, box);
+
+    drawCrosshair(ctx, w * 0.06, h * 0.07, Math.min(w, h) * 0.025, fg);
+    drawCrosshair(ctx, w * 0.94, h * 0.93, Math.min(w, h) * 0.025, C.accent);
+  };
 
   function makeCanvas(w, h) {
     const c = document.createElement("canvas");
@@ -380,7 +424,7 @@
   };
 
   /* ---------------- Stage 2 orbiting 3D card textures (512×340) ---------------- */
-  art.orbitCard = function (idx, total) {
+  art.orbitCard = function (idx, total, onUpdate) {
     const w = 512, h = 340;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
@@ -389,113 +433,141 @@
     const squads = PX.cfg.squads.items;
     const item = squads[idx % squads.length];
 
-    // Dark obsidian architectural card
-    ctx.fillStyle = "#0F0F14";
-    ctx.fillRect(0, 0, w, h);
+    function paint(logoImg) {
+      // Dark obsidian architectural card
+      ctx.fillStyle = "#0F0F14";
+      ctx.fillRect(0, 0, w, h);
 
-    // Artwork panel inset
-    ctx.save();
-    ctx.translate(18, 52);
-    art.drawMotif(ctx, motif, idx * 13 + 5, w - 36, h - 104, { bg: "#14141A", fg: "#D8D8D2" });
-    ctx.restore();
+      // Artwork panel inset
+      ctx.save();
+      ctx.translate(18, 52);
+      if (logoImg) {
+        art.drawLogoGraphic(ctx, logoImg, w - 36, h - 104, { bg: "#14141A" });
+      } else {
+        art.drawMotif(ctx, motif, idx * 13 + 5, w - 36, h - 104, { bg: "#14141A", fg: "#D8D8D2" });
+      }
+      ctx.restore();
 
-    // Crisp dark architectural frame + 1px hairline border + 4px left red accent rail
-    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
-    ctx.fillStyle = C.accent;
-    ctx.fillRect(0, 0, 5, h);
+      // Crisp dark architectural frame + 1px hairline border + 4px left red accent rail
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(0, 0, 5, h);
 
-    // Header telemetry bar
-    ctx.fillStyle = "#ECECE8";
-    ctx.font = '600 15px "JetBrains Mono", monospace';
-    ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 20, 32);
-    ctx.fillStyle = C.accent;
-    ctx.fillRect(w - 28, 22, 10, 10);
+      // Header telemetry bar
+      ctx.fillStyle = "#ECECE8";
+      ctx.font = '600 15px "JetBrains Mono", monospace';
+      ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 20, 32);
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(w - 28, 22, 10, 10);
 
-    // Footer label + mini official mark
-    ctx.fillStyle = "rgba(255,255,255,0.58)";
-    ctx.font = '500 13px "JetBrains Mono", monospace';
-    ctx.fillText(item.game.toUpperCase(), 20, h - 18);
-    PX.drawMark(ctx, w - 38, h - 38, 24, C.accent);
+      // Footer label + mini official mark
+      ctx.fillStyle = "rgba(255,255,255,0.58)";
+      ctx.font = '500 13px "JetBrains Mono", monospace';
+      ctx.fillText(item.game.toUpperCase(), 20, h - 18);
+      PX.drawMark(ctx, w - 38, h - 38, 24, C.accent);
+    }
+
+    const ready = item.logo ? art.loadImage(item.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    paint(ready);
     return c;
   };
 
   /* ---------------- Section 2 Helix 3D card textures (720×920) ---------------- */
-  art.helixCard = function (item, idx) {
+  art.helixCard = function (item, idx, onUpdate) {
     const w = 720, h = 920;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
 
-    ctx.fillStyle = "#141419";
-    ctx.fillRect(0, 0, w, h);
+    function paint(logoImg) {
+      ctx.fillStyle = "#141419";
+      ctx.fillRect(0, 0, w, h);
 
-    // Top bar
-    ctx.fillStyle = "#0D0D11";
-    ctx.fillRect(0, 0, w, 78);
-    ctx.fillStyle = C.accent;
-    ctx.fillRect(0, 0, 8, h);
+      // Top bar
+      ctx.fillStyle = "#0D0D11";
+      ctx.fillRect(0, 0, w, 78);
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(0, 0, 8, h);
 
-    // Main graphic region
-    const gx = 36, gy = 108, gw = w - 72, gh = 540;
-    ctx.save();
-    ctx.translate(gx, gy);
-    art.drawMotif(ctx, item.art, item.seed * 17 + idx, gw, gh, {
-      bg: idx % 3 === 1 ? C.paper : "#0B0B0F",
-      light: idx % 3 === 1
-    });
-    ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 2;
-    ctx.strokeRect(gx, gy, gw, gh);
+      // Main graphic region
+      const gx = 36, gy = 108, gw = w - 72, gh = 540;
+      ctx.save();
+      ctx.translate(gx, gy);
+      if (logoImg) {
+        art.drawLogoGraphic(ctx, logoImg, gw, gh, { bg: "#0B0B0F", light: false });
+      } else {
+        art.drawMotif(ctx, item.art, item.seed * 17 + idx, gw, gh, {
+          bg: idx % 3 === 1 ? C.paper : "#0B0B0F",
+          light: idx % 3 === 1
+        });
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 2;
+      ctx.strokeRect(gx, gy, gw, gh);
 
-    // Top telemetry
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = '600 22px "JetBrains Mono", monospace';
-    ctx.fillText("[ " + PX.pad(idx + 1, 2) + " / 10 ]  " + item.code, 36, 48);
-    PX.drawMark(ctx, w - 68, 22, 34, C.accent);
+      // Top telemetry
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.fillText("[ " + PX.pad(idx + 1, 2) + " / 10 ]  " + item.code, 36, 48);
+      PX.drawMark(ctx, w - 68, 22, 34, C.accent);
 
-    // Lower editorial block
-    ctx.fillStyle = C.accent;
-    ctx.font = '600 18px "JetBrains Mono", monospace';
-    ctx.fillText(item.game.toUpperCase(), 36, 704);
+      // Lower editorial block
+      ctx.fillStyle = C.accent;
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.fillText(item.game.toUpperCase(), 36, 704);
 
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = '400 46px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(item.title, 36, 764);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '400 46px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(item.title, 36, 764);
 
-    // Tag pills (0px radius)
-    let tx = 36;
-    ctx.font = '500 16px "JetBrains Mono", monospace';
-    (item.tags || []).forEach((tag) => {
-      const tw = ctx.measureText(tag.toUpperCase()).width + 26;
-      ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.5;
-      ctx.strokeRect(tx, 798, tw, 36);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.fillText(tag.toUpperCase(), tx + 13, 822);
-      tx += tw + 12;
-    });
+      // Tag pills (0px radius)
+      let tx = 36;
+      ctx.font = '500 16px "JetBrains Mono", monospace';
+      (item.tags || []).forEach((tag) => {
+        const tw = ctx.measureText(tag.toUpperCase()).width + 26;
+        ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.lineWidth = 1.5;
+        ctx.strokeRect(tx, 798, tw, 36);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.fillText(tag.toUpperCase(), tx + 13, 822);
+        tx += tw + 12;
+      });
 
-    // Official wordmark footer stamp
-    PX.drawWordmark(ctx, w - 196, h - 54, 160, "rgba(255,255,255,0.4)");
+      // Official wordmark footer stamp
+      PX.drawWordmark(ctx, w - 196, h - 54, 160, "rgba(255,255,255,0.4)");
 
-    // Outer frame
-    ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
+      // Outer frame
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+    }
+
+    const ready = item.logo ? art.loadImage(item.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    paint(ready);
     return c;
   };
 
   /* ---------------- Archive & preview cards ---------------- */
-  art.card = function (type, seed, opts = {}, w = 640, h = 512) {
+  art.card = function (type, seed, opts = {}, w = 640, h = 512, onUpdate) {
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
-    art.drawMotif(ctx, type, seed, w, h, opts);
-    if (opts.code) {
-      ctx.fillStyle = opts.light ? C.ink : C.paper;
-      ctx.font = '600 17px "JetBrains Mono", monospace';
-      ctx.fillText(opts.code, Math.max(54, w * 0.11), Math.max(38, h * 0.082));
+
+    function paint(logoImg) {
+      if (logoImg) {
+        art.drawLogoGraphic(ctx, logoImg, w, h, opts);
+      } else {
+        art.drawMotif(ctx, type, seed, w, h, opts);
+      }
+      if (opts.code) {
+        ctx.fillStyle = opts.light ? C.ink : C.paper;
+        ctx.font = '600 17px "JetBrains Mono", monospace';
+        ctx.fillText(opts.code, Math.max(54, w * 0.11), Math.max(38, h * 0.082));
+      }
+      if (opts.stamp !== false) {
+        PX.drawMark(ctx, w - 48, 20, 28, C.accent);
+      }
     }
-    if (opts.stamp !== false) {
-      PX.drawMark(ctx, w - 48, 20, 28, C.accent);
-    }
+
+    const ready = opts.logo ? art.loadImage(opts.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    paint(ready);
     return c;
   };
 
@@ -583,7 +655,7 @@
     ctx.font = '500 14px "JetBrains Mono", monospace';
     ctx.fillText("SERIAL  " + data.serial, 56, 566);
     ctx.fillText("SIGNAL  " + PX.cfg.brand.coords, 56, 594);
-    ctx.fillText("ISSUED  " + new Date().toISOString().slice(0, 10), 56, 622);
+    ctx.fillText("ISSUED  " + new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + " (SLT)", 56, 622);
 
     // Barcode on right panel footer
     const bx = rx + 42, by = h - 122, bw = w - rx - 84, bh = 54;

@@ -192,12 +192,17 @@
 
       let botsStrip = "";
       if (bots.length) {
+        const cfgBots = (PX.cfg && PX.cfg.about && PX.cfg.about.bots) || [];
         const pills = bots.map((b) => {
           const cls = b.online ? "is-online" : "is-offline";
+          const match = cfgBots.find((c) => c.id === b.id);
+          const iconHtml = match && match.logo
+            ? `<img class="voice-feed__bot-icon" src="${match.logo}" alt="${b.name}" width="18" height="18">`
+            : "";
           const stateTxt = b.online
             ? (b.voiceChannel ? `ONLINE · ${String(b.voiceChannel).toUpperCase()}` : "ONLINE")
             : "OFFLINE";
-          return `<span class="voice-feed__bot ${cls}"><i class="dot"></i> <b>${b.name}</b> · ${stateTxt}</span>`;
+          return `<span class="voice-feed__bot ${cls}">${iconHtml}<i class="dot"></i> <b>${b.name}</b> · ${stateTxt}</span>`;
         }).join("");
         botsStrip = `<div class="voice-feed__bots mono">${pills}</div>`;
       }

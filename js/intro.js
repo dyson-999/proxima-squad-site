@@ -387,7 +387,11 @@
 
     const orbitTextures = [];
     for (let i = 0; i < 14; i++) {
-      const t = new THREE.CanvasTexture(PX.art.orbitCard(i, 14));
+      let t = null;
+      const oc = PX.art.orbitCard(i, 14, () => {
+        if (t) t.needsUpdate = true;
+      });
+      t = new THREE.CanvasTexture(oc);
       t.encoding = THREE.sRGBEncoding;
       t.anisotropy = 4;
       orbitTextures.push(t);
@@ -446,7 +450,9 @@
     const liveMeta = PX.$("#liveMeta");
     const liveIdxEl = PX.$("#liveIdx");
     let events = PX.cfg.hero.events.slice();
-    let eventArts = events.map((ev) => PX.art.card(ev.art, ev.seed * 19, { bg: "#0D0D11" }, 240, 160));
+    let eventArts = events.map((ev, idx) => PX.art.card(ev.art, ev.seed * 19, { bg: "#0D0D11", logo: ev.logo }, 240, 160, () => {
+      if (liveCtx && evIdx === idx) PX.drawMosaic(liveCtx, eventArts[idx], 9999);
+    }));
     const liveCtx = liveThumb ? liveThumb.getContext("2d") : null;
     let evIdx = 0, evTimer = 0, evReveal = 0;
 

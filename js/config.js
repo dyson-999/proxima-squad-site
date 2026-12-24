@@ -63,9 +63,9 @@ window.PROXIMA_CONFIG = {
     stage2Tag: "[ EMBLEM — PROX ]",
     stage2Caption: "Sculpted from the official PROX mark. Every chamfer follows the original 4 × 5 unit grid.",
     events: [
-      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 20:00–05:00 SLT · PROX MORGAN",  art: "wave",   seed: 3 },
+      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 20:00–05:00 SLT · PROX MORGAN",  art: "wave",   logo: "assets/bots/prox-morgan.jpg",    seed: 3 },
       { title: "The Proxima Gazette",             meta: "#GENERAL · DAILY 23:59 SLT · AUTO RECAP",   art: "bars",   seed: 7 },
-      { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 RDR & WILD WEST TRACKS",         art: "rings",  seed: 11 },
+      { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 RDR & WILD WEST TRACKS",         art: "rings",  logo: "assets/bots/frontier-radio.jpg", seed: 11 },
       { title: "Gaming & Movie/Anime Hangouts",   meta: "VALORANT · THE FINALS · CHILL LOBBIES",     art: "target", seed: 5 }
     ]
   },
@@ -85,8 +85,8 @@ window.PROXIMA_CONFIG = {
     kicker: "Games & Bots",
     items: [
       { code: "VAL", game: "Valorant",          title: "Where it began",    summary: "Proxima Squad started in June 2022 when two friends ditched Telegram for better Valorant voice comms. Still our core five-stack lobby.", tags: ["Origin", "5-Stack", "Comms"], art: "target", seed: 1 },
-      { code: "PRX", game: "Prox Morgan",       title: "Campfire AI host",  summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout — 795 RVC v2 AI clips, live voice reactions, 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark", seed: 2 },
-      { code: "FTR", game: "Frontier Radio",    title: "Wild West radio",   summary: "Our second custom Oracle-hosted bot — 49 curated Red Dead & Spaghetti Western tracks streaming across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave", seed: 3 },
+      { code: "PRX", game: "Prox Morgan",       title: "Campfire AI host",  summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout — 795 RVC v2 AI clips, live voice reactions, 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark", logo: "assets/bots/prox-morgan.jpg", seed: 2 },
+      { code: "FTR", game: "Frontier Radio",    title: "Wild West radio",   summary: "Our second custom Oracle-hosted bot — 49 curated Red Dead & Spaghetti Western tracks streaming across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave", logo: "assets/bots/frontier-radio.jpg", seed: 3 },
       { code: "CMP", game: "Hangout Campfire",  title: "Around the fire",   summary: "Every night from 8:00 PM to 5:00 AM Sri Lanka Time, Hangout shifts into a cozy crackling campfire lounge with Outlaw Ranks, bounties, and Arthur keeping watch.", tags: ["Hangout VC", "8PM–5AM SLT", "Bounties"], art: "rings", seed: 4 },
       { code: "FIN", game: "THE FINALS",        title: "Cashout chaos",     summary: "Destructible arenas, last-second vault steals, and loud voice comms when the squad queues up for ranked cashouts.", tags: ["Arena", "Trios", "Clutch"], art: "stairs", seed: 5 },
       { code: "LOL", game: "League of Legends", title: "Rift & flex",       summary: "Late-night Summoner's Rift sessions, ARAM warmups, and chilled flex queues where everyone plays to have a good time.", tags: ["Flex", "ARAM", "Draft"], art: "grid", seed: 6 },
@@ -109,6 +109,7 @@ window.PROXIMA_CONFIG = {
         name: "Prox Morgan",
         command: "/prox",
         tag: "VOICE & CAMPFIRE AI",
+        logo: "assets/bots/prox-morgan.jpg",
         summary: "24/7 Arthur Morgan (RVC v2, 795 clips) campfire companion in Hangout — live voice reactions, 12-clip soundboard, High Noon quick-draw duels, Old West WANTED posters, Outlaw ranks, 8 PM–5 AM SLT campfire ambience & 11:59 PM Proxima Gazette.",
         badges: ["795 AI Voice Clips", "High Noon Duels", "Proxima Gazette", "Live Telemetry"]
       },
@@ -117,6 +118,7 @@ window.PROXIMA_CONFIG = {
         name: "Frontier Radio",
         command: "/play",
         tag: "WILD WEST RADIO",
+        logo: "assets/bots/frontier-radio.jpg",
         summary: "24/7 local-audio Red Dead & Wild West music bot co-hosted on Oracle Cloud — 49 curated tracks across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics with interactive playback controls and Prox-Bot-aware auto-leave.",
         badges: ["49 Curated Tracks", "4 Frontier Stations", "Interactive Player", "Zero Lag Audio"]
       }
@@ -138,9 +140,9 @@ window.PROXIMA_CONFIG = {
       { id: "A-02", year: "2023", cat: "Community", title: "Beyond one game",       desc: "The small Valorant hangout opens its doors to more friends, expanding into multi-game nights, chill talks, and watch parties.", stat: "19+ games played", art: "target", seed: 22 },
       { id: "A-03", year: "2024", cat: "Growth",    title: "150+ members strong",   desc: "Friendly zero-drama vibes, active members, and Movie & Anime buffs turn a private voice room into a real community.", stat: "150+ → 206 members", art: "dots", seed: 23 },
       { id: "A-04", year: "2025", cat: "Identity",  title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", seed: 24 },
-      { id: "A-05", year: "2026", cat: "Prox App 1", title: "Prox Morgan awakens",  desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars", seed: 25 },
+      { id: "A-05", year: "2026", cat: "Prox App 1", title: "Prox Morgan awakens",  desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars", logo: "assets/bots/prox-morgan.jpg", seed: 25 },
       { id: "A-06", year: "2026", cat: "System",    title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM SLT recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM–5 AM crackling campfire audio.", stat: "Daily 23:59 SLT", art: "grid", seed: 26 },
-      { id: "A-07", year: "2026", cat: "Prox App 2", title: "Frontier Radio live",  desc: "Co-hosted our second custom bot on Oracle Cloud — 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave", seed: 27 },
+      { id: "A-07", year: "2026", cat: "Prox App 2", title: "Frontier Radio live",  desc: "Co-hosted our second custom bot on Oracle Cloud — 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave", logo: "assets/bots/frontier-radio.jpg", seed: 27 },
       { id: "A-08", year: "2026", cat: "Live Web",  title: "Live signal online",    desc: "Wired proxima-squad.vercel.app directly into Prox Morgan's telemetry feed for real-time member, voice room, game, and bot status.", stat: "Live 24/7 uplink", art: "rings", seed: 28 }
     ]
   },

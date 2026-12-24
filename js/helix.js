@@ -151,7 +151,11 @@
 
     const cardMeshes = [];
     items.forEach((item, i) => {
-      const tex = new THREE.CanvasTexture(PX.art.helixCard(item, i));
+      let tex = null;
+      const canvasCard = PX.art.helixCard(item, i, () => {
+        if (tex) tex.needsUpdate = true;
+      });
+      tex = new THREE.CanvasTexture(canvasCard);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
 
