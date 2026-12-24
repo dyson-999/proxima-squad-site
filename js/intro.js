@@ -362,10 +362,10 @@
             col = mix(col, colP, uPortalMix);
           }
 
-          // Analog film grain + subtle vignette
-          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.055 * (1.0 - uPortalMix * 0.7);
-          float vig = 1.0 - smoothstep(0.55, 1.35, length((vUv - 0.5) * vec2(1.15, 1.0)));
-          col = col * (0.86 + 0.14 * vig) + grain;
+          // Analog film grain + subtle vignette (disabled on Lead Proxima Squad hero portal so left side stays bright)
+          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.045 * (1.0 - uPortalMix * 0.85);
+          float vig = mix(1.0 - smoothstep(0.55, 1.35, length((vUv - 0.5) * vec2(1.15, 1.0))), 1.0, uPortalMix);
+          col = col * (0.90 + 0.10 * vig) + grain;
 
           gl_FragColor = vec4(col, uFade);
         }
@@ -402,6 +402,9 @@
     ];
 
     const totalOrbitCards = rows.reduce((sum, r) => sum + r.count, 0);
+    const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy
+      ? Math.min(4, renderer.capabilities.getMaxAnisotropy())
+      : 4;
     const orbitTextures = [];
     for (let i = 0; i < totalOrbitCards; i++) {
       let t = null;
@@ -410,9 +413,10 @@
       });
       t = new THREE.CanvasTexture(oc);
       t.encoding = THREE.sRGBEncoding;
-      t.minFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
       t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = false;
+      t.generateMipmaps = true;
+      t.anisotropy = maxAniso;
       orbitTextures.push(t);
     }
 
@@ -420,7 +424,7 @@
     let portalTargetMesh = null;
     let portalTargetRadius = 9.2;
     let portalTargetArc = 0.28;
-    let portalTargetH = 1.42;
+    let portalTargetH = 1.44;
     let portalTargetTex = orbitTextures[portalTargetIdx];
 
     const orbitRowGroups = [];
@@ -430,7 +434,9 @@
       const rowG = new THREE.Group();
       rowG.position.y = cfg.y;
       const cardArc = (Math.PI * 2 / cfg.count) * 0.84;
-      const cardH = 1.42;
+      // Match exact 16:9 texture aspect ratio (512x288) so zero horizontal stretching occurs!
+      const cardW = cfg.radius * cardArc;
+      const cardH = cardW / (16 / 9);
       const geo = gl.createCurvedCardGeometry(cfg.radius, cardArc, cardH, 10, true);
 
       for (let i = 0; i < cfg.count; i++) {

@@ -84,12 +84,14 @@
       }
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
 
-      // Subtle dark atmospheric grade so bright screenshots harmonize behind the red 3D emblem
-      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.2, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-      vig.addColorStop(0, "rgba(9,9,12,0.06)");
-      vig.addColorStop(1, "rgba(9,9,12,0.44)");
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, w, h);
+      // Subtle edge vignette only (keep screenshot bright & clear)
+      if (opts.vignette !== false) {
+        const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        vig.addColorStop(0, "rgba(9,9,12,0.0)");
+        vig.addColorStop(1, "rgba(9,9,12,0.22)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+      }
     } else {
       // Uncropped centered frame for official bot logos, WANTED poster & Proxima Gazette
       drawGrid(ctx, w, h, 8, 6, opts.light ? "rgba(26,26,26,0.1)" : "rgba(255,255,255,0.08)");
@@ -341,15 +343,9 @@
       drawGrid(ctx, w, h, 8, 4, "rgba(255,255,255,0.06)");
 
       if (type === "heroPhoto") {
-        // Full-bleed featured screenshot (Lead Proxima Squad) with left dark scrim for crisp headline legibility
+        // Full-bleed crisp featured screenshot (Lead Proxima Squad) — zero dark scrim so left text shines clearly
         if (heroImg) {
-          art.drawLogoGraphic(ctx, heroImg, w, h, { bg: C.stage, fit: "cover" });
-          const scrim = ctx.createLinearGradient(0, 0, w * 0.56, 0);
-          scrim.addColorStop(0, "rgba(9,9,12,0.78)");
-          scrim.addColorStop(0.65, "rgba(9,9,12,0.34)");
-          scrim.addColorStop(1, "rgba(9,9,12,0)");
-          ctx.fillStyle = scrim;
-          ctx.fillRect(0, 0, w * 0.56, h);
+          art.drawLogoGraphic(ctx, heroImg, w, h, { bg: C.stage, fit: "cover", vignette: false });
         } else {
           const emH = h * 0.42, emW = emH * PX.MARK_RATIO;
           PX.drawMark(ctx, w * 0.72 - emW * 0.5, h * 0.46 - emH * 0.5, emH, C.accent);
@@ -528,9 +524,9 @@
     return c;
   };
 
-  /* ---------------- Stage 2 orbiting 3D card textures (384×248) ---------------- */
+  /* ---------------- Stage 2 orbiting 3D card textures (512×288 exact 16:9) ---------------- */
   art.orbitCard = function (idx, total, onUpdate) {
-    const w = 384, h = 248;
+    const w = 512, h = 288;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
     const motifs = ["target", "stairs", "grid", "rings", "bars", "wave", "dots", "mark"];
@@ -545,34 +541,35 @@
       ctx.fillStyle = "#0F0F14";
       ctx.fillRect(0, 0, w, h);
 
-      // Artwork panel inset
+      // Artwork panel inset (exact 16:9 inner area — zero horizontal stretching)
+      const px = 12, py = 30, pw = w - 24, ph = h - 56;
       ctx.save();
-      ctx.translate(12, 36);
+      ctx.translate(px, py);
       if (logoImg) {
-        art.drawLogoGraphic(ctx, logoImg, w - 24, h - 72, { bg: "#14141A", fit: item.fit || "cover" });
+        art.drawLogoGraphic(ctx, logoImg, pw, ph, { bg: "#14141A", fit: item.fit || "cover", vignette: false });
       } else {
-        art.drawMotif(ctx, motif, idx * 13 + 5, w - 24, h - 72, { bg: "#14141A", fg: "#D8D8D2" });
+        art.drawMotif(ctx, motif, idx * 13 + 5, pw, ph, { bg: "#14141A", fg: "#D8D8D2" });
       }
       ctx.restore();
 
       // Crisp dark architectural frame + 1px hairline border + 4px left red accent rail
-      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 1.5;
       ctx.strokeRect(1, 1, w - 2, h - 2);
       ctx.fillStyle = C.accent;
       ctx.fillRect(0, 0, 4, h);
 
       // Header telemetry bar
       ctx.fillStyle = "#ECECE8";
-      ctx.font = '600 11.5px "JetBrains Mono", monospace';
-      ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 14, 23);
+      ctx.font = '600 12px "JetBrains Mono", monospace';
+      ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 14, 20);
       ctx.fillStyle = C.accent;
-      ctx.fillRect(w - 20, 15, 7, 7);
+      ctx.fillRect(w - 22, 12, 8, 8);
 
       // Footer label + mini official mark
-      ctx.fillStyle = "rgba(255,255,255,0.68)";
-      ctx.font = '500 10.5px "JetBrains Mono", monospace';
-      ctx.fillText(footerLabel, 14, h - 12);
-      PX.drawMark(ctx, w - 28, h - 27, 18, C.accent);
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.font = '500 11px "JetBrains Mono", monospace';
+      ctx.fillText(footerLabel, 14, h - 9);
+      PX.drawMark(ctx, w - 28, h - 24, 17, C.accent);
     }
 
     const ready = imgSrc ? art.loadImage(imgSrc, (img) => { paint(img); if (onUpdate) onUpdate(); }, false) : null;
