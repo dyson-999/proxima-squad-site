@@ -10,20 +10,48 @@
   const C = PX.C;
   const art = (PX.art = {});
   const imgCache = {};
+  const loadQueue = [];
+  let activeLoads = 0;
+  const MAX_CONCURRENT = 8;
 
-  art.loadImage = function (src, onLoad) {
+  function pumpQueue() {
+    while (activeLoads < MAX_CONCURRENT && loadQueue.length) {
+      const next = loadQueue.shift();
+      activeLoads += 1;
+      const done = () => {
+        activeLoads = Math.max(0, activeLoads - 1);
+        pumpQueue();
+      };
+      next.img.onload = () => {
+        next.loaded = true;
+        next.cbs.forEach((fn) => { try { fn(next.img); } catch (_) {} });
+        next.cbs.length = 0;
+        done();
+      };
+      next.img.onerror = done;
+      next.img.src = next.src;
+    }
+  }
+
+  art.loadImage = function (src, onLoad, priority) {
     if (!src) return null;
     let entry = imgCache[src];
     if (!entry) {
       const img = new Image();
-      entry = { img, loaded: false, cbs: [] };
+      img.decoding = "async";
+      entry = { img, src, loaded: false, cbs: [] };
       imgCache[src] = entry;
-      img.onload = () => {
-        entry.loaded = true;
-        entry.cbs.forEach((fn) => { try { fn(img); } catch (_) {} });
-        entry.cbs.length = 0;
-      };
-      img.src = src;
+      if (priority) {
+        img.onload = () => {
+          entry.loaded = true;
+          entry.cbs.forEach((fn) => { try { fn(img); } catch (_) {} });
+          entry.cbs.length = 0;
+        };
+        img.src = src;
+      } else {
+        loadQueue.push(entry);
+        pumpQueue();
+      }
     }
     if (entry.loaded) {
       if (onLoad) onLoad(entry.img);
@@ -312,7 +340,21 @@
       // Faint 8-col architectural grid
       drawGrid(ctx, w, h, 8, 4, "rgba(255,255,255,0.06)");
 
-      if (type === "monument") {
+      if (type === "heroPhoto") {
+        // Full-bleed featured screenshot (Lead Proxima Squad) with left dark scrim for crisp headline legibility
+        if (heroImg) {
+          art.drawLogoGraphic(ctx, heroImg, w, h, { bg: C.stage, fit: "cover" });
+          const scrim = ctx.createLinearGradient(0, 0, w * 0.56, 0);
+          scrim.addColorStop(0, "rgba(9,9,12,0.78)");
+          scrim.addColorStop(0.65, "rgba(9,9,12,0.34)");
+          scrim.addColorStop(1, "rgba(9,9,12,0)");
+          ctx.fillStyle = scrim;
+          ctx.fillRect(0, 0, w * 0.56, h);
+        } else {
+          const emH = h * 0.42, emW = emH * PX.MARK_RATIO;
+          PX.drawMark(ctx, w * 0.72 - emW * 0.5, h * 0.46 - emH * 0.5, emH, C.accent);
+        }
+      } else if (type === "monument") {
         // Clean official PROX echo banner framed on the right architectural panel (#1A1A1A)
         const px = w * 0.44;
         const pw = w - px;
@@ -457,14 +499,38 @@
       drawCrosshair(ctx, w * 0.625, h * 0.22, 12, C.accent);
     }
 
-    const ready = spec.image ? art.loadImage(spec.image, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    const ready = spec.image ? art.loadImage(spec.image, (img) => { paint(img); if (onUpdate) onUpdate(); }, true) : null;
     paint(ready);
     return c;
   };
 
-  /* ---------------- Stage 2 orbiting 3D card textures (512×340) ---------------- */
+  /* ---------------- Stage 1 -> Stage 2 Portal Frame (1280×720) ---------------- */
+  art.portalFrame = function (src, onUpdate) {
+    const w = 1280, h = 720;
+    const c = makeCanvas(w, h);
+    const ctx = c.getContext("2d");
+
+    function paint(img) {
+      ctx.fillStyle = "#0D0D11";
+      ctx.fillRect(0, 0, w, h);
+      if (img) {
+        art.drawLogoGraphic(ctx, img, w, h, { bg: "#0D0D11", fit: "cover" });
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.32)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(0, 0, 8, h);
+    }
+
+    const ready = src ? art.loadImage(src, (img) => { paint(img); if (onUpdate) onUpdate(); }, true) : null;
+    paint(ready);
+    return c;
+  };
+
+  /* ---------------- Stage 2 orbiting 3D card textures (384×248) ---------------- */
   art.orbitCard = function (idx, total, onUpdate) {
-    const w = 512, h = 340;
+    const w = 384, h = 248;
     const c = makeCanvas(w, h);
     const ctx = c.getContext("2d");
     const motifs = ["target", "stairs", "grid", "rings", "bars", "wave", "dots", "mark"];
@@ -481,35 +547,35 @@
 
       // Artwork panel inset
       ctx.save();
-      ctx.translate(18, 52);
+      ctx.translate(12, 36);
       if (logoImg) {
-        art.drawLogoGraphic(ctx, logoImg, w - 36, h - 104, { bg: "#14141A", fit: item.fit || "cover" });
+        art.drawLogoGraphic(ctx, logoImg, w - 24, h - 72, { bg: "#14141A", fit: item.fit || "cover" });
       } else {
-        art.drawMotif(ctx, motif, idx * 13 + 5, w - 36, h - 104, { bg: "#14141A", fg: "#D8D8D2" });
+        art.drawMotif(ctx, motif, idx * 13 + 5, w - 24, h - 72, { bg: "#14141A", fg: "#D8D8D2" });
       }
       ctx.restore();
 
       // Crisp dark architectural frame + 1px hairline border + 4px left red accent rail
-      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5;
       ctx.strokeRect(1, 1, w - 2, h - 2);
       ctx.fillStyle = C.accent;
-      ctx.fillRect(0, 0, 5, h);
+      ctx.fillRect(0, 0, 4, h);
 
       // Header telemetry bar
       ctx.fillStyle = "#ECECE8";
-      ctx.font = '600 15px "JetBrains Mono", monospace';
-      ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 20, 32);
+      ctx.font = '600 11.5px "JetBrains Mono", monospace';
+      ctx.fillText("NODE " + PX.pad(idx + 1, 2) + " // " + item.code, 14, 23);
       ctx.fillStyle = C.accent;
-      ctx.fillRect(w - 28, 22, 10, 10);
+      ctx.fillRect(w - 20, 15, 7, 7);
 
       // Footer label + mini official mark
       ctx.fillStyle = "rgba(255,255,255,0.68)";
-      ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText(footerLabel, 20, h - 18);
-      PX.drawMark(ctx, w - 38, h - 38, 24, C.accent);
+      ctx.font = '500 10.5px "JetBrains Mono", monospace';
+      ctx.fillText(footerLabel, 14, h - 12);
+      PX.drawMark(ctx, w - 28, h - 27, 18, C.accent);
     }
 
-    const ready = imgSrc ? art.loadImage(imgSrc, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    const ready = imgSrc ? art.loadImage(imgSrc, (img) => { paint(img); if (onUpdate) onUpdate(); }, false) : null;
     paint(ready);
     return c;
   };

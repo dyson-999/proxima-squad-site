@@ -281,6 +281,8 @@
     const reelUniforms = {
       uTexA: { value: posters[0] },
       uTexB: { value: posters[1 % posters.length] },
+      uPortalTex: { value: posters[0] },
+      uPortalMix: { value: 0 },
       uMix: { value: 0 },
       uTime: { value: 0 },
       uFade: { value: 1 },
@@ -302,6 +304,8 @@
         precision highp float;
         uniform sampler2D uTexA;
         uniform sampler2D uTexB;
+        uniform sampler2D uPortalTex;
+        uniform float uPortalMix;
         uniform float uMix;
         uniform float uTime;
         uniform float uFade;
@@ -332,13 +336,13 @@
         }
 
         void main() {
-          float transPulse = sin(uMix * 3.14159265);
+          float transPulse = sin(uMix * 3.14159265) * (1.0 - uPortalMix);
           float shear = (hash(vec2(floor(vUv.y * 28.0), floor(uTime * 14.0))) - 0.5) * 0.045 * transPulse;
           vec2 baseUv = vUv + vec2(shear, 0.0);
 
           float zA = 1.03 + 0.06 * sin(uTime * 0.22) + uMix * 0.08;
           float zB = 1.12 - uMix * 0.08 + 0.03 * cos(uTime * 0.2);
-          vec2 drift = uMouse * 0.014;
+          vec2 drift = uMouse * 0.014 * (1.0 - uPortalMix);
 
           vec2 uvA = coverUv(baseUv, zA, drift);
           vec2 uvB = coverUv(baseUv, zB, drift * 0.8);
@@ -351,8 +355,15 @@
           float wipe = smoothstep(0.0, 1.0, uMix * 1.25 - (1.0 - vUv.x) * 0.25);
           vec3 col = mix(colA, colB, mix(uMix, wipe, 0.55));
 
+          // Lock cleanly onto the Lead Proxima Squad portal frame as scroll transitions into the 3D wall
+          if (uPortalMix > 0.001) {
+            vec2 uvP = coverUv(vUv, 1.0, vec2(0.0));
+            vec3 colP = texture2D(uPortalTex, uvP).rgb;
+            col = mix(col, colP, uPortalMix);
+          }
+
           // Analog film grain + subtle vignette
-          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.055;
+          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.055 * (1.0 - uPortalMix * 0.7);
           float vig = 1.0 - smoothstep(0.55, 1.35, length((vUv - 0.5) * vec2(1.15, 1.0)));
           col = col * (0.86 + 0.14 * vig) + grain;
 
@@ -362,7 +373,7 @@
     });
     reelScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), reelMat));
 
-    /* ---------- STAGE 2: 3D Emblem + 3 Orbiting Cylindrical Rows ---------- */
+    /* ---------- STAGE 2: 3D Emblem + LAIN Portal + 5-Row 96-Card Panoramic Wall ---------- */
     const s2Scene = new THREE.Scene();
     const s2Cam = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
     s2Cam.position.set(0, 0, 8.6);
@@ -370,23 +381,48 @@
     const envMap = gl.createStudioEnv(renderer);
     gl.addStudioLights(s2Scene);
 
+    // LAIN-style 3D Portal Plane (Lead Proxima Squad shrinks from full-viewport back into the 3D wall)
+    const portalSrc = (PX.cfg.hero && PX.cfg.hero.portalImage) || (PX.cfg.reel[0] && PX.cfg.reel[0].image) || "";
+    let portalTex = null;
+    const portalCanvas = PX.art.portalFrame(portalSrc, () => {
+      if (portalTex) portalTex.needsUpdate = true;
+    });
+    portalTex = new THREE.CanvasTexture(portalCanvas);
+    portalTex.encoding = THREE.sRGBEncoding;
+    portalTex.minFilter = THREE.LinearFilter;
+    portalTex.magFilter = THREE.LinearFilter;
+    portalTex.generateMipmaps = false;
+
+    const portalMat = new THREE.MeshBasicMaterial({
+      map: portalTex,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      toneMapped: false
+    });
+    const portalMesh = new THREE.Mesh(new THREE.PlaneGeometry(16 / 9, 1), portalMat);
+    portalMesh.position.set(0, 0, -2);
+    portalMesh.visible = false;
+    s2Scene.add(portalMesh);
+
     const emblemPivot = new THREE.Group();
     const emblemMat = gl.createBrandMaterial(envMap);
     const emblemMesh = gl.buildEmblemGroup(emblemMat, { height: 3.15, depth: 0.44, bevelSize: 0.055, bevelThickness: 0.062 });
     emblemPivot.add(emblemMesh);
     s2Scene.add(emblemPivot);
 
-    // 3 horizontal curved cylindrical rows orbiting cleanly behind the emblem
-    // Radius 5.8 vs camera at z = 8.6 -> horizon angle cos^-1(5.8/8.6) = 47.6 deg,
-    // so visible inward-facing FrontSide cards only appear at |x| > 4.28 or on the back wall (z < 0).
-    // Emblem half-width is ~1.26 -> zero obstruction, zero mirrored text!
+    // 5 horizontal curved cylindrical rows (20+19+19+19+19 = 96 unique game screenshots)
+    // Radius 9.2–9.8 with camera at z = 8.6 keeps all inward-facing FrontSide cards
+    // panoramically curving behind the emblem with zero foreground obstruction.
     const orbitGroup = new THREE.Group();
     s2Scene.add(orbitGroup);
 
     const rows = [
-      { y: 2.35,  radius: 5.85, count: 14, speed: 0.09,  dir: 1 },
-      { y: 0.0,   radius: 6.25, count: 14, speed: 0.065, dir: -1 },
-      { y: -2.35, radius: 5.85, count: 14, speed: 0.085, dir: 1 }
+      { y:  3.28, radius: 9.2, count: 20, speed: 0.055, dir:  1 },
+      { y:  1.64, radius: 9.5, count: 19, speed: 0.044, dir: -1 },
+      { y:  0.00, radius: 9.8, count: 19, speed: 0.038, dir:  1 },
+      { y: -1.64, radius: 9.5, count: 19, speed: 0.046, dir: -1 },
+      { y: -3.28, radius: 9.2, count: 19, speed: 0.052, dir:  1 }
     ];
 
     const totalOrbitCards = rows.reduce((sum, r) => sum + r.count, 0);
@@ -410,9 +446,9 @@
     rows.forEach((cfg, rIdx) => {
       const rowG = new THREE.Group();
       rowG.position.y = cfg.y;
-      const cardArc = (Math.PI * 2 / cfg.count) * 0.78;
-      const cardH = 1.48;
-      const geo = gl.createCurvedCardGeometry(cfg.radius, cardArc, cardH, 14, true);
+      const cardArc = (Math.PI * 2 / cfg.count) * 0.84;
+      const cardH = 1.42;
+      const geo = gl.createCurvedCardGeometry(cfg.radius, cardArc, cardH, 10, true);
 
       for (let i = 0; i < cfg.count; i++) {
         const tex = orbitTextures[cardCursor % orbitTextures.length];
@@ -426,7 +462,7 @@
         });
         orbitMaterials.push(mat);
         const card = new THREE.Mesh(geo, mat);
-        card.rotation.y = (i / cfg.count) * Math.PI * 2 + rIdx * 0.25;
+        card.rotation.y = (i / cfg.count) * Math.PI * 2 + rIdx * 0.19;
         rowG.add(card);
       }
       orbitGroup.add(rowG);
@@ -500,26 +536,30 @@
       const rawP = PX.progress(section);
       smoothProg = damp(smoothProg, rawP, 8, dt);
 
-      // Stage 1 (0 -> 0.35), crossfade (0.24 -> 0.38), Stage 2 (0.35 -> 1.0)
-      const s1Fade = 1 - smooth(range(smoothProg, 0.22, 0.36));
-      const s2Fade = smooth(range(smoothProg, 0.30, 0.44));
-      const s2Prog = range(smoothProg, 0.35, 1.0);
+      // Stage 1 (0 -> 0.22), LAIN Portal Pull-Back (0.18 -> 0.44), Stage 2 3D Wall (0.28 -> 1.0)
+      const uiFade = 1 - smooth(range(smoothProg, 0.12, 0.24));
+      const portalLock = smooth(range(smoothProg, 0.10, 0.20));
+      const reelFade = 1 - smooth(range(smoothProg, 0.19, 0.24));
+      const portalPull = smooth(range(smoothProg, 0.19, 0.44));
+      const wallFade = smooth(range(smoothProg, 0.24, 0.42));
+      const emblemFade = smooth(range(smoothProg, 0.30, 0.46));
+      const s2Prog = range(smoothProg, 0.34, 1.0);
 
       // Update DOM stages
       if (stage1El) {
-        stage1El.style.opacity = s1Fade.toFixed(3);
-        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.16, 0.36) * 48).toFixed(1)}px, 0)`;
-        stage1El.style.pointerEvents = s1Fade > 0.08 ? "auto" : "none";
+        stage1El.style.opacity = uiFade.toFixed(3);
+        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.10, 0.24) * 52).toFixed(1)}px, 0)`;
+        stage1El.style.pointerEvents = uiFade > 0.08 ? "auto" : "none";
       }
       if (stage2El) {
-        stage2El.style.opacity = s2Fade.toFixed(3);
+        stage2El.style.opacity = emblemFade.toFixed(3);
       }
       if (gridEl) {
-        gridEl.style.opacity = (s2Fade * 0.9).toFixed(3);
+        gridEl.style.opacity = (wallFade * 0.9).toFixed(3);
       }
 
       // Live events mosaic reveal (3x3 -> crisp) every 4.6s while Stage 1 is visible
-      if (s1Fade > 0.05 && liveCtx) {
+      if (uiFade > 0.05 && liveCtx) {
         evTimer += dt;
         if (evTimer > 4.6) {
           evTimer = 0;
@@ -533,7 +573,7 @@
       }
 
       // Stage 1 reel cycling
-      if (s1Fade > 0.005) {
+      if (reelFade > 0.005) {
         reelElapsed += dt;
         const idx = Math.floor(reelElapsed / CYCLE) % posters.length;
         const nextIdx = (idx + 1) % posters.length;
@@ -542,9 +582,10 @@
 
         reelUniforms.uTexA.value = posters[idx];
         reelUniforms.uTexB.value = posters[nextIdx];
+        reelUniforms.uPortalMix.value = portalLock;
         reelUniforms.uMix.value = mixVal;
         reelUniforms.uTime.value = time;
-        reelUniforms.uFade.value = s1Fade;
+        reelUniforms.uFade.value = reelFade;
         reelUniforms.uMouse.value.set(PX.state.mouse.sx, PX.state.mouse.sy);
 
         if (idx !== lastReelIdx) {
@@ -553,31 +594,58 @@
         }
       }
 
-      // Stage 2 3D emblem + 3 cylindrical orbit rows
+      // Stage 2: LAIN Portal Pull-Back + 3D Emblem + 5-Row 96-Card Panoramic Wall
       renderer.setClearColor(bgColor, 1);
       renderer.clear(true, true, true);
 
-      if (s2Fade > 0.005) {
+      const s2Active = smoothProg > 0.16;
+      if (s2Active) {
         const mx = PX.state.mouse.sx, my = PX.state.mouse.sy;
-        // Smooth 360deg rotation scrubbed by scroll + gentle idle breath + mouse tilt parallax
-        const rotY = s2Prog * Math.PI * 2 + mx * 0.34;
-        const rotX = -my * 0.24 + Math.sin(time * 0.7) * 0.04;
-        const rotZ = -mx * 0.06;
 
-        const enterScale = lerp(0.72, 1.0, s2Fade);
-        emblemPivot.scale.setScalar(enterScale);
-        emblemPivot.rotation.set(rotX, rotY, rotZ);
-        emblemPivot.position.y = Math.sin(time * 1.1) * 0.07;
+        // LAIN Portal Plane: starts full-viewport at z=+2.8, pulls smoothly back into the 3D wall at z=-9.5
+        const portalIn = smooth(range(smoothProg, 0.17, 0.23));
+        const portalOut = 1 - smooth(range(smoothProg, 0.40, 0.50));
+        const portalAlpha = portalIn * portalOut;
+        portalMesh.visible = portalAlpha > 0.005;
+        if (portalMesh.visible) {
+          const zStart = s2Cam.position.z - 4.4;
+          const zEnd = -9.45;
+          const curZ = lerp(zStart, zEnd, portalPull);
+          const dist = Math.max(0.5, s2Cam.position.z - curZ);
+          const visH = 2 * dist * Math.tan((s2Cam.fov * Math.PI) / 360);
+          const visW = visH * s2Cam.aspect;
+          const fullScale = Math.max(visH, visW / (16 / 9));
+          const cardScale = 1.48;
+          const s = lerp(fullScale, cardScale, portalPull);
+          portalMesh.position.set(0, 0, curZ);
+          portalMesh.scale.set(s, s, 1);
+          portalMat.opacity = portalAlpha;
+        }
 
-        // Orbit rows spin smoothly with scroll + time
+        // 3D Emblem emerges cleanly as portal pulls back into the wall
+        emblemPivot.visible = emblemFade > 0.005;
+        if (emblemPivot.visible) {
+          const rotY = s2Prog * Math.PI * 2 + mx * 0.34;
+          const rotX = -my * 0.24 + Math.sin(time * 0.7) * 0.04;
+          const rotZ = -mx * 0.06;
+
+          const enterScale = lerp(0.52, 1.0, emblemFade);
+          emblemPivot.scale.setScalar(enterScale);
+          emblemPivot.rotation.set(rotX, rotY, rotZ);
+          emblemPivot.position.y = Math.sin(time * 1.1) * 0.07;
+        }
+
+        // 5-Row 96-Card Panoramic Wall expands cleanly around the pulling-back portal
         spinAccum += dt;
         orbitRowGroups.forEach((rowObj, idx) => {
-          rowObj.group.rotation.y = spinAccum * rowObj.speed + s2Prog * (idx % 2 === 0 ? 1.15 : -1.15);
+          rowObj.group.rotation.y = spinAccum * rowObj.speed + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
         });
-        orbitGroup.rotation.x = -my * 0.08;
-        orbitGroup.rotation.y = mx * 0.1;
+        const wallScale = lerp(1.22, 1.0, wallFade);
+        orbitGroup.scale.setScalar(wallScale);
+        orbitGroup.rotation.x = -my * 0.07;
+        orbitGroup.rotation.y = mx * 0.09;
 
-        const cardAlpha = s2Fade * 0.88;
+        const cardAlpha = wallFade * 0.92;
         for (let i = 0; i < orbitMaterials.length; i++) {
           orbitMaterials[i].opacity = cardAlpha;
         }
@@ -592,7 +660,7 @@
         renderer.render(s2Scene, s2Cam);
       }
 
-      if (s1Fade > 0.005) {
+      if (reelFade > 0.005) {
         renderer.clearDepth();
         renderer.render(reelScene, reelCam);
       }
