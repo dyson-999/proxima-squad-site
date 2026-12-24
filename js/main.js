@@ -34,13 +34,12 @@
   if (helixTag) helixTag.textContent = CFG.squads.tag;
   if (helixKicker) helixKicker.textContent = CFG.squads.kicker;
 
-  // Editorial H1 with inline official wordmark (never plain text replacement)
+  // Editorial H1 using the full Proxima Squad name
   if (heroH1) {
-    const wm = PX.wordmarkSVG(CFG.brand.name);
     heroH1.innerHTML = [
-      `<span class="line"><span>${wm}is a Discord</span></span>`,
-      `<span class="line"><span>squad built for</span></span>`,
-      `<span class="line"><span>the late lobby.</span></span>`
+      `<span class="line"><span>Proxima Squad</span></span>`,
+      `<span class="line"><span>is a Discord home</span></span>`,
+      `<span class="line"><span>for the late lobby.</span></span>`
     ].join("");
   }
 

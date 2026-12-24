@@ -25,16 +25,12 @@
 
     if (tagEl) tagEl.textContent = cfg.tag;
 
-    // Split statement into individually illuminable words; replace "Proxima Squad" with official inline wordmark
+    // Split statement into individually illuminable words (keep full "Proxima Squad" name)
     let words = [];
     if (stmtEl) {
-      const token = "__WM__";
-      const parts = cfg.statement.replace("Proxima Squad", token).split(/\s+/);
+      const parts = cfg.statement.split(/\s+/);
       stmtEl.innerHTML = parts
-        .map((p) => {
-          if (p === token) return `<span class="w">${PX.wordmarkSVG("Proxima Squad")}</span>`;
-          return `<span class="w">${p}</span>`;
-        })
+        .map((p) => `<span class="w">${p}</span>`)
         .join(" ");
       words = PX.$$(".w", stmtEl);
     }
