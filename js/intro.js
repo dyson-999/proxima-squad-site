@@ -381,30 +381,6 @@
     const envMap = gl.createStudioEnv(renderer);
     gl.addStudioLights(s2Scene);
 
-    // LAIN-style 3D Portal Plane (Lead Proxima Squad shrinks from full-viewport back into the 3D wall)
-    const portalSrc = (PX.cfg.hero && PX.cfg.hero.portalImage) || (PX.cfg.reel[0] && PX.cfg.reel[0].image) || "";
-    let portalTex = null;
-    const portalCanvas = PX.art.portalFrame(portalSrc, () => {
-      if (portalTex) portalTex.needsUpdate = true;
-    });
-    portalTex = new THREE.CanvasTexture(portalCanvas);
-    portalTex.encoding = THREE.sRGBEncoding;
-    portalTex.minFilter = THREE.LinearFilter;
-    portalTex.magFilter = THREE.LinearFilter;
-    portalTex.generateMipmaps = false;
-
-    const portalMat = new THREE.MeshBasicMaterial({
-      map: portalTex,
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      toneMapped: false
-    });
-    const portalMesh = new THREE.Mesh(new THREE.PlaneGeometry(16 / 9, 1), portalMat);
-    portalMesh.position.set(0, 0, -2);
-    portalMesh.visible = false;
-    s2Scene.add(portalMesh);
-
     const emblemPivot = new THREE.Group();
     const emblemMat = gl.createBrandMaterial(envMap);
     const emblemMesh = gl.buildEmblemGroup(emblemMat, { height: 3.15, depth: 0.44, bevelSize: 0.055, bevelThickness: 0.062 });
@@ -440,6 +416,13 @@
       orbitTextures.push(t);
     }
 
+    const portalTargetIdx = totalOrbitCards - 1; // NODE 96 // RDO (Lead Proxima Squad)
+    let portalTargetMesh = null;
+    let portalTargetRadius = 9.2;
+    let portalTargetArc = 0.28;
+    let portalTargetH = 1.42;
+    let portalTargetTex = orbitTextures[portalTargetIdx];
+
     const orbitRowGroups = [];
     const orbitMaterials = [];
     let cardCursor = 0;
@@ -451,7 +434,8 @@
       const geo = gl.createCurvedCardGeometry(cfg.radius, cardArc, cardH, 10, true);
 
       for (let i = 0; i < cfg.count; i++) {
-        const tex = orbitTextures[cardCursor % orbitTextures.length];
+        const idx = cardCursor;
+        const tex = orbitTextures[idx % orbitTextures.length];
         cardCursor += 1;
         const mat = new THREE.MeshBasicMaterial({
           map: tex,
@@ -464,10 +448,73 @@
         const card = new THREE.Mesh(geo, mat);
         card.rotation.y = (i / cfg.count) * Math.PI * 2 + rIdx * 0.19;
         rowG.add(card);
+
+        if (idx === portalTargetIdx) {
+          portalTargetMesh = card;
+          portalTargetRadius = cfg.radius;
+          portalTargetArc = cardArc;
+          portalTargetH = cardH;
+          portalTargetTex = tex;
+        }
       }
       orbitGroup.add(rowG);
       orbitRowGroups.push({ group: rowG, speed: cfg.speed * cfg.dir });
     });
+
+    // LAIN-style 3D Docking Portal Plane: physically flies from full-viewport Hero
+    // straight into NODE 96 // RDO's exact 3D slot on the bottom row (and back out on scroll up!)
+    const portalUniforms = {
+      uFullTex: { value: posters[0] },
+      uCardTex: { value: portalTargetTex },
+      uFrameMix: { value: 0 },
+      uViewAspect: { value: window.innerWidth / Math.max(1, window.innerHeight) },
+      uTexAspect: { value: 1600 / 900 }
+    };
+    const portalMat = new THREE.ShaderMaterial({
+      uniforms: portalUniforms,
+      depthTest: true,
+      depthWrite: true,
+      transparent: false,
+      vertexShader: /* glsl */`
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */`
+        precision highp float;
+        uniform sampler2D uFullTex;
+        uniform sampler2D uCardTex;
+        uniform float uFrameMix;
+        uniform float uViewAspect;
+        uniform float uTexAspect;
+        varying vec2 vUv;
+
+        vec2 coverUv(vec2 uv) {
+          vec2 s = vec2(1.0);
+          if (uViewAspect > uTexAspect) s.y = uTexAspect / uViewAspect;
+          else s.x = uViewAspect / uTexAspect;
+          return (uv - 0.5) * s + 0.5;
+        }
+
+        void main() {
+          vec3 colFull = texture2D(uFullTex, coverUv(vUv)).rgb;
+          vec3 colCard = texture2D(uCardTex, vUv).rgb;
+          vec3 col = mix(colFull, colCard, uFrameMix);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const portalMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), portalMat);
+    portalMesh.visible = false;
+    s2Scene.add(portalMesh);
+
+    // Reusable math vectors/quaternions for zero-GC 60 FPS docking
+    const _startPos = new THREE.Vector3();
+    const _targetPos = new THREE.Vector3();
+    const _identQuat = new THREE.Quaternion();
+    const _targetQuat = new THREE.Quaternion();
 
     /* ---------- Resize ---------- */
     function resize() {
@@ -479,6 +526,7 @@
       s2Cam.position.z = w < 760 ? 10.6 : 8.6;
       s2Cam.updateProjectionMatrix();
       reelUniforms.uRes.value.set(w, h);
+      portalUniforms.uViewAspect.value = w / Math.max(1, h);
     }
     resize();
     PX.onResize(resize);
@@ -536,19 +584,21 @@
       const rawP = PX.progress(section);
       smoothProg = damp(smoothProg, rawP, 8, dt);
 
-      // Stage 1 (0 -> 0.22), LAIN Portal Pull-Back (0.18 -> 0.44), Stage 2 3D Wall (0.28 -> 1.0)
-      const uiFade = 1 - smooth(range(smoothProg, 0.12, 0.24));
-      const portalLock = smooth(range(smoothProg, 0.10, 0.20));
-      const reelFade = 1 - smooth(range(smoothProg, 0.19, 0.24));
-      const portalPull = smooth(range(smoothProg, 0.19, 0.44));
-      const wallFade = smooth(range(smoothProg, 0.24, 0.42));
-      const emblemFade = smooth(range(smoothProg, 0.30, 0.46));
-      const s2Prog = range(smoothProg, 0.34, 1.0);
+      // Stage 1 (0 -> 0.19), LAIN Exact 3D Slot Docking (0.19 -> 0.44), Stage 2 Orbit (0.44 -> 1.0)
+      const uiFade = 1 - smooth(range(smoothProg, 0.08, 0.19));
+      const portalLock = smooth(range(smoothProg, 0.08, 0.18));
+      const portalActive = smoothProg >= 0.185;
+      const reelFade = portalActive ? 0 : 1;
+      const portalPull = smooth(range(smoothProg, 0.185, 0.44));
+      const wallFade = smooth(range(smoothProg, 0.22, 0.40));
+      const emblemFade = smooth(range(smoothProg, 0.34, 0.48));
+      const wallSpinWeight = smooth(range(smoothProg, 0.44, 0.56));
+      const s2Prog = range(smoothProg, 0.44, 1.0);
 
       // Update DOM stages
       if (stage1El) {
         stage1El.style.opacity = uiFade.toFixed(3);
-        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.10, 0.24) * 52).toFixed(1)}px, 0)`;
+        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.08, 0.19) * 52).toFixed(1)}px, 0)`;
         stage1El.style.pointerEvents = uiFade > 0.08 ? "auto" : "none";
       }
       if (stage2El) {
@@ -594,60 +644,72 @@
         }
       }
 
-      // Stage 2: LAIN Portal Pull-Back + 3D Emblem + 5-Row 96-Card Panoramic Wall
+      // Stage 2: 5-Row 96-Card Panoramic Wall + Exact 3D Docking Portal + 3D Emblem
       renderer.setClearColor(bgColor, 1);
       renderer.clear(true, true, true);
 
-      const s2Active = smoothProg > 0.16;
-      if (s2Active) {
+      if (portalActive) {
         const mx = PX.state.mouse.sx, my = PX.state.mouse.sy;
 
-        // LAIN Portal Plane: starts full-viewport at z=+2.8, pulls smoothly back into the 3D wall at z=-9.5
-        const portalIn = smooth(range(smoothProg, 0.17, 0.23));
-        const portalOut = 1 - smooth(range(smoothProg, 0.40, 0.50));
-        const portalAlpha = portalIn * portalOut;
-        portalMesh.visible = portalAlpha > 0.005;
-        if (portalMesh.visible) {
-          const zStart = s2Cam.position.z - 4.4;
-          const zEnd = -9.45;
-          const curZ = lerp(zStart, zEnd, portalPull);
-          const dist = Math.max(0.5, s2Cam.position.z - curZ);
-          const visH = 2 * dist * Math.tan((s2Cam.fov * Math.PI) / 360);
-          const visW = visH * s2Cam.aspect;
-          const fullScale = Math.max(visH, visW / (16 / 9));
-          const cardScale = 1.48;
-          const s = lerp(fullScale, cardScale, portalPull);
-          portalMesh.position.set(0, 0, curZ);
-          portalMesh.scale.set(s, s, 1);
-          portalMat.opacity = portalAlpha;
+        // 1. Update 5-Row 96-Card Panoramic Wall FIRST so NODE 96's world matrix is exact
+        if (wallSpinWeight > 0.001) spinAccum += dt * wallSpinWeight;
+        orbitRowGroups.forEach((rowObj, idx) => {
+          rowObj.group.rotation.y = (spinAccum * rowObj.speed) * wallSpinWeight + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
+        });
+        const wallScale = lerp(1.14, 1.0, wallFade);
+        orbitGroup.scale.setScalar(wallScale);
+        orbitGroup.rotation.x = -my * 0.07 * wallSpinWeight;
+        orbitGroup.rotation.y = mx * 0.09 * wallSpinWeight;
+        orbitGroup.updateMatrixWorld(true);
+
+        const cardAlpha = wallFade * 0.94;
+        for (let i = 0; i < orbitMaterials.length; i++) {
+          orbitMaterials[i].opacity = cardAlpha;
         }
 
-        // 3D Emblem emerges cleanly as portal pulls back into the wall
+        // 2. Exact 3D Docking Portal: flies 100% solid straight into NODE 96 // RDO's exact slot
+        const isDocked = portalPull >= 0.996;
+        if (portalTargetMesh) {
+          portalTargetMesh.visible = isDocked;
+        }
+        portalMesh.visible = !isDocked;
+
+        if (portalMesh.visible && portalTargetMesh) {
+          // Exact full-viewport start rectangle right in front of camera
+          const startDist = 4.0;
+          const zStart = s2Cam.position.z - startDist;
+          const visH = 2 * startDist * Math.tan((s2Cam.fov * Math.PI) / 360);
+          const visW = visH * s2Cam.aspect;
+          _startPos.set(0, 0, zStart);
+
+          // Exact live 3D center, orientation, and chord size of NODE 96 // RDO on the wall
+          _targetPos.set(0, 0, -portalTargetRadius).applyMatrix4(portalTargetMesh.matrixWorld);
+          portalTargetMesh.getWorldQuaternion(_targetQuat);
+          const targetW = 2 * portalTargetRadius * Math.sin(portalTargetArc * 0.5) * wallScale;
+          const targetH = portalTargetH * wallScale;
+
+          // Smooth curved-feel flight straight into its wall slot (and back out on scroll up!)
+          portalMesh.position.lerpVectors(_startPos, _targetPos, portalPull);
+          portalMesh.quaternion.copy(_identQuat).slerp(_targetQuat, portalPull);
+          portalMesh.scale.set(
+            lerp(visW, targetW, portalPull),
+            lerp(visH, targetH, portalPull),
+            1
+          );
+          portalUniforms.uFrameMix.value = smooth(range(portalPull, 0.55, 1.0));
+        }
+
+        // 3. 3D Emblem emerges cleanly in front of the receding card once it clears z = 0
         emblemPivot.visible = emblemFade > 0.005;
         if (emblemPivot.visible) {
           const rotY = s2Prog * Math.PI * 2 + mx * 0.34;
           const rotX = -my * 0.24 + Math.sin(time * 0.7) * 0.04;
           const rotZ = -mx * 0.06;
 
-          const enterScale = lerp(0.52, 1.0, emblemFade);
+          const enterScale = lerp(0.45, 1.0, emblemFade);
           emblemPivot.scale.setScalar(enterScale);
           emblemPivot.rotation.set(rotX, rotY, rotZ);
           emblemPivot.position.y = Math.sin(time * 1.1) * 0.07;
-        }
-
-        // 5-Row 96-Card Panoramic Wall expands cleanly around the pulling-back portal
-        spinAccum += dt;
-        orbitRowGroups.forEach((rowObj, idx) => {
-          rowObj.group.rotation.y = spinAccum * rowObj.speed + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
-        });
-        const wallScale = lerp(1.22, 1.0, wallFade);
-        orbitGroup.scale.setScalar(wallScale);
-        orbitGroup.rotation.x = -my * 0.07;
-        orbitGroup.rotation.y = mx * 0.09;
-
-        const cardAlpha = wallFade * 0.92;
-        for (let i = 0; i < orbitMaterials.length; i++) {
-          orbitMaterials[i].opacity = cardAlpha;
         }
 
         // HUD telemetry updates
