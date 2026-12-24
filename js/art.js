@@ -70,8 +70,9 @@
     const iw = img.naturalWidth || 1;
     const ih = img.naturalHeight || 1;
     const aspect = iw / Math.max(1, ih);
+    const useCover = opts.fit === "cover" || (opts.fit === "auto" && aspect >= 1.55);
 
-    if (opts.fit === "cover") {
+    if (useCover) {
       // Full-bleed center-cropped screenshot with subtle dark cinematic vignette
       const boxAspect = w / Math.max(1, h);
       let sx = 0, sy = 0, sw = iw, sh = ih;
@@ -665,7 +666,7 @@
         ctx.font = '600 17px "JetBrains Mono", monospace';
         ctx.fillText(opts.code, Math.max(54, w * 0.11), Math.max(38, h * 0.082));
       }
-      if (opts.stamp !== false && !(logoImg && opts.fit === "cover")) {
+      if (opts.stamp !== false && !(logoImg && (opts.fit === "cover" || opts.fit === "auto"))) {
         PX.drawMark(ctx, w - 48, 20, 28, C.accent);
       }
     }

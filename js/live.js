@@ -100,7 +100,7 @@
         meta: parts.join(" · "),
         art: pickArtForGame(vc.game, "wave"),
         logo: vc.game ? gameArtUrl(vc.game) : "",
-        fit: "cover",
+        fit: "auto",
         seed: hashSeed(vc.name + (vc.game || ""))
       });
     });
@@ -124,7 +124,7 @@
           meta: `${g.players} SQUAD ${g.players === 1 ? "MEMBER" : "MEMBERS"} IN GAME`,
           art: pickArtForGame(g.name, "bars"),
           logo: gameArtUrl(g.name),
-          fit: "cover",
+          fit: "auto",
           seed: hashSeed(g.name)
         });
       });

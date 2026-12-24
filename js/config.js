@@ -244,7 +244,7 @@ window.PROXIMA_CONFIG = {
       { id: "A-05", year: "2026", cat: "Prox App 1", title: "Prox Morgan awakens",  desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars",   logo: "assets/bots/prox-morgan.jpg",          fit: "contain", seed: 25 },
       { id: "A-06", year: "2026", cat: "System",    title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM SLT recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM–5 AM crackling campfire audio.", stat: "Daily 23:59 SLT", art: "grid",   logo: "assets/gallery/proxima-gazette.jpg",   fit: "contain", seed: 26 },
       { id: "A-07", year: "2026", cat: "Prox App 2", title: "Frontier Radio live",  desc: "Co-hosted our second custom bot on Oracle Cloud — 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave",   logo: "assets/bots/frontier-radio.jpg",       fit: "contain", seed: 27 },
-      { id: "A-08", year: "2026", cat: "Outlaw Lore", title: "Wanted & live signal", desc: "Old West WANTED posters (/prox wanted) and real-time Discord voice, game, and bot status wired live to proxima-squad.vercel.app.", stat: "Live 24/7 uplink", art: "rings",  logo: "assets/gallery/wanted-pack-rat.jpg",   fit: "contain", seed: 28 }
+      { id: "A-08", year: "2026", cat: "Outlaw Lore", title: "Wanted & live signal", desc: "Old West WANTED posters (/prox wanted) and real-time Discord voice, game, and bot status wired live to proximasquad.vercel.app.", stat: "Live 24/7 uplink", art: "rings",  logo: "assets/gallery/wanted-pack-rat.jpg",   fit: "contain", seed: 28 }
     ]
   },
 
