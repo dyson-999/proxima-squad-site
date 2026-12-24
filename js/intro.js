@@ -389,20 +389,24 @@
       { y: -2.35, radius: 5.85, count: 14, speed: 0.085, dir: 1 }
     ];
 
+    const totalOrbitCards = rows.reduce((sum, r) => sum + r.count, 0);
     const orbitTextures = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < totalOrbitCards; i++) {
       let t = null;
-      const oc = PX.art.orbitCard(i, 14, () => {
+      const oc = PX.art.orbitCard(i, totalOrbitCards, () => {
         if (t) t.needsUpdate = true;
       });
       t = new THREE.CanvasTexture(oc);
       t.encoding = THREE.sRGBEncoding;
-      t.anisotropy = 4;
+      t.minFilter = THREE.LinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.generateMipmaps = false;
       orbitTextures.push(t);
     }
 
     const orbitRowGroups = [];
     const orbitMaterials = [];
+    let cardCursor = 0;
     rows.forEach((cfg, rIdx) => {
       const rowG = new THREE.Group();
       rowG.position.y = cfg.y;
@@ -411,7 +415,8 @@
       const geo = gl.createCurvedCardGeometry(cfg.radius, cardArc, cardH, 14, true);
 
       for (let i = 0; i < cfg.count; i++) {
-        const tex = orbitTextures[(i + rIdx * 5) % orbitTextures.length];
+        const tex = orbitTextures[cardCursor % orbitTextures.length];
+        cardCursor += 1;
         const mat = new THREE.MeshBasicMaterial({
           map: tex,
           side: THREE.FrontSide,
