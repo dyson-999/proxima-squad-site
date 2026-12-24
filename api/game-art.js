@@ -45,8 +45,6 @@ const NON_STEAM_PREF = {
   "hearthstone":           { itunes: "Hearthstone" },
   "call of duty: warzone": { itunes: "Call of Duty: Warzone Mobile", wiki: "Call_of_Duty:_Warzone" },
   "osu!":                  { wiki: "Osu!" },
-  "unity hub":             { wiki: "Unity_(game_engine)" },
-  "visual studio code":    { wiki: "Visual_Studio_Code" },
 };
 
 function cleanGameName(raw) {
