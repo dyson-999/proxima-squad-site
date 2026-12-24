@@ -454,7 +454,7 @@
     const liveMeta = PX.$("#liveMeta");
     const liveIdxEl = PX.$("#liveIdx");
     let events = PX.cfg.hero.events.slice();
-    let eventArts = events.map((ev, idx) => PX.art.card(ev.art, ev.seed * 19, { bg: "#0D0D11", logo: ev.logo }, 240, 160, () => {
+    let eventArts = events.map((ev, idx) => PX.art.card(ev.art, ev.seed * 19, { bg: "#0D0D11", logo: ev.logo, fit: ev.fit || "contain" }, 240, 160, () => {
       if (liveCtx && evIdx === idx) PX.drawMosaic(liveCtx, eventArts[idx], 9999);
     }));
     const liveCtx = liveThumb ? liveThumb.getContext("2d") : null;

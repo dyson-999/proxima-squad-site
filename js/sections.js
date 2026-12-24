@@ -105,13 +105,26 @@
       });
     }
 
-    // Looping mini mosaic-transition preview canvas
+    // Looping mini mosaic-transition preview canvas (real Proxima Squad gallery moments)
     const pCtx = previewCanvas ? previewCanvas.getContext("2d") : null;
-    const motifs = ["mark", "target", "wave", "grid", "stairs"];
-    const slides = motifs.map((m, i) =>
-      PX.art.card(m, 90 + i * 17, { bg: i % 2 === 0 ? C.stage : "#14141A", code: "LOG-0" + (i + 1) }, 480, 600)
-    );
+    const previewSpecs = [
+      { motif: "mark",   logo: "assets/gallery/rdo-valentine.jpg",     fit: "cover" },
+      { motif: "target", logo: "assets/gallery/minecraft-proxima.jpg", fit: "cover" },
+      { motif: "wave",   logo: "assets/gallery/wanted-pack-rat.jpg",   fit: "contain" },
+      { motif: "grid",   logo: "assets/gallery/valorant-ace.jpg",      fit: "cover" },
+      { motif: "stairs", logo: "assets/gallery/proxima-gazette.jpg",   fit: "contain" }
+    ];
     let slideIdx = 0, slideTimer = 0, slideReveal = 1;
+    const slides = previewSpecs.map((sp, i) =>
+      PX.art.card(sp.motif, 90 + i * 17, {
+        bg: i % 2 === 0 ? C.stage : "#14141A",
+        code: "LOG-0" + (i + 1),
+        logo: sp.logo,
+        fit: sp.fit
+      }, 480, 600, () => {
+        if (pCtx && slideIdx === i) PX.drawMosaic(pCtx, slides[i], 9999);
+      })
+    );
     if (pCtx) PX.drawMosaic(pCtx, slides[0], 9999);
 
     PX.addTicker(section, (time, dt) => {
@@ -198,7 +211,7 @@
           ctx.clearRect(0, 0, amCanvas.width, amCanvas.height);
           ctx.drawImage(srcCanvas, 0, 0);
         };
-        const hi = PX.art.card(it.art, it.seed * 23, { bg: "#0D0D11", code: it.id + " // " + it.year, logo: it.logo }, 960, 640, () => {
+        const hi = PX.art.card(it.art, it.seed * 23, { bg: "#0D0D11", code: it.id + " // " + it.year, logo: it.logo, fit: it.fit || "contain" }, 960, 640, () => {
           if (items[modalIdx] === it) paintModal(hi);
         });
         paintModal(hi);
@@ -232,7 +245,8 @@
         const src = PX.art.card(it.art, it.seed * 23, {
           bg: i % 3 === 1 ? "#17171D" : C.stage,
           code: it.id,
-          logo: it.logo
+          logo: it.logo,
+          fit: it.fit || "contain"
         }, 520, 416, () => {
           const step = cardObj.lastStep >= 0 ? PX.MOSAIC_STEPS[cardObj.lastStep] : 3;
           PX.drawMosaic(ctx, src, step);

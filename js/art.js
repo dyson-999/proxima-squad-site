@@ -38,21 +38,46 @@
     const fg = opts.light ? C.ink : C.paper;
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
-    drawGrid(ctx, w, h, 8, 6, opts.light ? "rgba(26,26,26,0.1)" : "rgba(255,255,255,0.08)");
 
-    const pad = Math.min(w, h) * 0.08;
-    const availW = w - pad * 2;
-    const availH = h - pad * 2;
-    const aspect = (img.naturalWidth || 1) / Math.max(1, img.naturalHeight || 1);
-    let dw = availW, dh = dw / aspect;
-    if (dh > availH) { dh = availH; dw = dh * aspect; }
-    const ix = (w - dw) * 0.5;
-    const iy = (h - dh) * 0.5;
-    ctx.drawImage(img, ix, iy, dw, dh);
+    const iw = img.naturalWidth || 1;
+    const ih = img.naturalHeight || 1;
+    const aspect = iw / Math.max(1, ih);
 
-    ctx.strokeStyle = opts.light ? "rgba(26,26,26,0.35)" : "rgba(255,255,255,0.28)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(ix, iy, dw, dh);
+    if (opts.fit === "cover") {
+      // Full-bleed center-cropped screenshot with subtle dark cinematic vignette
+      const boxAspect = w / Math.max(1, h);
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (aspect > boxAspect) {
+        sw = ih * boxAspect;
+        sx = (iw - sw) * 0.5;
+      } else {
+        sh = iw / boxAspect;
+        sy = (ih - sh) * 0.5;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+      // Subtle dark atmospheric grade so bright screenshots harmonize behind the red 3D emblem
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.2, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, "rgba(9,9,12,0.06)");
+      vig.addColorStop(1, "rgba(9,9,12,0.44)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    } else {
+      // Uncropped centered frame for official bot logos, WANTED poster & Proxima Gazette
+      drawGrid(ctx, w, h, 8, 6, opts.light ? "rgba(26,26,26,0.1)" : "rgba(255,255,255,0.08)");
+      const pad = Math.min(w, h) * 0.06;
+      const availW = w - pad * 2;
+      const availH = h - pad * 2;
+      let dw = availW, dh = dw / aspect;
+      if (dh > availH) { dh = availH; dw = dh * aspect; }
+      const ix = (w - dw) * 0.5;
+      const iy = (h - dh) * 0.5;
+      ctx.drawImage(img, ix, iy, dw, dh);
+
+      ctx.strokeStyle = opts.light ? "rgba(26,26,26,0.35)" : "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(ix, iy, dw, dh);
+    }
 
     drawCrosshair(ctx, w * 0.06, h * 0.07, Math.min(w, h) * 0.025, fg);
     drawCrosshair(ctx, w * 0.94, h * 0.93, Math.min(w, h) * 0.025, C.accent);
@@ -444,8 +469,10 @@
     const ctx = c.getContext("2d");
     const motifs = ["target", "stairs", "grid", "rings", "bars", "wave", "dots", "mark"];
     const motif = motifs[idx % motifs.length];
-    const squads = PX.cfg.squads.items;
-    const item = squads[idx % squads.length];
+    const orbitList = (PX.cfg.orbitCards && PX.cfg.orbitCards.length) ? PX.cfg.orbitCards : PX.cfg.squads.items;
+    const item = orbitList[idx % orbitList.length];
+    const imgSrc = item.image || item.logo;
+    const footerLabel = (item.label || item.game || "PROXIMA").toUpperCase();
 
     function paint(logoImg) {
       // Dark obsidian architectural card
@@ -456,7 +483,7 @@
       ctx.save();
       ctx.translate(18, 52);
       if (logoImg) {
-        art.drawLogoGraphic(ctx, logoImg, w - 36, h - 104, { bg: "#14141A" });
+        art.drawLogoGraphic(ctx, logoImg, w - 36, h - 104, { bg: "#14141A", fit: item.fit || "cover" });
       } else {
         art.drawMotif(ctx, motif, idx * 13 + 5, w - 36, h - 104, { bg: "#14141A", fg: "#D8D8D2" });
       }
@@ -476,13 +503,13 @@
       ctx.fillRect(w - 28, 22, 10, 10);
 
       // Footer label + mini official mark
-      ctx.fillStyle = "rgba(255,255,255,0.58)";
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
       ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText(item.game.toUpperCase(), 20, h - 18);
+      ctx.fillText(footerLabel, 20, h - 18);
       PX.drawMark(ctx, w - 38, h - 38, 24, C.accent);
     }
 
-    const ready = item.logo ? art.loadImage(item.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    const ready = imgSrc ? art.loadImage(imgSrc, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
     paint(ready);
     return c;
   };
@@ -508,7 +535,7 @@
       ctx.save();
       ctx.translate(gx, gy);
       if (logoImg) {
-        art.drawLogoGraphic(ctx, logoImg, gw, gh, { bg: "#0B0B0F", light: false });
+        art.drawLogoGraphic(ctx, logoImg, gw, gh, { bg: "#0B0B0F", light: false, fit: item.fit || "contain" });
       } else {
         art.drawMotif(ctx, item.art, item.seed * 17 + idx, gw, gh, {
           bg: idx % 3 === 1 ? C.paper : "#0B0B0F",
