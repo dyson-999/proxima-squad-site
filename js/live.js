@@ -87,20 +87,33 @@
       }
     }
 
-    /* 2. Hero Stage 1 bottom-left #liveCard (active voice rooms + live events) */
+    /* 2. Hero Stage 1 bottom-left #liveCard (active voice rooms + scheduled events + top played games) */
+    const NON_GAME_APPS = ["unity hub", "visual studio code", "code", "obs studio", "blender", "photoshop", "spotify"];
+    const isNonGame = (name) => {
+      const n = String(name || "").toLowerCase();
+      return NON_GAME_APPS.some((k) => n === k || n.startsWith(k + " "));
+    };
+
     const cards = [];
+    const seenGames = new Set();
+
     rooms.forEach((vc) => {
       const cap = vc.limit > 0 ? `${vc.members}/${vc.limit}` : `${vc.members}`;
       const parts = [`${cap} IN VOICE`];
       if (vc.game) parts.push(`PLAYING ${vc.game.toUpperCase()}`);
       if (vc.streaming) parts.push("STREAMING");
+
+      const isHangout = String(vc.name || "").toLowerCase().includes("hangout");
+      const realGame = vc.game && !isNonGame(vc.game) ? vc.game : "";
+      if (realGame) seenGames.add(realGame.toLowerCase());
+
       cards.push({
         kicker: "Voice live",
         title: vc.name,
         meta: parts.join(" · "),
         art: pickArtForGame(vc.game, "wave"),
-        logo: vc.game ? gameArtUrl(vc.game) : "",
-        fit: "auto",
+        logo: realGame ? gameArtUrl(realGame) : (isHangout ? "assets/bots/prox-morgan.jpg" : ""),
+        fit: realGame ? "auto" : "contain",
         seed: hashSeed(vc.name + (vc.game || ""))
       });
     });
@@ -115,15 +128,19 @@
       });
     });
 
-    // If voice rooms & Discord scheduled events are currently empty, show top played games or fallback to static config events
-    if (!cards.length && topGames.length) {
-      topGames.slice(0, 3).forEach((g) => {
+    // Always include members currently playing games across the server (even when a voice channel is active!)
+    if (topGames.length) {
+      topGames.slice(0, 5).forEach((g) => {
+        const gLow = String(g.name || "").toLowerCase();
+        if (!gLow || seenGames.has(gLow)) return;
+        seenGames.add(gLow);
+        const showArt = !isNonGame(g.name);
         cards.push({
           kicker: "Playing now",
           title: g.name,
           meta: `${g.players} SQUAD ${g.players === 1 ? "MEMBER" : "MEMBERS"} IN GAME`,
           art: pickArtForGame(g.name, "bars"),
-          logo: gameArtUrl(g.name),
+          logo: showArt ? gameArtUrl(g.name) : "",
           fit: "auto",
           seed: hashSeed(g.name)
         });

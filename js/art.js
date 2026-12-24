@@ -70,7 +70,7 @@
     const iw = img.naturalWidth || 1;
     const ih = img.naturalHeight || 1;
     const aspect = iw / Math.max(1, ih);
-    const useCover = opts.fit === "cover" || (opts.fit === "auto" && aspect >= 1.55);
+    const useCover = opts.fit === "cover" || (opts.fit === "auto" && aspect >= 1.65 && aspect <= 2.3);
 
     if (useCover) {
       // Full-bleed center-cropped screenshot with subtle dark cinematic vignette
