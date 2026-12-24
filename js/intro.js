@@ -266,7 +266,11 @@
     const reelScene = new THREE.Scene();
     const reelCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const posters = PX.cfg.reel.map((spec) => {
-      const tex = new THREE.CanvasTexture(PX.art.poster(spec, 1600, 900));
+      let tex = null;
+      const pc = PX.art.poster(spec, 1600, 900, () => {
+        if (tex) tex.needsUpdate = true;
+      });
+      tex = new THREE.CanvasTexture(pc);
       tex.encoding = THREE.sRGBEncoding;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;

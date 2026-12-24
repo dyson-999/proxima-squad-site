@@ -70,9 +70,9 @@ window.PROXIMA_CONFIG = {
     ]
   },
 
-  /* Reel posters (procedurally rendered — no image files needed) */
+  /* Reel posters (procedurally rendered + official PROX banner) */
   reel: [
-    { type: "monument", kicker: "EST. JUN 2022 — PROX",  line: "From 2 Valorant friends to 200+." },
+    { type: "monument", image: "assets/brand/prox-banner.png", kicker: "EST. JUN 2022 — PROX",  line: "From 2 Valorant friends to 200+." },
     { type: "emblem",   kicker: "MARK 01 — OFFICIAL",    line: "Game. Chill. Vibe." },
     { type: "bento",    kicker: "TELEMETRY — LIVE",      line: "200+ members · 2 live bots." },
     { type: "field",    kicker: "PROX APPS — 24/7",      line: "Prox Morgan & Frontier Radio." },
@@ -139,7 +139,7 @@ window.PROXIMA_CONFIG = {
       { id: "A-01", year: "2022", cat: "Origin",    title: "Ditching Telegram",     desc: "June 2022: two friends spin up a private Discord server just to play Valorant together with better voice chat than Telegram.", stat: "2 friends · Est. Jun 2022", art: "mark",   seed: 21 },
       { id: "A-02", year: "2023", cat: "Community", title: "Beyond one game",       desc: "The small Valorant hangout opens its doors to more friends, expanding into multi-game nights, chill talks, and watch parties.", stat: "19+ games played", art: "target", seed: 22 },
       { id: "A-03", year: "2024", cat: "Growth",    title: "150+ members strong",   desc: "Friendly zero-drama vibes, active members, and Movie & Anime buffs turn a private voice room into a real community.", stat: "150+ → 206 members", art: "dots", seed: 23 },
-      { id: "A-04", year: "2025", cat: "Identity",  title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", seed: 24 },
+      { id: "A-04", year: "2025", cat: "Identity",  title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", logo: "assets/brand/prox-banner.png", seed: 24 },
       { id: "A-05", year: "2026", cat: "Prox App 1", title: "Prox Morgan awakens",  desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars", logo: "assets/bots/prox-morgan.jpg", seed: 25 },
       { id: "A-06", year: "2026", cat: "System",    title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM SLT recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM–5 AM crackling campfire audio.", stat: "Daily 23:59 SLT", art: "grid", seed: 26 },
       { id: "A-07", year: "2026", cat: "Prox App 2", title: "Frontier Radio live",  desc: "Co-hosted our second custom bot on Oracle Cloud — 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave", logo: "assets/bots/frontier-radio.jpg", seed: 27 },
