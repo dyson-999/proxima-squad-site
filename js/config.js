@@ -289,6 +289,32 @@ window.PROXIMA_CONFIG = {
     ]
   },
 
+  founders: {
+    tag: "[ ORIGIN — JUN 2022 ]",
+    title: "The two friends who started it all.",
+    intro: "Back in June 2022, two friends got tired of Telegram voice calls while playing Valorant and created a small Discord server. That simple late-night lobby grew into the 200+ member Proxima Squad community we call home today.",
+    items: [
+      {
+        code: "ORIGIN // 01",
+        role: "SERVER FOUNDER",
+        callsign: "Dyson",
+        name: "Dilshan Udara",
+        photo: "assets/founders/dyson.jpg",
+        focus: "50% 24%",
+        bio: "Founder of Proxima Squad. Created the server in June 2022 so the squad could play Valorant with proper comms — and built the community, Prox Morgan, Frontier Radio, and this live website."
+      },
+      {
+        code: "ORIGIN // 02",
+        role: "DAY-ONE DUO · CO-ORIGIN",
+        callsign: "Vix",
+        name: "Sahan Vishwajith",
+        photo: "assets/founders/vix.jpg",
+        focus: "50% 18%",
+        bio: "The other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant — helping spark the friendly, zero-drama hangout that grew into 200+ members."
+      }
+    ]
+  },
+
   cta: {
     tag: "[ 08 — JOIN ]",
     title: "Pull up a seat by the fire.",
@@ -303,7 +329,7 @@ window.PROXIMA_CONFIG = {
   footer: {
     columns: [
       { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Outlaw Path", href: "#path" } ] },
-      { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Back to Top", href: "#intro" } ] },
+      { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
       { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" }, { label: "Live Voice Feed", href: "#network" } ] }
     ],
     legal: "© 2026 Proxima Squad · Est. Jun 2022 · Built by Dyson. Community project — not affiliated with any game publisher.",

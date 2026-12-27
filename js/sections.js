@@ -623,4 +623,41 @@
 
     container.append(colA, colB);
   };
+
+  /* ===================================================================
+     07B — ORIGIN DUO / FOUNDERS (#ECECE8)
+     =================================================================== */
+  PX.initFounders = function () {
+    const cfg = PX.cfg.founders;
+    const grid = PX.$("#foundersGrid");
+    if (!cfg || !grid) return;
+
+    const tagEl = PX.$("#foundersTag");
+    const titleEl = PX.$("#foundersTitle");
+    const introEl = PX.$("#foundersIntro");
+
+    if (tagEl) tagEl.textContent = cfg.tag;
+    if (titleEl) titleEl.textContent = cfg.title;
+    if (introEl) introEl.textContent = cfg.intro;
+
+    grid.innerHTML = cfg.items.map((f) => `
+      <article class="founder-card">
+        <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+        <div class="founder-card__top mono">
+          <span>${f.code}</span>
+          <span class="founder-card__role">${f.role}</span>
+        </div>
+        <div class="founder-card__frame">
+          <img src="${f.photo}" alt="${f.name} (${f.callsign})" loading="lazy" style="object-position: ${f.focus || "50% 20%"}">
+        </div>
+        <div class="founder-card__meta">
+          <div class="founder-card__id">
+            <h3 class="founder-card__name">${f.name}</h3>
+            <span class="founder-card__ign mono">IGN // ${f.callsign}</span>
+          </div>
+          <p class="founder-card__bio">${f.bio}</p>
+        </div>
+      </article>
+    `).join("");
+  };
 })();

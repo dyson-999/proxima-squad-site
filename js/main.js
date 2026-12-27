@@ -268,6 +268,7 @@
   PX.initStars();
   PX.initGlobe();
   PX.initQuotes();
+  if (PX.initFounders) PX.initFounders();
   PX.initCTA();
   PX.initFooter();
   if (PX.initLive) PX.initLive();
