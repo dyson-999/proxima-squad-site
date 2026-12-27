@@ -587,7 +587,7 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
   padding-bottom: 16px; border-bottom: 1px solid rgba(26, 26, 26, .16);
 }
 .founder-card__avatar {
-  width: 104px; height: 104px; flex: none; object-fit: contain; display: block;
+  width: clamp(148px, 12vw, 184px); height: clamp(148px, 12vw, 184px); flex: none; object-fit: contain; display: block;
   transition: transform .5s var(--ease-out);
 }
 .founder-card:hover .founder-card__avatar { transform: scale(1.04); }
@@ -761,6 +761,8 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
   .founders__head .tag, .founders__title, .founders__intro { grid-column: 1; padding-left: 0; }
   .founders__grid { grid-template-columns: 1fr; }
   .founder-card:nth-child(1), .founder-card:nth-child(2) { grid-column: 1; }
+  .founder-card__head { gap: 16px; }
+  .founder-card__avatar { width: 128px; height: 128px; }
 
   .cta__card { padding: 30px 24px 34px; }
   .cta__hang { position: static; margin: 26px 0 0; }
