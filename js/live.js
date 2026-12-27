@@ -99,23 +99,39 @@
 
     rooms.forEach((vc) => {
       const cap = vc.limit > 0 ? `${vc.members}/${vc.limit}` : `${vc.members}`;
-      const parts = [`${cap} IN VOICE`];
-      if (vc.game) parts.push(`PLAYING ${vc.game.toUpperCase()}`);
-      if (vc.streaming) parts.push("STREAMING");
-
       const isHangout = String(vc.name || "").toLowerCase().includes("hangout");
       const realGame = vc.game && !isNonGame(vc.game) ? vc.game : "";
       if (realGame) seenGames.add(realGame.toLowerCase());
 
-      cards.push({
-        kicker: "Voice live",
-        title: vc.name,
-        meta: parts.join(" · "),
-        art: pickArtForGame(vc.game, "wave"),
-        logo: realGame ? gameArtUrl(realGame) : (isHangout ? "assets/bots/prox-morgan.jpg" : ""),
-        fit: realGame ? "auto" : "contain",
-        seed: hashSeed(vc.name + (vc.game || ""))
-      });
+      if (realGame) {
+        // Put the voice channel name in the kicker and the actual game as the bold title
+        // so the official game cover art always matches the headline at a glance.
+        const parts = [`${cap} IN VOICE`];
+        if (vc.streaming) parts.push("STREAMING");
+        cards.push({
+          kicker: `Voice · ${vc.name}`,
+          title: realGame,
+          meta: parts.join(" · "),
+          art: pickArtForGame(realGame, "wave"),
+          logo: gameArtUrl(realGame),
+          fit: "auto",
+          seed: hashSeed(vc.name + realGame)
+        });
+      } else {
+        const parts = [`${cap} IN VOICE`];
+        if (vc.game) parts.push(vc.game.toUpperCase());
+        else parts.push("OPEN COMMS");
+        if (vc.streaming) parts.push("STREAMING");
+        cards.push({
+          kicker: "Voice live",
+          title: `🔊 ${vc.name}`,
+          meta: parts.join(" · "),
+          art: pickArtForGame(vc.game, "wave"),
+          logo: isHangout ? "assets/bots/prox-morgan.jpg" : "",
+          fit: "contain",
+          seed: hashSeed(vc.name + (vc.game || ""))
+        });
+      }
     });
 
     events.forEach((ev) => {
