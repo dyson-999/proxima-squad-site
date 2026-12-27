@@ -651,7 +651,7 @@
           <img class="founder-card__avatar" src="${f.photo}" alt="${f.name} (${f.callsign})" width="104" height="104" loading="lazy">
           <div class="founder-card__id">
             <h3 class="founder-card__name">${f.name}</h3>
-            <span class="founder-card__ign mono">IGN // ${f.callsign}</span>
+            <span class="founder-card__ign mono">AKA // ${f.callsign}</span>
           </div>
         </div>
         <p class="founder-card__bio">${f.bio}</p>
