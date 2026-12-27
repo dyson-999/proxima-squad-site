@@ -576,24 +576,23 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .founder-card {
   position: relative; background: var(--paper-2);
   border: 1px solid rgba(26, 26, 26, .26); border-left: 3px solid var(--accent);
-  padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 18px;
+  padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 18px;
 }
 .founder-card:nth-child(1) { grid-column: 2 / 5; }
 .founder-card:nth-child(2) { grid-column: 5 / 8; }
 .founder-card__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--mute); }
 .founder-card__role { color: var(--accent); font-weight: 600; }
-.founder-card__frame {
-  position: relative; aspect-ratio: 4 / 5; overflow: hidden;
-  background: var(--stage); border: 1px solid rgba(26, 26, 26, .28);
+.founder-card__head {
+  display: flex; align-items: center; gap: 20px;
+  padding-bottom: 16px; border-bottom: 1px solid rgba(26, 26, 26, .16);
 }
-.founder-card__frame img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  transition: transform .7s var(--ease-out);
+.founder-card__avatar {
+  width: 104px; height: 104px; flex: none; object-fit: contain; display: block;
+  transition: transform .5s var(--ease-out);
 }
-.founder-card:hover .founder-card__frame img { transform: scale(1.03); }
-.founder-card__meta { display: flex; flex-direction: column; gap: 12px; }
-.founder-card__id { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid rgba(26, 26, 26, .16); padding-bottom: 12px; }
-.founder-card__name { margin: 0; font-size: clamp(24px, 2vw, 34px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; }
+.founder-card:hover .founder-card__avatar { transform: scale(1.04); }
+.founder-card__id { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.founder-card__name { margin: 0; font-size: clamp(22px, 1.9vw, 32px); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; }
 .founder-card__ign { padding: 4px 9px; background: var(--ink); color: var(--paper); font-size: 10.5px; letter-spacing: .09em; }
 .founder-card__bio { margin: 0; font-size: 14.5px; line-height: 1.55; color: #3F3F3B; }
 
