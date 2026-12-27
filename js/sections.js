@@ -647,16 +647,14 @@
           <span>${f.code}</span>
           <span class="founder-card__role">${f.role}</span>
         </div>
-        <div class="founder-card__frame">
-          <img src="${f.photo}" alt="${f.name} (${f.callsign})" loading="lazy" style="object-position: ${f.focus || "50% 20%"}">
-        </div>
-        <div class="founder-card__meta">
+        <div class="founder-card__head">
+          <img class="founder-card__avatar" src="${f.photo}" alt="${f.name} (${f.callsign})" width="104" height="104" loading="lazy">
           <div class="founder-card__id">
             <h3 class="founder-card__name">${f.name}</h3>
             <span class="founder-card__ign mono">IGN // ${f.callsign}</span>
           </div>
-          <p class="founder-card__bio">${f.bio}</p>
         </div>
+        <p class="founder-card__bio">${f.bio}</p>
       </article>
     `).join("");
   };

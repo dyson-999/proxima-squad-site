@@ -296,21 +296,19 @@ window.PROXIMA_CONFIG = {
     items: [
       {
         code: "ORIGIN // 01",
-        role: "SERVER FOUNDER",
+        role: "FOUNDER",
         callsign: "Dyson",
         name: "Dilshan Udara",
-        photo: "assets/founders/dyson.jpg",
-        focus: "50% 24%",
+        photo: "assets/founders/dyson.png",
         bio: "Founder of Proxima Squad. Created the server in June 2022 so the squad could play Valorant with proper comms — and built the community, Prox Morgan, Frontier Radio, and this live website."
       },
       {
         code: "ORIGIN // 02",
-        role: "DAY-ONE DUO · CO-ORIGIN",
+        role: "CO-FOUNDER",
         callsign: "Vix",
         name: "Sahan Vishwajith",
-        photo: "assets/founders/vix.jpg",
-        focus: "50% 18%",
-        bio: "The other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant — helping spark the friendly, zero-drama hangout that grew into 200+ members."
+        photo: "assets/founders/vix.png",
+        bio: "Co-founder and the other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant — helping spark the friendly, zero-drama hangout that grew into 200+ members."
       }
     ]
   },
