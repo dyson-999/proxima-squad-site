@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -62,13 +62,24 @@
         <div class="intro__stage1" id="introStage1">
           <div class="intro__tl mono"><span id="heroTag"></span><span id="heroCoords"></span><span id="reelIndex">REEL 01 / 05</span></div>
           <h1 class="intro__h1" id="heroH1"></h1>
-          <div class="live-card" id="liveCard">
-            <span class="xh xh--tl"></span><span class="xh xh--br"></span>
-            <canvas class="live-card__thumb" id="liveThumb" width="240" height="160"></canvas>
-            <div class="live-card__body">
-              <div class="live-card__kicker mono"><i class="dot"></i><span id="liveKickerLabel">Live events</span><span id="liveIdx">01/04</span></div>
-              <div class="live-card__title" id="liveTitle"></div>
-              <div class="live-card__meta mono" id="liveMeta"></div>
+          <div class="live-cards" id="liveCards">
+            <div class="live-card" id="liveCard">
+              <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+              <canvas class="live-card__thumb" id="liveThumb" width="240" height="160"></canvas>
+              <div class="live-card__body">
+                <div class="live-card__kicker mono"><i class="dot"></i><span id="liveKickerLabel">Live events</span><span id="liveIdx">01/04</span></div>
+                <div class="live-card__title" id="liveTitle"></div>
+                <div class="live-card__meta mono" id="liveMeta"></div>
+              </div>
+            </div>
+            <div class="live-card live-card--playing" id="playingCard" hidden>
+              <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+              <canvas class="live-card__thumb" id="playThumb" width="240" height="160"></canvas>
+              <div class="live-card__body">
+                <div class="live-card__kicker mono"><i class="dot"></i><span id="playKickerLabel">Playing now</span><span id="playIdx">01/01</span></div>
+                <div class="live-card__title" id="playTitle"></div>
+                <div class="live-card__meta mono" id="playMeta"></div>
+              </div>
             </div>
           </div>
           <div class="intro__br">
