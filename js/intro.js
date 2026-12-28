@@ -542,57 +542,113 @@
     const HOLD = 3.4, TRANS = 0.85, CYCLE = HOLD + TRANS;
     let lastReelIdx = 0;
 
-    // Live events & live voice bottom-left mosaic + scramble card
-    const liveThumb = PX.$("#liveThumb");
-    const liveKickerEl = PX.$("#liveKickerLabel");
-    const liveTitle = PX.$("#liveTitle");
-    const liveMeta = PX.$("#liveMeta");
-    const liveIdxEl = PX.$("#liveIdx");
-    let events = PX.cfg.hero.events.slice();
-    let eventArts = events.map((ev, idx) => PX.art.card(ev.art, ev.seed * 19, { bg: "#0D0D11", logo: ev.logo, fit: ev.fit || "contain" }, 240, 160, () => {
-      if (liveCtx && evIdx === idx) PX.drawMosaic(liveCtx, eventArts[idx], 9999);
-    }));
-    const liveCtx = liveThumb ? liveThumb.getContext("2d") : null;
-    let evIdx = 0, evTimer = 0, evReveal = 0;
+    // Dual Hero Stage 1 cards: Card 1 (#liveCard = Live Events / Server Schedule)
+    // and Card 2 (#playingCard = Voice Live / Playing Now with automatic official game art)
+    function createHeroCard(ids, initialItems, defaultKicker, cycleSecs) {
+      const cardEl = PX.$(ids.card);
+      const thumbEl = PX.$(ids.thumb);
+      const kickerEl = PX.$(ids.kicker);
+      const titleEl = PX.$(ids.title);
+      const metaEl = PX.$(ids.meta);
+      const idxEl = PX.$(ids.idx);
+      const ctx = thumbEl ? thumbEl.getContext("2d") : null;
 
-    function showEvent(i, animate) {
-      if (!events.length) return;
-      evIdx = i % events.length;
-      evReveal = animate ? 0 : 1;
-      const ev = events[evIdx];
-      if (liveKickerEl) liveKickerEl.textContent = ev.kicker || "Live events";
-      if (liveIdxEl) liveIdxEl.textContent = PX.pad(evIdx + 1) + "/" + PX.pad(events.length);
-      if (animate) {
-        if (liveTitle) PX.scramble(liveTitle, ev.title, { duration: 680 });
-        if (liveMeta) PX.scramble(liveMeta, ev.meta, { duration: 760 });
-      } else {
-        if (liveTitle) liveTitle.textContent = ev.title;
-        if (liveMeta) liveMeta.textContent = ev.meta;
-      }
-      if (liveCtx && eventArts[evIdx]) PX.drawMosaic(liveCtx, eventArts[evIdx], animate ? 3 : 9999);
-    }
-    showEvent(0, false);
-
-    // Exposed for js/live.js so real voice rooms + scheduled events feed directly into the card
-    PX.setHeroLiveItems = function (items) {
-      if (!Array.isArray(items) || !items.length) return;
-      events = items;
-      eventArts = events.map((ev, idx) => PX.art.card(
-        ev.art || "wave",
-        (ev.seed || (idx + 3)) * 19,
-        { bg: "#0D0D11", logo: ev.logo || "", fit: ev.fit || "auto", vignette: false, priority: true },
-        240,
-        160,
-        () => {
-          if (liveCtx && evIdx === idx) {
-            evReveal = 0;
-            PX.drawMosaic(liveCtx, eventArts[idx], 3);
+      const ctrl = {
+        items: [],
+        arts: [],
+        idx: 0,
+        timer: 0,
+        reveal: 1,
+        cycle: cycleSecs || 4.6,
+        show(i, animate) {
+          if (!ctrl.items.length) return;
+          ctrl.idx = i % ctrl.items.length;
+          ctrl.reveal = animate ? 0 : 1;
+          const ev = ctrl.items[ctrl.idx];
+          if (kickerEl) kickerEl.textContent = ev.kicker || defaultKicker;
+          if (idxEl) idxEl.textContent = PX.pad(ctrl.idx + 1) + "/" + PX.pad(ctrl.items.length);
+          if (animate) {
+            if (titleEl) PX.scramble(titleEl, ev.title, { duration: 640 });
+            if (metaEl) PX.scramble(metaEl, ev.meta, { duration: 720 });
+          } else {
+            if (titleEl) titleEl.textContent = ev.title;
+            if (metaEl) metaEl.textContent = ev.meta;
+          }
+          if (ctx && ctrl.arts[ctrl.idx]) PX.drawMosaic(ctx, ctrl.arts[ctrl.idx], animate ? 3 : 9999);
+        },
+        setItems(items, animate) {
+          if (!Array.isArray(items) || !items.length) {
+            ctrl.items = [];
+            ctrl.arts = [];
+            if (cardEl) cardEl.hidden = true;
+            return;
+          }
+          if (cardEl) cardEl.hidden = false;
+          ctrl.items = items;
+          ctrl.arts = items.map((ev, i) => PX.art.card(
+            ev.art || "wave",
+            (ev.seed || (i + 3)) * 19,
+            { bg: "#0D0D11", logo: ev.logo || "", fit: ev.fit || "auto", vignette: false, priority: true },
+            240,
+            160,
+            () => {
+              if (ctx && ctrl.idx === i) {
+                ctrl.reveal = 0;
+                PX.drawMosaic(ctx, ctrl.arts[i], 3);
+              }
+            }
+          ));
+          ctrl.timer = 0;
+          ctrl.show(0, !!animate);
+        },
+        tick(dt) {
+          if (!ctx || !ctrl.items.length || (cardEl && cardEl.hidden)) return;
+          if (ctrl.items.length > 1) {
+            ctrl.timer += dt;
+            if (ctrl.timer > ctrl.cycle) {
+              ctrl.timer = 0;
+              ctrl.show(ctrl.idx + 1, true);
+            }
+          }
+          if (ctrl.reveal < 1) {
+            ctrl.reveal = clamp(ctrl.reveal + dt / 0.85);
+            const stepIdx = Math.min(PX.MOSAIC_STEPS.length - 1, Math.floor(ctrl.reveal * PX.MOSAIC_STEPS.length));
+            PX.drawMosaic(ctx, ctrl.arts[ctrl.idx], PX.MOSAIC_STEPS[stepIdx]);
           }
         }
-      ));
-      evTimer = 0;
-      showEvent(0, true);
+      };
+
+      if (initialItems && initialItems.length) ctrl.setItems(initialItems, false);
+      return ctrl;
+    }
+
+    const eventsCard = createHeroCard(
+      { card: "#liveCard", thumb: "#liveThumb", kicker: "#liveKickerLabel", title: "#liveTitle", meta: "#liveMeta", idx: "#liveIdx" },
+      PX.cfg.hero.events.slice(),
+      "Live events",
+      4.6
+    );
+    const playingCard = createHeroCard(
+      { card: "#playingCard", thumb: "#playThumb", kicker: "#playKickerLabel", title: "#playTitle", meta: "#playMeta", idx: "#playIdx" },
+      [],
+      "Playing now",
+      4.2
+    );
+
+    // Card 1: Discord Scheduled Events (falls back to static server events if none scheduled)
+    PX.setHeroLiveEvents = function (items) {
+      if (Array.isArray(items) && items.length) {
+        eventsCard.setItems(items, true);
+      } else {
+        eventsCard.setItems(PX.cfg.hero.events.slice(), false);
+      }
     };
+    // Card 2: Dedicated Live Voice Channels & Playing Now games card
+    PX.setHeroPlayingItems = function (items) {
+      playingCard.setItems(items, true);
+    };
+    // Backwards-compatible alias
+    PX.setHeroLiveItems = PX.setHeroPlayingItems;
 
     /* ---------- Render loop (visibility-gated) ---------- */
     let smoothProg = 0;
@@ -627,18 +683,10 @@
         gridEl.style.opacity = (wallFade * 0.9).toFixed(3);
       }
 
-      // Live events mosaic reveal (3x3 -> crisp) every 4.6s while Stage 1 is visible
-      if (uiFade > 0.05 && liveCtx) {
-        evTimer += dt;
-        if (evTimer > 4.6) {
-          evTimer = 0;
-          showEvent(evIdx + 1, true);
-        }
-        if (evReveal < 1) {
-          evReveal = clamp(evReveal + dt / 0.85);
-          const stepIdx = Math.min(PX.MOSAIC_STEPS.length - 1, Math.floor(evReveal * PX.MOSAIC_STEPS.length));
-          PX.drawMosaic(liveCtx, eventArts[evIdx], PX.MOSAIC_STEPS[stepIdx]);
-        }
+      // Dual Hero Stage 1 cards mosaic reveal while Stage 1 is visible
+      if (uiFade > 0.05) {
+        eventsCard.tick(dt);
+        playingCard.tick(dt);
       }
 
       // Stage 1 reel cycling

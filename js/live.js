@@ -55,7 +55,8 @@
     _es: null,
     _pollTimer: null,
     _lastHeroKey: "",
-    _lastCardsSig: ""
+    _lastEventsSig: "[]",
+    _lastPlayingSig: ""
   });
 
   live.apply = function (payload) {
@@ -87,14 +88,35 @@
       }
     }
 
-    /* 2. Hero Stage 1 bottom-left #liveCard (active voice rooms + scheduled events + top played games) */
+    /* 2. Dual Hero Stage 1 Cards:
+          Card 1 (#liveCard)    -> Discord Scheduled Events (or Server Schedule highlights)
+          Card 2 (#playingCard) -> Live Voice Rooms & Members Playing Now */
     const NON_GAME_APPS = ["unity hub", "visual studio code", "code", "obs studio", "blender", "photoshop", "spotify"];
     const isNonGame = (name) => {
       const n = String(name || "").toLowerCase();
       return NON_GAME_APPS.some((k) => n === k || n.startsWith(k + " "));
     };
 
-    const cards = [];
+    const eventCards = [];
+    events.forEach((ev) => {
+      eventCards.push({
+        kicker: ev.status === "active" ? "Event live" : "Upcoming event",
+        title: ev.title,
+        meta: ev.meta || "DISCORD EVENT",
+        art: pickArtForGame(ev.title + " " + (ev.location || ""), "target"),
+        seed: hashSeed(ev.title)
+      });
+    });
+
+    if (PX.setHeroLiveEvents) {
+      const evSig = JSON.stringify(eventCards.map((c) => [c.kicker, c.title, c.meta]));
+      if (evSig !== live._lastEventsSig) {
+        live._lastEventsSig = evSig;
+        PX.setHeroLiveEvents(eventCards);
+      }
+    }
+
+    const playingCards = [];
     const seenGames = new Set();
 
     rooms.forEach((vc) => {
@@ -104,11 +126,9 @@
       if (realGame) seenGames.add(realGame.toLowerCase());
 
       if (realGame) {
-        // Put the voice channel name in the kicker and the actual game as the bold title
-        // so the official game cover art always matches the headline at a glance.
         const parts = [`${cap} IN VOICE`];
         if (vc.streaming) parts.push("STREAMING");
-        cards.push({
+        playingCards.push({
           kicker: `Voice · ${vc.name}`,
           title: realGame,
           meta: parts.join(" · "),
@@ -122,7 +142,7 @@
         if (vc.game) parts.push(vc.game.toUpperCase());
         else parts.push("OPEN COMMS");
         if (vc.streaming) parts.push("STREAMING");
-        cards.push({
+        playingCards.push({
           kicker: "Voice live",
           title: `🔊 ${vc.name}`,
           meta: parts.join(" · "),
@@ -134,23 +154,12 @@
       }
     });
 
-    events.forEach((ev) => {
-      cards.push({
-        kicker: ev.status === "active" ? "Event live" : "Upcoming event",
-        title: ev.title,
-        meta: ev.meta || "DISCORD EVENT",
-        art: pickArtForGame(ev.title + " " + (ev.location || ""), "target"),
-        seed: hashSeed(ev.title)
-      });
-    });
-
-    // Always include members currently playing games/apps across the server (even when a voice channel is active!)
     if (topGames.length) {
       topGames.slice(0, 5).forEach((g) => {
         const gLow = String(g.name || "").toLowerCase();
         if (!gLow || seenGames.has(gLow)) return;
         seenGames.add(gLow);
-        cards.push({
+        playingCards.push({
           kicker: "Playing now",
           title: g.name,
           meta: `${g.players} SQUAD ${g.players === 1 ? "MEMBER" : "MEMBERS"} IN GAME`,
@@ -162,11 +171,11 @@
       });
     }
 
-    if (cards.length && PX.setHeroLiveItems) {
-      const sig = JSON.stringify(cards.map((c) => [c.kicker, c.title, c.meta]));
-      if (sig !== live._lastCardsSig) {
-        live._lastCardsSig = sig;
-        PX.setHeroLiveItems(cards);
+    if (PX.setHeroPlayingItems) {
+      const playSig = JSON.stringify(playingCards.map((c) => [c.kicker, c.title, c.meta]));
+      if (playSig !== live._lastPlayingSig) {
+        live._lastPlayingSig = playSig;
+        PX.setHeroPlayingItems(playingCards);
       }
     }
 
