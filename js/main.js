@@ -210,23 +210,23 @@
     menuOpenBtn.addEventListener("click", () => (isMenuOpen ? closeMenu() : openMenu()));
   }
 
-  /* ---------------- Live Sri Lanka Time (UTC+05:30) Clocks ---------------- */
+  /* ---------------- Live Sri Lanka Time (GMT+5:30) Clocks ---------------- */
   const utcClock = PX.$("#utcClock");
   const utcDate = PX.$("#utcDate");
   const ctaClock = PX.$("#ctaClock");
   const footerClock = PX.$("#footerClock");
-  const SLT_OFFSET_MS = 5.5 * 3600 * 1000;
+  const SL_OFFSET_MS = 5.5 * 3600 * 1000;
 
   function updateClocks() {
-    const d = new Date(Date.now() + SLT_OFFSET_MS);
+    const d = new Date(Date.now() + SL_OFFSET_MS);
     const hh = PX.pad(d.getUTCHours());
     const mm = PX.pad(d.getUTCMinutes());
     const ss = PX.pad(d.getUTCSeconds());
     const dateStr = `${d.getUTCFullYear()}-${PX.pad(d.getUTCMonth() + 1)}-${PX.pad(d.getUTCDate())}`;
     if (utcClock) utcClock.textContent = `${hh}:${mm}:${ss}`;
-    if (utcDate) utcDate.textContent = `${dateStr} · UTC+05:30`;
-    if (ctaClock) ctaClock.textContent = `SLT ${hh}:${mm}:${ss}`;
-    if (footerClock) footerClock.textContent = `SLT ${hh}:${mm}:${ss} // ${dateStr}`;
+    if (utcDate) utcDate.textContent = `${dateStr} · GMT+5:30`;
+    if (ctaClock) ctaClock.textContent = `SL TIME ${hh}:${mm}:${ss}`;
+    if (footerClock) footerClock.textContent = `SRI LANKA ${hh}:${mm}:${ss} // ${dateStr}`;
   }
   updateClocks();
   setInterval(updateClocks, 1000);

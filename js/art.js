@@ -773,7 +773,7 @@
     const cells = [
       ["MAIN DIVISION", (data.game || "Valorant").toUpperCase()],
       ["OUTLAW RANK", (data.role || "Camp Drifter").toUpperCase()],
-      ["REGION HUB", (data.region || "Sri Lanka (SLT)").toUpperCase()]
+      ["REGION HUB", (data.region || "Sri Lanka").toUpperCase()]
     ];
     const cy = 378, ch = 112, cw = (rx - 112) / 3;
     cells.forEach(([k, v], i) => {
@@ -793,7 +793,7 @@
     ctx.font = '500 14px "JetBrains Mono", monospace';
     ctx.fillText("SERIAL  " + data.serial, 56, 566);
     ctx.fillText("SIGNAL  " + PX.cfg.brand.coords, 56, 594);
-    ctx.fillText("ISSUED  " + new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + " (SLT)", 56, 622);
+    ctx.fillText("ISSUED  " + new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + " (SRI LANKA)", 56, 622);
 
     // Barcode on right panel footer
     const bx = rx + 42, by = h - 122, bw = w - rx - 84, bh = 54;

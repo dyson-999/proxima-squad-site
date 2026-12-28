@@ -330,7 +330,7 @@
         name: (pfName && pfName.value.trim()) || "OUTLAW",
         game: pfGame ? pfGame.value : "Valorant",
         role: pfRole ? pfRole.value : "Camp Drifter",
-        region: pfRegion ? pfRegion.value : "Sri Lanka (SLT)",
+        region: pfRegion ? pfRegion.value : "Sri Lanka",
         serial
       });
     }

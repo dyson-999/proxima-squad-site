@@ -27,10 +27,11 @@
     const titleEl = PX.$("#netTitle");
     const introEl = PX.$("#netIntro");
     const filtersEl = PX.$("#globeFilters");
-    const latEl = PX.$("#globeLat");
-    const lonEl = PX.$("#globeLon");
-    const hubEl = PX.$("#globeHub");
+    const cityEl = PX.$("#globeCity");
+    const roleEl = PX.$("#globeRole");
+    const coordsEl = PX.$("#globeCoords");
     const statusEl = PX.$("#globeStatus");
+    const descEl = PX.$("#globeDesc");
 
     if (tagEl) tagEl.textContent = cfg.tag;
     if (titleEl) titleEl.textContent = cfg.title;
@@ -70,10 +71,11 @@
       };
     }
 
-    // Precompute elevated geodesic arcs between hubs
+    // Precompute elevated geodesic arcs linking our 4 real locations:
+    // 0 Mawanella <-> 1 Hyderabad (Bots), 2 Mumbai (Discord Voice), 3 Singapore (Game Servers)
     const arcPairs = [
-      [0, 1], [1, 2], [0, 3], [3, 5], [2, 4], [1, 4], [2, 3], [0, 5]
-    ];
+      [0, 1], [0, 2], [1, 2], [0, 3], [1, 3]
+    ].filter(([a, b]) => hubs[a] && hubs[b]);
     const arcs = arcPairs.map(([aIdx, bIdx], idx) => {
       const va = latLonToVec(hubs[aIdx].lat, hubs[aIdx].lon, 1);
       const vb = latLonToVec(hubs[bIdx].lat, hubs[bIdx].lon, 1);
@@ -104,12 +106,11 @@
     let lastX = 0, lastY = 0;
     let lastInteraction = -10;
 
-    function formatLat(deg) {
-      return (deg >= 0 ? "+" : "−") + Math.abs(deg).toFixed(2).padStart(5, "0") + "°";
-    }
-    function formatLon(deg) {
-      let d = ((deg + 180) % 360 + 360) % 360 - 180;
-      return (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2).padStart(6, "0") + "°";
+    function formatCoords(lat, lon) {
+      let dLon = ((lon + 180) % 360 + 360) % 360 - 180;
+      const ns = lat >= 0 ? "N" : "S";
+      const ew = dLon >= 0 ? "E" : "W";
+      return `${Math.abs(lat).toFixed(2)}°${ns}, ${Math.abs(dLon).toFixed(2)}°${ew}`;
     }
 
     const filterBtns = [];
@@ -125,19 +126,21 @@
       velYaw = 0; velPitch = 0;
 
       filterBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
-      if (hubEl) hubEl.textContent = h.id;
-      const msg = h.statusLine || `${h.city.toUpperCase()} HUB · ${h.members} MEMBERS · ${h.ping}MS UPLINK`;
+      if (cityEl) cityEl.textContent = h.city || h.name;
+      if (roleEl) roleEl.textContent = h.role || h.id;
+      const msg = h.statusLine || `${h.city.toUpperCase()} · ${h.role || h.id}`;
       if (statusEl) {
-        if (animate) PX.scramble(statusEl, msg, { duration: 680 });
+        if (animate) PX.scramble(statusEl, msg, { duration: 640 });
         else statusEl.textContent = msg;
       }
+      if (descEl) descEl.textContent = h.desc || "";
       if (animate) PX.audio.blip(940 + idx * 65, 0.045, 0.035);
     }
 
     if (filtersEl) {
       filtersEl.innerHTML = "";
       hubs.forEach((h, i) => {
-        const b = PX.el("button", "btn btn--rail", `<span>${h.name}</span><small>${h.id}</small>`);
+        const b = PX.el("button", "btn btn--rail", `<span>${h.name}</span><small>${h.shortLabel || h.id}</small>`);
         b.type = "button";
         b.addEventListener("click", () => selectHub(i, true));
         filtersEl.appendChild(b);
@@ -199,11 +202,10 @@
         }
       }
 
-      // Live LAT / LON coordinates corresponding to current globe center
+      // Live coordinates corresponding to current globe center
       const curLat = pitch / DEG;
       const curLon = -yaw / DEG;
-      if (latEl) latEl.textContent = formatLat(curLat);
-      if (lonEl) lonEl.textContent = formatLon(curLon);
+      if (coordsEl) coordsEl.textContent = formatCoords(curLat, curLon);
 
       ctx.save();
       ctx.scale(d, d);
@@ -354,18 +356,22 @@
           ctx.strokeRect(p.x - 6, p.y - 6, 12, 12);
         }
 
-        // Hub label pill (0px radius)
-        ctx.font = (isActive ? '600 ' : '500 ') + '10.5px "JetBrains Mono", monospace';
-        const lbl = h.id + (isActive ? " · " + h.city.toUpperCase() : "");
+        // Hub label pill (0px radius) with smart offsets so nearby South Asia cities never overlap
+        ctx.font = (isActive ? '600 ' : '500 ') + '10px "JetBrains Mono", monospace';
+        const baseName = (h.shortLabel || h.city || h.id).toUpperCase();
+        const lbl = isActive ? `${baseName} · ${h.id}` : baseName;
         const tw = ctx.measureText(lbl).width + 10;
-        const lx = p.x + 10, ly = p.y - 9;
-        ctx.fillStyle = isActive ? C.ink : "rgba(236,236,232,0.88)";
+        const ox = h.labelOffset ? h.labelOffset[0] : 10;
+        const oy = h.labelOffset ? h.labelOffset[1] : 0;
+        const lx = h.alignRight ? (p.x + ox - tw) : (p.x + ox);
+        const ly = p.y + oy - 9;
+        ctx.fillStyle = isActive ? C.ink : "rgba(236,236,232,0.92)";
         ctx.fillRect(lx, ly, tw, 18);
-        ctx.strokeStyle = isActive ? C.accent : "rgba(26,26,26,0.28)";
+        ctx.strokeStyle = isActive ? C.accent : "rgba(26,26,26,0.3)";
         ctx.lineWidth = 1;
         ctx.strokeRect(lx, ly, tw, 18);
         ctx.fillStyle = isActive ? C.paper : C.ink;
-        ctx.fillText(lbl, lx + 5, p.y + 0.5);
+        ctx.fillText(lbl, lx + 5, ly + 9.5);
       });
 
       ctx.restore();
