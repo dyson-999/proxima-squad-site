@@ -238,7 +238,7 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
 /* ---------------------------------------------------------------------
    01 INTRO
    --------------------------------------------------------------------- */
-.s-intro { position: relative; height: 540vh; background: var(--stage); }
+.s-intro { position: relative; z-index: 1; height: 640vh; background: var(--stage); }
 .intro__grid { display: none !important; }
 .intro__stage1 { position: absolute; inset: 0; will-change: opacity, transform; }
 .intro__stage1::before {
@@ -299,7 +299,7 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 /* ---------------------------------------------------------------------
    02 HELIX
    --------------------------------------------------------------------- */
-.s-helix { position: relative; height: 440vh; background: var(--stage-2); }
+.s-helix { position: relative; z-index: 5; height: 440vh; background: var(--stage-2); }
 .helix__top {
   position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--topbar-h) + 14px);
   display: grid; grid-template-columns: repeat(8, 1fr); color: rgba(255, 255, 255, .6); z-index: 2;
@@ -346,9 +346,12 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .helix__telemetry { color: rgba(255, 255, 255, .78); font-variant-numeric: tabular-nums; padding: 10px 14px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(17, 17, 22, .6); }
 
 /* ---------------------------------------------------------------------
-   03 ABOUT
+   02 ABOUT — rises like an architectural curtain over the pinned 3D wall
    --------------------------------------------------------------------- */
-.s-about { position: relative; padding: 20vh 0 0; }
+.s-about {
+  position: relative; z-index: 5; margin-top: -100vh; padding: 18vh 0 0;
+  box-shadow: 0 -24px 64px rgba(0, 0, 0, .42);
+}
 .about__wrap { display: grid; grid-template-columns: repeat(8, 1fr); padding: 0 var(--pad); align-items: start; }
 .about__left { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 28px; padding-right: 24px; }
 .about__preview { position: relative; border: 1px solid var(--line); background: var(--stage); aspect-ratio: 4 / 5; color: var(--ink); }
@@ -885,18 +888,8 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 }
 
 /* ---------------------------------------------------------------------
-   Global Scroll Laser & Fluid Section Choreography (js/motion.js)
+   Fluid Section Choreography (js/motion.js)
    --------------------------------------------------------------------- */
-.scroll-laser {
-  position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 120;
-  pointer-events: none; background: rgba(255, 255, 255, .06);
-}
-.scroll-laser i {
-  display: block; width: 100%; height: 100%;
-  background: var(--accent); transform-origin: left; transform: scaleX(0);
-  box-shadow: 0 0 10px rgba(253, 68, 73, .7);
-}
-
 .fx-reveal {
   opacity: 0;
   will-change: opacity, transform;
