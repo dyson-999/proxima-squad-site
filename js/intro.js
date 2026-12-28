@@ -612,6 +612,7 @@
       const emblemFade = smooth(range(smoothProg, 0.34, 0.48));
       const wallSpinWeight = smooth(range(smoothProg, 0.44, 0.56));
       const s2Prog = range(smoothProg, 0.44, 1.0);
+      const exitWarp = smooth(range(smoothProg, 0.86, 1.0));
 
       // Update DOM stages
       if (stage1El) {
@@ -674,13 +675,13 @@
         orbitRowGroups.forEach((rowObj, idx) => {
           rowObj.group.rotation.y = (spinAccum * rowObj.speed) * wallSpinWeight + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
         });
-        const wallScale = lerp(1.14, 1.0, wallFade);
+        const wallScale = lerp(1.14, 1.0, wallFade) + exitWarp * 0.14;
         orbitGroup.scale.setScalar(wallScale);
-        orbitGroup.rotation.x = -my * 0.07 * wallSpinWeight;
+        orbitGroup.rotation.x = -my * 0.07 * wallSpinWeight + exitWarp * 0.14;
         orbitGroup.rotation.y = mx * 0.09 * wallSpinWeight;
         orbitGroup.updateMatrixWorld(true);
 
-        const cardAlpha = wallFade * 0.94;
+        const cardAlpha = wallFade * lerp(0.94, 0.48, exitWarp);
         for (let i = 0; i < orbitMaterials.length; i++) {
           orbitMaterials[i].opacity = cardAlpha;
         }
@@ -720,14 +721,14 @@
         // 3. 3D Emblem emerges cleanly in front of the receding card once it clears z = 0
         emblemPivot.visible = emblemFade > 0.005;
         if (emblemPivot.visible) {
-          const rotY = s2Prog * Math.PI * 2 + mx * 0.34;
-          const rotX = -my * 0.24 + Math.sin(time * 0.7) * 0.04;
+          const rotY = s2Prog * Math.PI * 2 + exitWarp * 0.85 + mx * 0.34;
+          const rotX = -my * 0.24 + Math.sin(time * 0.7) * 0.04 - exitWarp * 0.18;
           const rotZ = -mx * 0.06;
 
-          const enterScale = lerp(0.45, 1.0, emblemFade);
+          const enterScale = lerp(0.45, 1.0, emblemFade) * lerp(1.0, 0.84, exitWarp);
           emblemPivot.scale.setScalar(enterScale);
           emblemPivot.rotation.set(rotX, rotY, rotZ);
-          emblemPivot.position.y = Math.sin(time * 1.1) * 0.07;
+          emblemPivot.position.y = Math.sin(time * 1.1) * 0.07 + exitWarp * 0.65;
         }
 
         // HUD telemetry updates

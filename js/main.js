@@ -272,6 +272,7 @@
   if (PX.initMerch) PX.initMerch();
   PX.initCTA();
   PX.initFooter();
+  if (PX.initMotion) PX.initMotion();
   if (PX.initLive) PX.initLive();
 
   PX.startLoop();
