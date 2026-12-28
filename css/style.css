@@ -90,7 +90,7 @@ img, svg { display: block; }
 /* ---------------------------------------------------------------------
    8-column persistent hairline grid (disabled so lines never cut over imagery)
    --------------------------------------------------------------------- */
-.grid-overlay { display: none; }
+.grid-overlay { display: none !important; }
 
 /* crosshair markers */
 .xh { position: absolute; width: 11px; height: 11px; pointer-events: none; z-index: 3; color: inherit; }
@@ -239,16 +239,12 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
    01 INTRO
    --------------------------------------------------------------------- */
 .s-intro { position: relative; height: 540vh; background: var(--stage); }
-.intro__grid {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  background-image: linear-gradient(to right, rgba(255, 255, 255, .06) 1px, transparent 1px);
-  background-size: calc(var(--col) / 2) 100%; background-position: var(--pad) 0;
-}
+.intro__grid { display: none !important; }
 .intro__stage1 { position: absolute; inset: 0; will-change: opacity, transform; }
 .intro__stage1::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(9, 9, 12, .72) 0%, rgba(9, 9, 12, .35) 45%, rgba(9, 9, 12, 0) 70%),
-              linear-gradient(0deg, rgba(9, 9, 12, .78) 0%, rgba(9, 9, 12, 0) 34%);
+  background: linear-gradient(90deg, rgba(9, 9, 12, .36) 0%, rgba(9, 9, 12, .14) 42%, rgba(9, 9, 12, 0) 68%),
+              linear-gradient(0deg, rgba(9, 9, 12, .52) 0%, rgba(9, 9, 12, 0) 30%);
 }
 .intro__tl {
   position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--topbar-h) + 14px);
@@ -806,9 +802,6 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 }
 @media (max-width: 760px) {
   :root { --cta-w: 112px; --menu-w: 78px; --topbar-h: 58px; }
-  .grid-overlay { grid-template-columns: repeat(4, 1fr); }
-  .grid-overlay i:nth-child(n+5) { display: none; }
-  .grid-overlay i:nth-child(4) { border-right: 1px solid rgba(255, 255, 255, .075); }
   .sound-toggle span { display: none; }
   .chrome-cta .btn__arrow { display: none; }
   .chrome-cta { padding: 0 10px 0 10px; font-size: 10px; }
