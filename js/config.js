@@ -65,8 +65,8 @@ window.PROXIMA_CONFIG = {
     stage2Tag: "[ EMBLEM — PROX ]",
     stage2Caption: "Sculpted from the official PROX mark. Every chamfer follows the original 4 × 5 unit grid.",
     events: [
-      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 8:00 PM – 5:00 AM (SL TIME) · PROX MORGAN", art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
-      { title: "The Proxima Gazette",             meta: "#GENERAL · DAILY 11:59 PM (SL TIME) · AUTO RECAP",       art: "bars",   logo: "assets/gallery/proxima-gazette.jpg", fit: "contain", seed: 7 },
+      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 8 PM–5 AM · PROX MORGAN",  art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
+      { title: "The Proxima Gazette",             meta: "#GENERAL · DAILY 11:59 PM · AUTO RECAP", art: "bars",   logo: "assets/gallery/proxima-gazette.jpg", fit: "contain", seed: 7 },
       { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 RDR & WILD WEST TRACKS",         art: "rings",  logo: "assets/bots/frontier-radio.jpg",    fit: "contain", seed: 11 },
       { title: "Multi-Game Squad Lobbies",        meta: "51+ GAMES WEEKLY · CO-OP · OPEN VOICE",     art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
     ]

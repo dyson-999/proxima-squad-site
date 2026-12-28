@@ -544,7 +544,8 @@
 
     // Dual Hero Stage 1 cards: Card 1 (#liveCard = Live Events / Server Schedule)
     // and Card 2 (#playingCard = Voice Live / Playing Now with automatic official game art)
-    function createHeroCard(ids, initialItems, defaultKicker, cycleSecs) {
+    // Driven by a single shared master beat so both cards transition on the exact same frame.
+    function createHeroCard(ids, initialItems, defaultKicker) {
       const cardEl = PX.$(ids.card);
       const thumbEl = PX.$(ids.thumb);
       const kickerEl = PX.$(ids.kicker);
@@ -557,9 +558,7 @@
         items: [],
         arts: [],
         idx: 0,
-        timer: 0,
         reveal: 1,
-        cycle: cycleSecs || 4.6,
         show(i, animate) {
           if (!ctrl.items.length) return;
           ctrl.idx = i % ctrl.items.length;
@@ -575,6 +574,10 @@
             if (metaEl) metaEl.textContent = ev.meta;
           }
           if (ctx && ctrl.arts[ctrl.idx]) PX.drawMosaic(ctx, ctrl.arts[ctrl.idx], animate ? 3 : 9999);
+        },
+        advance() {
+          if (!ctx || ctrl.items.length <= 1 || (cardEl && cardEl.hidden)) return;
+          ctrl.show(ctrl.idx + 1, true);
         },
         setItems(items, animate) {
           if (!Array.isArray(items) || !items.length) {
@@ -598,18 +601,10 @@
               }
             }
           ));
-          ctrl.timer = 0;
           ctrl.show(0, !!animate);
         },
-        tick(dt) {
+        tickReveal(dt) {
           if (!ctx || !ctrl.items.length || (cardEl && cardEl.hidden)) return;
-          if (ctrl.items.length > 1) {
-            ctrl.timer += dt;
-            if (ctrl.timer > ctrl.cycle) {
-              ctrl.timer = 0;
-              ctrl.show(ctrl.idx + 1, true);
-            }
-          }
           if (ctrl.reveal < 1) {
             ctrl.reveal = clamp(ctrl.reveal + dt / 0.85);
             const stepIdx = Math.min(PX.MOSAIC_STEPS.length - 1, Math.floor(ctrl.reveal * PX.MOSAIC_STEPS.length));
@@ -622,17 +617,18 @@
       return ctrl;
     }
 
+    const HERO_CARD_CYCLE = 4.6;
+    let heroCardTimer = 0;
+
     const eventsCard = createHeroCard(
       { card: "#liveCard", thumb: "#liveThumb", kicker: "#liveKickerLabel", title: "#liveTitle", meta: "#liveMeta", idx: "#liveIdx" },
       PX.cfg.hero.events.slice(),
-      "Live events",
-      4.6
+      "Live events"
     );
     const playingCard = createHeroCard(
       { card: "#playingCard", thumb: "#playThumb", kicker: "#playKickerLabel", title: "#playTitle", meta: "#playMeta", idx: "#playIdx" },
       [],
-      "Playing now",
-      4.2
+      "Playing now"
     );
 
     // Card 1: Discord Scheduled Events (falls back to static server events if none scheduled)
@@ -683,10 +679,16 @@
         gridEl.style.opacity = (wallFade * 0.9).toFixed(3);
       }
 
-      // Dual Hero Stage 1 cards mosaic reveal while Stage 1 is visible
+      // Dual Hero Stage 1 cards synced on one shared master beat while Stage 1 is visible
       if (uiFade > 0.05) {
-        eventsCard.tick(dt);
-        playingCard.tick(dt);
+        heroCardTimer += dt;
+        if (heroCardTimer >= HERO_CARD_CYCLE) {
+          heroCardTimer %= HERO_CARD_CYCLE;
+          eventsCard.advance();
+          playingCard.advance();
+        }
+        eventsCard.tickReveal(dt);
+        playingCard.tickReveal(dt);
       }
 
       // Stage 1 reel cycling
