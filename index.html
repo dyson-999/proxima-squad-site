@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -92,7 +92,27 @@
       </div>
     </section>
 
-    <!-- ============ 02 HELIX ============ -->
+    <!-- ============ 02 ABOUT — RISES OVER PINNED 3D WALL ============ -->
+    <section class="s-about light" id="about" data-theme="light">
+      <div class="about__wrap">
+        <div class="about__left">
+          <span class="mono tag" id="aboutTag"></span>
+          <div class="about__preview">
+            <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+            <canvas id="aboutCanvas" width="480" height="600"></canvas>
+            <div class="about__preview-meta mono"><span>PREVIEW</span><span id="aboutPreviewIdx">01</span></div>
+          </div>
+        </div>
+        <div class="about__right">
+          <p class="about__statement" id="aboutStatement"></p>
+          <div class="btn-row" id="aboutButtons"></div>
+        </div>
+      </div>
+      <div class="prox-apps" id="proxApps"></div>
+      <div class="stats" id="aboutStats"></div>
+    </section>
+
+    <!-- ============ 03 HELIX — SQUADS ============ -->
     <section class="s-helix" id="squads" data-theme="dark">
       <div class="pin">
         <canvas class="gl-canvas" id="helixGL" aria-hidden="true"></canvas>
@@ -112,26 +132,6 @@
           <div class="helix__telemetry mono" id="helixTelemetry">θ 000.0° · Y +0.00 · CARD 01 / 10</div>
         </div>
       </div>
-    </section>
-
-    <!-- ============ 03 ABOUT ============ -->
-    <section class="s-about light" id="about" data-theme="light">
-      <div class="about__wrap">
-        <div class="about__left">
-          <span class="mono tag" id="aboutTag"></span>
-          <div class="about__preview">
-            <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
-            <canvas id="aboutCanvas" width="480" height="600"></canvas>
-            <div class="about__preview-meta mono"><span>PREVIEW</span><span id="aboutPreviewIdx">01</span></div>
-          </div>
-        </div>
-        <div class="about__right">
-          <p class="about__statement" id="aboutStatement"></p>
-          <div class="btn-row" id="aboutButtons"></div>
-        </div>
-      </div>
-      <div class="prox-apps" id="proxApps"></div>
-      <div class="stats" id="aboutStats"></div>
     </section>
 
     <!-- ============ 04 ARCHIVE — HORIZONTAL ============ -->
