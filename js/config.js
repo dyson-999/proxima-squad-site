@@ -20,7 +20,7 @@ window.PROXIMA_CONFIG = {
       ink: "#1A1A1A"
     },
     est: "JUN 2022",
-    coords: "07.2528° N · 80.4454° E · MAWANELLA"
+    coords: "07.2528° N · 80.4454° E"
   },
 
   links: {
@@ -363,7 +363,7 @@ window.PROXIMA_CONFIG = {
     status: "CONCEPT · IN DEVELOPMENT",
     title: "Proxima Tee 01",
     desc: "Our first official squad T-shirt concept — cut in heavyweight matte #1A1A1A charcoal matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the front and bold Proxima Squad typography across the back.",
-    frontImage: "assets/merch/tshirt-front.jpg",
+    frontImage: "assets/merch/tshirt-front.jpg?v=2",
     backImage: "assets/merch/tshirt-back.jpg",
     defaultSize: "L",
     tags: ["280 GSM Heavy Cotton", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
