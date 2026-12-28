@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 
@@ -46,7 +46,7 @@
       <ol class="menu__links" id="menuLinks"></ol>
       <div class="menu__foot">
         <div class="menu__utils" id="menuUtils"></div>
-        <div class="menu__clock mono"><span class="menu__clock-label">SLT</span><span id="utcClock">00:00:00</span><span id="utcDate"></span></div>
+        <div class="menu__clock mono"><span class="menu__clock-label">SRI LANKA</span><span id="utcClock">00:00:00</span><span id="utcDate"></span></div>
       </div>
     </div>
   </div>
@@ -196,11 +196,14 @@
           <p class="globe__intro" id="netIntro"></p>
           <div class="globe__filters" id="globeFilters"></div>
           <div class="globe__readout mono">
-            <div><span>LAT</span><b id="globeLat">+00.00°</b></div>
-            <div><span>LON</span><b id="globeLon">+000.00°</b></div>
-            <div><span>HUB</span><b id="globeHub">—</b></div>
+            <div><span>LOCATION</span><b id="globeCity">—</b></div>
+            <div><span>ROLE</span><b id="globeRole">—</b></div>
+            <div><span>COORDS</span><b id="globeCoords">+07.25°N, +80.45°E</b></div>
           </div>
-          <div class="globe__status mono"><i class="dot"></i><span id="globeStatus">Awaiting uplink</span></div>
+          <div class="globe__detail">
+            <div class="globe__status mono"><i class="dot"></i><span id="globeStatus">Loading network</span></div>
+            <p class="globe__desc" id="globeDesc"></p>
+          </div>
           <div class="voice-feed" id="voiceFeed" hidden></div>
         </div>
         <div class="globe__stage">
@@ -304,7 +307,7 @@
       <div class="cta__card-wrap">
         <div class="cta__card">
           <span class="xh xh--tl"></span><span class="xh xh--tr"></span>
-          <div class="cta__card-top mono"><span id="ctaTag"></span><span id="ctaLive" class="cta__live"></span><span id="ctaClock">SLT 00:00</span></div>
+          <div class="cta__card-top mono"><span id="ctaTag"></span><span id="ctaLive" class="cta__live"></span><span id="ctaClock">SL TIME 00:00</span></div>
           <div class="cta__wordmark" data-wordmark></div>
           <h2 class="cta__title" id="ctaTitle"></h2>
           <p class="cta__body" id="ctaBody"></p>
