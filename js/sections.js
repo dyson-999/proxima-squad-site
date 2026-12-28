@@ -331,7 +331,7 @@
   };
 
   /* ===================================================================
-     05 — PINNED 3D STAR-CHART CONSTELLATION PROGRESSION (#0D0D10)
+     05 — TRUE 3D FLY-THROUGH OUTLAW RANK GRAPH (#0D0D10)
      =================================================================== */
   PX.initStars = function () {
     const section = PX.$("#path");
@@ -344,8 +344,10 @@
 
     const tagEl = PX.$("#pathTag");
     const titleEl = PX.$("#pathTitle");
+    const subEl = PX.$("#pathSub");
     const delEl = PX.$("#deliverable");
     const delCode = PX.$("#delCode");
+    const delReq = PX.$("#delReq");
     const delName = PX.$("#delName");
     const delText = PX.$("#delText");
     const delPerks = PX.$("#delPerks");
@@ -356,6 +358,9 @@
     if (titleEl) {
       titleEl.innerHTML = `${cfg.headlineA} <span class="glow">${cfg.glowWord}</span> ${cfg.headlineB}`;
     }
+    if (subEl && cfg.subtitle) {
+      subEl.textContent = cfg.subtitle;
+    }
 
     // Build 4-step clickable tier scrubber
     const tierBtns = [];
@@ -364,7 +369,7 @@
       tiers.forEach((tr, i) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.innerHTML = `<span>${tr.code}</span><b>${tr.name}</b><i></i>`;
+        b.innerHTML = `<span>${tr.code} · ${tr.hours || ""}</span><b>${tr.name}</b><i></i>`;
         b.addEventListener("click", () => {
           PX.audio.blip(780 + i * 110, 0.05, 0.035);
           PX.scrollToProgress(section, i / (tiers.length - 1));
@@ -374,30 +379,31 @@
       });
     }
 
-    // Generate deterministic multi-depth 3D starfield
+    // Deterministic 3D volumetric starfield & embers spanning z = 0..22
     const rand = PX.rng(404);
+    const Z_SPAN = 22.0;
     const stars = [];
-    for (let i = 0; i < 240; i++) {
-      const z = 0.25 + rand() * 1.0; // depth layer
+    for (let i = 0; i < 420; i++) {
       stars.push({
-        x: rand(),
-        y: rand(),
-        z,
-        size: (0.7 + rand() * 1.4) * z,
-        alpha: 0.22 + rand() * 0.68,
+        x: (rand() - 0.5) * 26.0,
+        y: (rand() - 0.5) * 16.0,
+        z: rand() * Z_SPAN,
+        size: 0.7 + rand() * 1.5,
+        alpha: 0.25 + rand() * 0.72,
         phase: rand() * Math.PI * 2,
-        red: rand() > 0.93
+        red: rand() > 0.87
       });
     }
 
-    // 4 angled constellation waypoint nodes (normalized viewport coords)
-    // Positioned cleanly below headline on left-to-center so horizontal leader connects to right deliverable card
-    const nodes = [
-      { x: 0.14, y: 0.74 },
-      { x: 0.29, y: 0.59 },
-      { x: 0.44, y: 0.46 },
-      { x: 0.57, y: 0.34 }
+    // 4 Rank Waypoints placed along a sweeping 3D flight trajectory (world space x, y, z)
+    // As scroll advances 0 -> 1, the 3D camera flies directly INTO the graph along +Z!
+    const waypoints3D = [
+      { x: -1.85, y: -0.95, z: 4.0  }, // R-01 Camp Drifter (0h+)
+      { x: -0.65, y: -0.30, z: 7.4  }, // R-02 Trail Hand (10h+)
+      { x:  0.55, y:  0.35, z: 10.8 }, // R-03 Posse Rider (50h+)
+      { x:  1.45, y:  0.90, z: 14.2 }  // R-04 Campfire Legend (200h+)
     ];
+    const FLOOR_Y = -2.45;
 
     let activeTier = -1;
     function setTier(idx, silent) {
@@ -405,6 +411,7 @@
       activeTier = idx;
       const tr = tiers[idx];
       if (delCode) delCode.textContent = tr.code;
+      if (delReq) delReq.textContent = tr.req || `${tr.ra} · ${tr.dec}`;
       if (delName) delName.textContent = tr.name;
       if (delText) delText.textContent = tr.deliverable;
       if (delPerks) delPerks.innerHTML = tr.perks.map((p) => `<span>${p}</span>`).join("");
@@ -414,11 +421,15 @@
     setTier(0, true);
 
     let smoothP = PX.progress(section);
+    let smoothVel = 0;
 
     function renderStars(time, dt, snap) {
-      const { w, h, d, cw, ch } = PX.fitCanvas(canvas, 2);
+      const { d, cw, ch } = PX.fitCanvas(canvas, 2);
       const rawP = PX.progress(section);
+      const prevP = smoothP;
       smoothP = (snap || Math.abs(smoothP - rawP) > 0.35) ? rawP : damp(smoothP, rawP, 8, dt);
+      const instVel = Math.abs(smoothP - prevP) / Math.max(0.008, dt);
+      smoothVel = damp(smoothVel, Math.min(2.5, instVel * 3.2), 7, dt);
 
       const segFloat = smoothP * (tiers.length - 1);
       const idx = clamp(Math.round(segFloat), 0, tiers.length - 1);
@@ -433,157 +444,317 @@
         o.bar.style.transform = `scaleX(${fill.toFixed(3)})`;
       });
 
-      // Draw HiDPI starfield & trajectory
+      const mobile = cw < 760;
+      const mx = PX.state.mouse.sx;
+      const my = PX.state.mouse.sy;
+
+      // Interpolate active target point along the 3D spline
+      const segIdx = Math.min(waypoints3D.length - 2, Math.floor(segFloat));
+      const segT = clamp(segFloat - segIdx);
+      const focusX = lerp(waypoints3D[segIdx].x, waypoints3D[segIdx + 1].x, segT);
+      const focusY = lerp(waypoints3D[segIdx].y, waypoints3D[segIdx + 1].y, segT);
+      const focusZ = lerp(waypoints3D[segIdx].z, waypoints3D[segIdx + 1].z, segT);
+
+      // True 3D fly-through camera trailing cleanly behind the active rank waypoint!
+      const camX = lerp(-0.5, 1.3, smoothP) + mx * 0.65;
+      const camY = lerp(-0.2, 0.6, smoothP) - my * 0.42;
+      const camZ = focusZ - (mobile ? 4.4 : 3.7);
+      const fov = Math.min(cw, ch) * (mobile ? 0.88 : 0.98);
+      const vpX = mobile ? cw * 0.5 : cw * 0.40;
+      const vpY = mobile ? ch * 0.43 : ch * 0.55;
+
+      function proj3D(wx, wy, wz) {
+        const dz = wz - camZ;
+        if (dz <= 0.18) return null;
+        const s = fov / dz;
+        return {
+          x: vpX + (wx - camX) * s,
+          y: vpY - (wy - camY) * s,
+          dz,
+          s
+        };
+      }
+
       ctx.save();
       ctx.scale(d, d);
       ctx.fillStyle = C.stars;
       ctx.fillRect(0, 0, cw, ch);
 
-      const mx = PX.state.mouse.sx;
-      const my = PX.state.mouse.sy;
+      // Subtle deep-space radial nebula glow around vanishing focus
+      const neb = ctx.createRadialGradient(vpX, vpY, 20, vpX, vpY, Math.max(cw, ch) * 0.65);
+      neb.addColorStop(0, "rgba(253, 68, 73, 0.085)");
+      neb.addColorStop(0.45, "rgba(253, 68, 73, 0.02)");
+      neb.addColorStop(1, "rgba(13, 13, 16, 0)");
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, cw, ch);
 
-      // Subtle celestial coordinate hairlines
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      // 1. 3D Perspective Floor Grid & Depth Tunnel Gates (creates true "flying inside the graph" depth!)
+      const zMin = Math.floor(camZ) + 1;
+      const zMax = zMin + 15;
+
+      // Longitudinal 3D floor & ceiling vanishing rails
       ctx.lineWidth = 1;
-      for (let gx = 1; gx < 8; gx++) {
-        const x = (cw / 8) * gx;
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
-      }
-      for (let gy = 1; gy < 6; gy++) {
-        const y = (ch / 6) * gy;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+      for (let gx = -6; gx <= 6; gx += 2) {
+        const pNear = proj3D(gx * 1.15, FLOOR_Y, camZ + 0.6);
+        const pFar = proj3D(gx * 1.15, FLOOR_Y, camZ + 16.5);
+        if (pNear && pFar) {
+          const isAxis = gx === 0;
+          ctx.strokeStyle = isAxis ? "rgba(253,68,73,0.22)" : "rgba(255,255,255,0.065)";
+          ctx.beginPath();
+          ctx.moveTo(pNear.x, pNear.y);
+          ctx.lineTo(pFar.x, pFar.y);
+          ctx.stroke();
+        }
       }
 
-      // Layered 3D parallax stars
+      // Cross-depth 3D floor rungs & subtle architectural tunnel gates rushing past camera
+      for (let gz = zMin; gz <= zMax; gz += 1) {
+        const relZ = gz - camZ;
+        const fade = clamp(1 - relZ / 16.0) * clamp(relZ / 1.4);
+        if (fade <= 0.01) continue;
+
+        const fl = proj3D(-7.2, FLOOR_Y, gz);
+        const fr = proj3D(7.2, FLOOR_Y, gz);
+        if (fl && fr) {
+          ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.11).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(fr.x, fr.y); ctx.stroke();
+        }
+
+        // Every 2.0 depth units: full 3D architectural tunnel gate frame rushing past viewer
+        if (gz % 2 === 0) {
+          const tl = proj3D(-5.8, 3.2, gz);
+          const tr = proj3D(5.8, 3.2, gz);
+          const bl = proj3D(-5.8, FLOOR_Y, gz);
+          const br = proj3D(5.8, FLOOR_Y, gz);
+          if (tl && tr && bl && br) {
+            ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.085).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
+            ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Corner red tick pip on gate frames
+            ctx.fillStyle = `rgba(253,68,73,${(fade * 0.42).toFixed(3)})`;
+            ctx.fillRect(tl.x - 1.5, tl.y - 1.5, 3, 3);
+            ctx.fillRect(tr.x - 1.5, tr.y - 1.5, 3, 3);
+          }
+        }
+      }
+
+      // 2. Volumetric 3D Warp Starfield rushing forward along Z as you scroll
+      const travelZ = smoothP * 14.5 + time * 0.22;
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        let sx = (s.x * cw - mx * 28 * s.z - smoothP * 70 * s.z) % cw;
-        let sy = (s.y * ch - my * 22 * s.z + smoothP * 35 * s.z) % ch;
-        if (sx < 0) sx += cw;
-        if (sy < 0) sy += ch;
-        const tw = 0.65 + 0.35 * Math.sin(time * 1.8 + s.phase);
-        ctx.fillStyle = s.red ? `rgba(253,68,73,${(s.alpha * tw).toFixed(3)})` : `rgba(255,255,255,${(s.alpha * tw).toFixed(3)})`;
-        ctx.fillRect(sx, sy, s.size, s.size);
+        let wz = ((s.z - travelZ) % Z_SPAN + Z_SPAN) % Z_SPAN + camZ + 0.35;
+        const p = proj3D(s.x, s.y, wz);
+        if (!p || p.x < -40 || p.x > cw + 40 || p.y < -40 || p.y > ch + 40) continue;
+
+        const depthFade = clamp(1 - p.dz / Z_SPAN) * clamp(p.dz / 1.2);
+        const tw = 0.72 + 0.28 * Math.sin(time * 2.1 + s.phase);
+        const a = s.alpha * depthFade * tw;
+        const rad = clamp(s.size * (3.2 / Math.max(0.8, p.dz)), 0.7, 3.4);
+
+        // Motion-blur warp streak when scrolling rapidly into the 3D graph
+        if (smoothVel > 0.08 && p.dz < 14) {
+          const pPrev = proj3D(s.x, s.y, wz + 0.35 + smoothVel * 0.75);
+          if (pPrev) {
+            ctx.strokeStyle = s.red ? `rgba(253,68,73,${(a * 0.85).toFixed(3)})` : `rgba(255,255,255,${(a * 0.65).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.8, rad * 0.75);
+            ctx.beginPath(); ctx.moveTo(pPrev.x, pPrev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+            continue;
+          }
+        }
+        ctx.fillStyle = s.red ? `rgba(253,68,73,${a.toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`;
+        ctx.fillRect(p.x - rad * 0.5, p.y - rad * 0.5, rad, rad);
       }
 
-      // Convert waypoint nodes to screen coords (compact gracefully on narrow screens)
-      const mobile = cw < 760;
-      const pts = nodes.map((n, i) => ({
-        x: mobile ? cw * (0.14 + i * 0.24) : cw * n.x,
-        y: mobile ? ch * (0.44 - i * 0.03) : ch * n.y
+      // 3. Project 3D Rank Waypoint Constellation & Altitude Drop-Lines
+      const projNodes = waypoints3D.map((wp) => ({
+        pt: proj3D(wp.x, wp.y, wp.z),
+        floor: proj3D(wp.x, FLOOR_Y, wp.z),
+        wp
       }));
 
-      // Unvisited dashed trajectory line
+      // Unvisited dashed 3D trajectory spline (sampled finely for true perspective curve)
       ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.24)";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,0.26)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([7, 7]);
       ctx.beginPath();
-      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      let started = false;
+      for (let step = 0; step <= 60; step++) {
+        const f = (step / 60) * (waypoints3D.length - 1);
+        const i0 = Math.min(waypoints3D.length - 2, Math.floor(f));
+        const t0 = f - i0;
+        const wx = lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0);
+        const wy = lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0);
+        const wz = lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0);
+        const p = proj3D(wx, wy, wz);
+        if (!p) continue;
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
       ctx.stroke();
       ctx.restore();
 
-      // Interpolate current reticle position along segments
-      const segIdx = Math.min(pts.length - 2, Math.floor(segFloat));
-      const segT = clamp(segFloat - segIdx);
-      const rx = lerp(pts[segIdx].x, pts[segIdx + 1].x, segT);
-      const ry = lerp(pts[segIdx].y, pts[segIdx + 1].y, segT);
-
-      // Illuminated passed segments
+      // Illuminated passed 3D red trajectory + animated data pulse packets
       ctx.save();
       ctx.strokeStyle = C.accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i <= segIdx; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.lineTo(rx, ry);
+      let pStart = false;
+      for (let step = 0; step <= 48; step++) {
+        const f = (step / 48) * segFloat;
+        const i0 = Math.min(waypoints3D.length - 2, Math.floor(f));
+        const t0 = f - i0;
+        const wx = lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0);
+        const wy = lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0);
+        const wz = lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0);
+        const p = proj3D(wx, wy, wz);
+        if (!p) continue;
+        if (!pStart) { ctx.moveTo(p.x, p.y); pStart = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
       ctx.stroke();
       ctx.restore();
 
-      // Waypoint '+' nodes + labels
-      ctx.font = '500 10.5px "JetBrains Mono", monospace';
-      pts.forEach((p, i) => {
+      // Animated energy pulses racing along the 3D path into the future waypoints
+      for (let k = 0; k < 3; k++) {
+        const pf = ((time * 0.42 + k * 0.33) % 1) * (waypoints3D.length - 1);
+        const i0 = Math.min(waypoints3D.length - 2, Math.floor(pf));
+        const t0 = pf - i0;
+        const p = proj3D(
+          lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0),
+          lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0),
+          lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0)
+        );
+        if (p) {
+          ctx.fillStyle = C.accent;
+          const ps = clamp(4.5 * (4.0 / p.dz), 2, 7);
+          ctx.fillRect(p.x - ps * 0.5, p.y - ps * 0.5, ps, ps);
+        }
+      }
+
+      // Draw each 3D Waypoint Node: vertical altitude stem to floor, 3D orbital ring, '+' crosshair & depth-scaled label
+      projNodes.forEach((n, i) => {
+        if (!n.pt) return;
+        const p = n.pt;
         const passed = segFloat >= i - 0.05;
-        const size = passed ? 8 : 6;
-        ctx.strokeStyle = passed ? "#FFFFFF" : "rgba(255,255,255,0.42)";
-        ctx.lineWidth = passed ? 1.5 : 1;
+        const isCurrent = i === idx;
+        const depthScale = clamp(4.2 / p.dz, 0.42, 1.55);
+
+        // Vertical altitude drop-line to 3D floor grid (anchors depth visually!)
+        if (n.floor) {
+          ctx.save();
+          ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.48)" : "rgba(255,255,255,0.14)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(n.floor.x, n.floor.y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = isCurrent ? C.accent : "rgba(255,255,255,0.28)";
+          ctx.fillRect(n.floor.x - 2.5, n.floor.y - 2.5, 5, 5);
+          ctx.restore();
+        }
+
+        // Perspective orbital halo ring around each milestone
+        const ringR = (isCurrent ? 20 : 12) * depthScale;
+        ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.65)" : (passed ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.14)");
+        ctx.lineWidth = isCurrent ? 1.4 : 1;
         ctx.beginPath();
-        ctx.moveTo(p.x - size, p.y); ctx.lineTo(p.x + size, p.y);
-        ctx.moveTo(p.x, p.y - size); ctx.lineTo(p.x, p.y + size);
+        ctx.ellipse(p.x, p.y, ringR, ringR * 0.55, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = passed ? C.accent : "rgba(255,255,255,0.45)";
-        ctx.fillText(tiers[i].code, p.x + 11, p.y + 18);
+        // Waypoint '+' marker
+        const sz = (passed ? 8 : 6) * depthScale;
+        ctx.strokeStyle = passed ? "#FFFFFF" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = passed ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x - sz, p.y); ctx.lineTo(p.x + sz, p.y);
+        ctx.moveTo(p.x, p.y - sz); ctx.lineTo(p.x, p.y + sz);
+        ctx.stroke();
+
+        // Depth-scaled label (e.g. R-02 · 10H+ · TRAIL HAND)
+        const fontPx = Math.round(clamp(10.5 * depthScale, 9, 13));
+        ctx.font = `600 ${fontPx}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isCurrent ? C.accent : (passed ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.42)");
+        const lbl = `${tiers[i].code} · ${tiers[i].hours || ""}`;
+        ctx.fillText(lbl, p.x + 12 * depthScale, p.y + 18 * depthScale);
       });
 
-      // Position floating deliverable card smoothly beside reticle
+      // 4. Active 3D Focus Reticle & Horizontal Leader to Floating Rank Info Card
+      const activePt = proj3D(focusX, focusY, focusZ);
+      const rx = activePt ? activePt.x : vpX;
+      const ry = activePt ? activePt.y : vpY;
+
       if (delEl) {
-        const cardH = delEl.offsetHeight || 220;
-        const minY = mobile ? ch * 0.50 : Math.max(150, ch * 0.24);
-        const maxY = Math.max(minY, ch - cardH - (mobile ? 100 : 120));
+        const cardH = delEl.offsetHeight || 250;
+        const minY = mobile ? ch * 0.48 : Math.max(170, ch * 0.28);
+        const maxY = Math.max(minY, ch - cardH - (mobile ? 95 : 115));
         const targetY = mobile ? minY : clamp(ry - cardH * 0.45, minY, maxY);
         delEl.style.transform = `translate3d(0, ${targetY.toFixed(1)}px, 0)`;
 
-        // Dashed horizontal leader line projecting from reticle to deliverable card left edge
-        if (!mobile) {
+        if (!mobile && activePt) {
           const delRect = delEl.getBoundingClientRect();
           const secRect = canvas.getBoundingClientRect();
           const targetX = delRect.left - secRect.left;
           const anchorY = targetY + cardH * 0.45;
           ctx.save();
-          ctx.strokeStyle = "rgba(253,68,73,0.78)";
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = "rgba(253,68,73,0.82)";
+          ctx.lineWidth = 1.3;
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
-          ctx.moveTo(rx + 26, ry);
+          ctx.moveTo(rx + 28, ry);
           ctx.lineTo(targetX - 36, ry);
           ctx.lineTo(targetX, anchorY);
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = C.accent;
-          ctx.fillRect(targetX - 3, anchorY - 3, 6, 6);
+          ctx.fillRect(targetX - 3.5, anchorY - 3.5, 7, 7);
           ctx.restore();
         }
       }
 
-      // Rotating dashed glowing reticle around (rx, ry)
-      const grad = ctx.createRadialGradient(rx, ry, 2, rx, ry, 48);
-      grad.addColorStop(0, "rgba(253, 68, 73, 0.5)");
-      grad.addColorStop(0.5, "rgba(253, 68, 73, 0.14)");
-      grad.addColorStop(1, "rgba(253, 68, 73, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(rx, ry, 48, 0, Math.PI * 2); ctx.fill();
+      // Glowing rotating 3D target reticle around active waypoint
+      if (activePt) {
+        const grad = ctx.createRadialGradient(rx, ry, 2, rx, ry, 58);
+        grad.addColorStop(0, "rgba(253, 68, 73, 0.56)");
+        grad.addColorStop(0.5, "rgba(253, 68, 73, 0.16)");
+        grad.addColorStop(1, "rgba(253, 68, 73, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(rx, ry, 58, 0, Math.PI * 2); ctx.fill();
 
-      ctx.save();
-      ctx.translate(rx, ry);
-      ctx.rotate(time * 0.85 + smoothP * Math.PI * 2);
-      ctx.strokeStyle = C.accent;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(time * 0.9 + smoothP * Math.PI * 3);
+        ctx.strokeStyle = C.accent;
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([9, 6]);
+        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
 
-      ctx.rotate(-time * 1.4);
-      ctx.strokeStyle = "#FFFFFF";
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.rotate(-time * 1.55);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(rx - 3, ry - 3, 6, 6);
+      }
+
       ctx.restore();
 
-      // Core square pip
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(rx - 2.5, ry - 2.5, 5, 5);
-
-      ctx.restore();
-
-      // Astronomical telemetry readout
+      // Clear, real Proxima Squad Rank Telemetry readout (no confusing astronomy jargon)
       if (telemetryEl) {
         const cur = tiers[idx];
-        const distLy = (4.24 + smoothP * 118.6).toFixed(2);
-        const vec = (smoothP * 360).toFixed(1).padStart(5, "0");
+        const depthM = (smoothP * 200).toFixed(0).padStart(3, "0");
         telemetryEl.innerHTML = `
-          <span>RA <b>${cur.ra}</b></span>
-          <span>DEC <b>${cur.dec}</b></span>
-          <span>DIST <b>${distLy} LY</b> · VEC <b>${vec}°</b></span>
+          <span>TRACKED BY <b>PROX MORGAN · 24/7</b></span>
+          <span>REQUIREMENT <b>${cur.ra}</b> · <b>${cur.dec}</b></span>
+          <span>PROGRESS <b>${depthM} / 200H</b> · CMD <b>/PROX STATS</b></span>
         `;
       }
     }

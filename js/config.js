@@ -251,15 +251,16 @@ window.PROXIMA_CONFIG = {
   },
 
   path: {
-    tag: "[ 05 — PATH ]",
+    tag: "[ 05 — OUTLAW RANKS ]",
     headlineA: "From Camp Drifter to",
     glowWord: "Legend",
     headlineB: "— earned around the fire.",
+    subtitle: "Automatic Discord Voice Ranks tracked 24/7 by Prox Morgan across Hangout & all Gaming VCs. Earn hours & Outlaw Bounties (+$50/hr · +$75 duel win · +$40 stream) — check yours anytime with /prox stats.",
     tiers: [
-      { code: "R-01", name: "Camp Drifter",    ra: "00h+ VOICE",  dec: "BOUNTY $100+", deliverable: "Join Hangout or any Gaming VC. Prox Morgan greets you in Arthur's voice, opens your $100 outlaw bounty, and begins logging your hours.", perks: ["Voice greeting", "$100 bounty", "Campfire access"] },
-      { code: "R-02", name: "Trail Hand",      ra: "10h+ VOICE",  dec: "STREAKS ACTIVE", deliverable: "Trigger the 12-clip Arthur Morgan soundboard (/prox board), challenge squadmates to High Noon Quick-Draw Duels (+$75), and build daily streaks.", perks: ["Soundboard", "High Noon duels", "Daily streaks"] },
-      { code: "R-03", name: "Posse Rider",     ra: "50h+ VOICE",  dec: "GAZETTE RANKED", deliverable: "Climb the Live Campfire Board across Hangout and Gaming VCs, earn nightly mentions in The Proxima Gazette (23:59 SLT), and mint Old West WANTED posters.", perks: ["Proxima Gazette", "WANTED posters", "Live Camp Board"] },
-      { code: "R-04", name: "Campfire Legend", ra: "200h+ VOICE", dec: "TOP OUTLAW", deliverable: "The pinnacle Proxima Squad outlaw rank — forged across 200+ hours of Hangout campfire nights, gaming sessions, and unforgettable late lobbies.", perks: ["200h+ Legend", "Leaderboard crown", "PROX guild tag"] }
+      { code: "R-01", hours: "0H+",   req: "0H+ VOICE · $100 STARTING BOUNTY",    name: "Camp Drifter",    ra: "00H+ VOICE",  dec: "$100 BASE BOUNTY",   deliverable: "Join Hangout or any Gaming voice channel in Discord. Prox Morgan greets you in Arthur Morgan's voice, opens your $100 starting bounty, and begins tracking both Hangout and Gaming hours.", perks: ["Voice greeting", "$100 base bounty", "/prox stats"] },
+      { code: "R-02", hours: "10H+",  req: "10H+ VOICE · DUELS & SOUNDBOARD",     name: "Trail Hand",      ra: "10H+ VOICE",  dec: "+$75 DUEL / +$25 STREAK", deliverable: "Unlock the 12-clip Arthur Morgan soundboard (/prox board), challenge squadmates to High Noon Quick-Draw Duels (+$75 bounty), and stack daily campfire streaks (+$25/day).", perks: ["/prox board", "High Noon duels", "Daily streaks"] },
+      { code: "R-03", hours: "50H+",  req: "50H+ VOICE · GAZETTE & WANTED POSTER", name: "Posse Rider",     ra: "50H+ VOICE",  dec: "GAZETTE 23:59 SLT",   deliverable: "Climb the Live Campfire Board across Hangout and Gaming VCs, earn nightly highlights in The Proxima Gazette (#general at 11:59 PM SLT), and generate custom Old West WANTED posters (/prox wanted).", perks: ["Proxima Gazette", "/prox wanted", "Live Camp Board"] },
+      { code: "R-04", hours: "200H+", req: "200H+ VOICE · TOP SERVER LEADERBOARD", name: "Campfire Legend", ra: "200H+ VOICE", dec: "TOP OUTLAW CROWN",   deliverable: "The highest Proxima Squad Outlaw rank — forged across 200+ hours of Hangout campfires and gaming sessions, immortalized at the top of /prox leaderboard.", perks: ["200h+ Legend", "/prox leaderboard", "PROX guild tag"] }
     ]
   },
 
