@@ -88,16 +88,9 @@ img, svg { display: block; }
 .mk { display: inline-block; aspect-ratio: 862 / 1078; height: 1em; }
 
 /* ---------------------------------------------------------------------
-   8-column persistent hairline grid
+   8-column persistent hairline grid (disabled so lines never cut over imagery)
    --------------------------------------------------------------------- */
-.grid-overlay {
-  position: fixed; inset: 0; z-index: 60; pointer-events: none;
-  display: grid; grid-template-columns: repeat(8, 1fr);
-  padding: 0 var(--pad);
-  mix-blend-mode: difference;
-}
-.grid-overlay i { border-left: 1px solid rgba(255, 255, 255, .075); }
-.grid-overlay i:last-child { border-right: 1px solid rgba(255, 255, 255, .075); }
+.grid-overlay { display: none; }
 
 /* crosshair markers */
 .xh { position: absolute; width: 11px; height: 11px; pointer-events: none; z-index: 3; color: inherit; }
