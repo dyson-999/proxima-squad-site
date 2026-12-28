@@ -58,15 +58,22 @@
     tagReveal(".footer__brand, .footer__col", { step: 85, variant: "up" });
     tagReveal(".wave-card", { delay: 120, variant: "up" });
 
-    /* ---------- 3. Animated Numeric Roll-Up for About Stats ---------- */
+    /* ---------- 2. Animated Numeric Roll-Up for About Stats (replays cleanly) ---------- */
     function animateStatValue(row) {
       const valEl = row.querySelector(".stat-row__value");
-      if (!valEl || valEl.dataset.counted) return;
-      valEl.dataset.counted = "1";
+      if (!valEl) return;
 
-      const raw = (valEl.textContent || "").trim();
+      // Cancel any previous roll-up frame on this row
+      if (valEl._rafId) {
+        cancelAnimationFrame(valEl._rafId);
+        valEl._rafId = 0;
+      }
+
+      // Always read the latest real value (respects live telemetry updates!)
+      const raw = (valEl.dataset.liveTarget || valEl.textContent || "").trim();
       const match = raw.match(/^(\D*)(\d[\d,]*)(\D*)$/);
       if (!match) return;
+      valEl.dataset.liveTarget = raw;
 
       const prefix = match[1];
       const numStr = match[2];
@@ -77,44 +84,76 @@
       const padZero = numStr.startsWith("0") && numStr.length > 1 ? numStr.length : 0;
       const useComma = numStr.includes(",");
       const start = performance.now();
-      const dur = Math.min(1300, 620 + Math.log10(target + 1) * 260);
+      const dur = Math.min(1200, 580 + Math.log10(target + 1) * 240);
 
       function step(now) {
-        // Stop rolling if live telemetry already updated this cell to a different value mid-flight
         const t = clamp((now - start) / dur);
         const cur = Math.round(target * easeOutCubic(t));
-        let formatted = padZero ? String(cur).padStart(padZero, "0") : (useComma ? cur.toLocaleString("en-US") : String(cur));
+        const formatted = padZero
+          ? String(cur).padStart(padZero, "0")
+          : (useComma ? cur.toLocaleString("en-US") : String(cur));
         valEl.textContent = `${prefix}${formatted}${suffix}`;
-        if (t < 1) requestAnimationFrame(step);
-        else valEl.textContent = raw;
+        if (t < 1) {
+          valEl._rafId = requestAnimationFrame(step);
+        } else {
+          valEl._rafId = 0;
+          valEl.textContent = valEl.dataset.liveTarget || raw;
+        }
       }
-      requestAnimationFrame(step);
+      valEl._rafId = requestAnimationFrame(step);
     }
 
-    /* ---------- 4. IntersectionObserver for All Reveals ---------- */
+    // Keep stat-row liveTarget synced if js/live.js updates the number while idle
+    PX.$$("#aboutStats .stat-row__value").forEach((valEl) => {
+      if (!("MutationObserver" in window)) return;
+      const mo = new MutationObserver(() => {
+        if (!valEl._rafId && valEl.textContent.trim()) {
+          valEl.dataset.liveTarget = valEl.textContent.trim();
+        }
+      });
+      mo.observe(valEl, { childList: true, characterData: true, subtree: true });
+    });
+
+    /* ---------- 3. Bidirectional Replay Observer (re-arms when scrolled back above) ---------- */
     const revealEls = PX.$$(".fx-reveal");
     if ("IntersectionObserver" in window && revealEls.length) {
       const io = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const el = entry.target;
-            el.classList.add("is-in");
-            if (el.classList.contains("stat-row")) {
-              setTimeout(() => animateStatValue(el), 140);
-            }
-            if (el.id === "merchStage") {
-              el.classList.add("is-merch-entered");
-              const mCard = PX.$("#merchCard");
-              if (mCard) {
-                mCard.classList.add("is-intro-sweep");
-                setTimeout(() => mCard.classList.remove("is-intro-sweep"), 1300);
+            if (entry.isIntersecting) {
+              if (!el.classList.contains("is-in")) {
+                el.classList.add("is-in");
+                if (el.classList.contains("stat-row")) {
+                  setTimeout(() => {
+                    if (el.classList.contains("is-in")) animateStatValue(el);
+                  }, 140);
+                }
+                if (el.id === "merchStage") {
+                  el.classList.add("is-merch-entered");
+                  const mCard = PX.$("#merchCard");
+                  if (mCard) {
+                    mCard.classList.remove("is-intro-sweep");
+                    void mCard.offsetWidth;
+                    mCard.classList.add("is-intro-sweep");
+                    if (mCard._sweepTimer) clearTimeout(mCard._sweepTimer);
+                    mCard._sweepTimer = setTimeout(() => mCard.classList.remove("is-intro-sweep"), 1300);
+                  }
+                }
+              }
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.9) {
+              // Element is back below the viewport (user scrolled up) -> re-arm for fresh replay!
+              el.classList.remove("is-in");
+              if (el.classList.contains("founder-card")) {
+                el.style.transform = "";
+              }
+              if (el.id === "merchStage") {
+                el.classList.remove("is-merch-entered");
               }
             }
-            io.unobserve(el);
           });
         },
-        { threshold: 0.14, rootMargin: "0px 0px -6% 0px" }
+        { threshold: 0.12, rootMargin: "0px 0px -4% 0px" }
       );
       revealEls.forEach((el) => io.observe(el));
     } else {
