@@ -43,8 +43,8 @@ window.PROXIMA_CONFIG = {
 
   nav: [
     { id: "intro",   label: "Intro" },
-    { id: "squads",  label: "Squads" },
     { id: "about",   label: "About" },
+    { id: "squads",  label: "Squads" },
     { id: "archive", label: "Archive" },
     { id: "path",    label: "Path" },
     { id: "network", label: "Network" },
@@ -183,7 +183,7 @@ window.PROXIMA_CONFIG = {
 
   /* 3D helical spiral — 10 authentic Proxima Squad top games & custom bots (100% real imagery) */
   squads: {
-    tag: "[ 02 — SQUADS ]",
+    tag: "[ 03 — SQUADS ]",
     kicker: "Top Games & Bots",
     items: [
       { code: "VAL", game: "Valorant",               title: "#1 · Where it began", summary: "Our #1 most-played game (18 active squad players). Proxima Squad started in June 2022 when two friends ditched Telegram for better Valorant voice comms.", tags: ["#1 Popular", "18 Players", "5-Stack"], art: "target", logo: "assets/gallery/valorant-ace.jpg",      fit: "cover",   seed: 1 },
@@ -200,7 +200,7 @@ window.PROXIMA_CONFIG = {
   },
 
   about: {
-    tag: "[ 03 — ABOUT ]",
+    tag: "[ 02 — ABOUT ]",
     statement: "Proxima Squad started in June 2022 as a simple solution for two friends who just wanted to play Valorant together with better voice chat instead of Telegram. Today we're 200+ friendly gamers who play, chill, and hang out together — powered 24/7 by our own Prox Morgan and Frontier Radio bots.",
     primary: "Join Discord",
     secondary: "Explore ranks",

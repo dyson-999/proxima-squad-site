@@ -10,25 +10,9 @@
   const { clamp, damp, easeOutCubic } = PX.m;
 
   PX.initMotion = function () {
-    /* ---------- 1. Ultra-thin Top Scroll Progress Laser ---------- */
-    const bar = document.createElement("div");
-    bar.className = "scroll-laser";
-    bar.setAttribute("aria-hidden", "true");
-    bar.innerHTML = "<i></i>";
-    document.body.appendChild(bar);
-    const barFill = bar.firstElementChild;
-
-    let smoothScrollFrac = 0;
-    PX.addTicker(null, (_time, dt) => {
-      const maxY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const target = clamp(window.scrollY / maxY);
-      smoothScrollFrac = damp(smoothScrollFrac, target, 12, dt);
-      if (barFill) barFill.style.transform = `scaleX(${smoothScrollFrac.toFixed(4)})`;
-    });
-
     if (PX.reduced) return;
 
-    /* ---------- 2. Staggered Scroll-Reveal Tagging ---------- */
+    /* ---------- 1. Staggered Scroll-Reveal Tagging ---------- */
     function tagReveal(selector, opts = {}) {
       const els = PX.$$(selector);
       const baseDelay = opts.delay || 0;
