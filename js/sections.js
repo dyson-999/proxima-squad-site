@@ -933,8 +933,8 @@
       if (!sz) return;
       activeSize = sz;
       sizeBtns.forEach((o) => o.btn.classList.toggle("is-active", o.sz.id === sz.id));
-      if (sizeHud) sizeHud.textContent = `SIZE // ${sz.id} · 280 GSM`;
-      if (fitNote) fitNote.textContent = `${sz.fit} FIT`;
+      if (sizeHud) sizeHud.textContent = `SIZE // ${sz.id} · SL UNISEX`;
+      if (fitNote) fitNote.textContent = sz.fit;
       if (voteBtn) {
         const sp = voteBtn.querySelector("span");
         if (sp) sp.textContent = `Vote size ${sz.id} in Discord`;

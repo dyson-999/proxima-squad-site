@@ -365,15 +365,16 @@ window.PROXIMA_CONFIG = {
     desc: "Our first official squad T-shirt concept — cut in heavyweight matte #1A1A1A charcoal matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the front and bold Proxima Squad typography across the back.",
     frontImage: "assets/merch/tshirt-front.jpg?v=2",
     backImage: "assets/merch/tshirt-back.jpg",
-    defaultSize: "L",
-    tags: ["280 GSM Heavy Cotton", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
-    hint: "Concept preview only — pick your size & vote in Discord to help us plan the first squad batch.",
+    defaultSize: "M",
+    tags: ["Sri Lanka Unisex Fit", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
+    hint: "Sri Lanka standard unisex sizing (size up +1 if you want a baggy oversized look). Pick your size & vote in Discord.",
     sizes: [
-      { id: "S",   chest: "54 CM", length: "69 CM", shoulder: "50 CM", fit: "BOXY RELAXED",   scale: 0.94 },
-      { id: "M",   chest: "57 CM", length: "72 CM", shoulder: "52 CM", fit: "BOXY RELAXED",   scale: 0.97 },
-      { id: "L",   chest: "60 CM", length: "75 CM", shoulder: "54 CM", fit: "BOXY OVERSIZED", scale: 1.00 },
-      { id: "XL",  chest: "63 CM", length: "78 CM", shoulder: "56 CM", fit: "BOXY OVERSIZED", scale: 1.03 },
-      { id: "XXL", chest: "66 CM", length: "80 CM", shoulder: "58 CM", fit: "BOXY OVERSIZED", scale: 1.06 }
+      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.91 },
+      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.94 },
+      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"–5'8\"", scale: 0.98 },
+      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.01 },
+      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.04 },
+      { id: "XXL", chest: "46\" (117 CM)", length: "30.5\" (77 CM)", shoulder: "21.5\" (55 CM)", fit: "SL UNISEX · 5'11\"+",     scale: 1.07 }
     ]
   },
 
