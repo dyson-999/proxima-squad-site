@@ -315,9 +315,11 @@
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
         const rect = card.el.getBoundingClientRect();
-        // Enter from right (rect.left == vw * 1.05 -> 0) and reach crisp near center-right (rect.left <= vw * 0.52 -> 1)
-        const enter = clamp((vw * 1.06 - rect.left) / (vw * 0.54));
-        const exit = rect.right < vw * 0.14 ? clamp(rect.right / (vw * 0.14)) : 1;
+        // Smooth mosaic unblur on right-edge entry; guarantee 100% crisp once fully on screen (including last card)
+        const byLeft = clamp((vw * 1.04 - rect.left) / (vw * 0.34));
+        const byRight = rect.right <= vw * 0.98 && rect.left >= -rect.width * 0.25 ? 1 : 0;
+        const enter = Math.max(byLeft, byRight);
+        const exit = rect.right < vw * 0.12 ? clamp(rect.right / (vw * 0.12)) : 1;
         const vis = clamp(Math.min(enter, exit));
         const stepIdx = clamp(Math.floor(vis * PX.MOSAIC_STEPS.length), 0, PX.MOSAIC_STEPS.length - 1);
         if (stepIdx !== card.lastStep) {
