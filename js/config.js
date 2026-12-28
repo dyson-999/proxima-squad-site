@@ -59,7 +59,7 @@ window.PROXIMA_CONFIG = {
     tag: "[ 01 — INTRO ]",
     headlineBefore: "",                                  // text before inline wordmark
     headlineAfter: "is a Discord squad built for the late lobby.",
-    statement: "Est. Jun 2022 — Gaming, chill vibes, Movies & Anime, and 2 custom 24/7 bots.",
+    statement: "Est. Jun 2022 — Multi-game lobbies, movie nights, chill hangouts, and 2 custom 24/7 bots.",
     scrollCue: "Scroll to enter",
     portalImage: "assets/brand/lead-proxima-squad.jpg",
     stage2Tag: "[ EMBLEM — PROX ]",
@@ -68,7 +68,7 @@ window.PROXIMA_CONFIG = {
       { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 20:00–05:00 SLT · PROX MORGAN",  art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
       { title: "The Proxima Gazette",             meta: "#GENERAL · DAILY 23:59 SLT · AUTO RECAP",   art: "bars",   logo: "assets/gallery/proxima-gazette.jpg", fit: "contain", seed: 7 },
       { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 RDR & WILD WEST TRACKS",         art: "rings",  logo: "assets/bots/frontier-radio.jpg",    fit: "contain", seed: 11 },
-      { title: "Gaming & Movie/Anime Hangouts",   meta: "VALORANT · RED DEAD · CHILL LOBBIES",       art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
+      { title: "Multi-Game Squad Lobbies",        meta: "30+ GAMES · CO-OP · OPEN VOICE ROOMS",       art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
     ]
   },
 
@@ -195,13 +195,13 @@ window.PROXIMA_CONFIG = {
       { code: "ACR", game: "Assetto Corsa",     title: "Midnight touge",    summary: "Custom car packs, drift lobbies, and highway cruise runs with the squad's sim-racing crew.", tags: ["Racing", "Drift", "Cruise"], art: "bars", seed: 7 },
       { code: "FLG", game: "Fall Guys",         title: "Crown chaos",       summary: "Unfiltered party-night laughs, chaotic obstacle runs, and squad finals whenever it's time to unwind.", tags: ["Party", "Squads", "Chill"], art: "dots", seed: 8 },
       { code: "RBR", game: "Rob Run & Co-op",   title: "Party lobbies",     summary: "Open co-op rooms, Rob Run lobbies, and rotating multiplayer nights tracked live across our gaming voice channels.", tags: ["Co-op", "Rob Run", "Voice"], art: "grid", seed: 9 },
-      { code: "MOV", game: "Movies & Anime",    title: "Watch nights",      summary: "Home to Movie & Anime buffs — late-night watch parties, episode discussions, and friendly off-game hangouts.", tags: ["Movies", "Anime", "Friendly"], art: "wave", seed: 10 }
+      { code: "MOV", game: "Movie Nights",      title: "Watch nights",      summary: "Late-night squad watch parties, film discussions, and friendly off-game hangouts whenever it's time to kick back.", tags: ["Movies", "Watch Party", "Friendly"], art: "wave", seed: 10 }
     ]
   },
 
   about: {
     tag: "[ 03 — ABOUT ]",
-    statement: "Proxima Squad started in June 2022 as a simple solution for two friends who just wanted to play Valorant together with better voice chat instead of Telegram. Today we're 200+ friendly gamers and Movie & Anime buffs — powered 24/7 by our own Prox Morgan and Frontier Radio bots.",
+    statement: "Proxima Squad started in June 2022 as a simple solution for two friends who just wanted to play Valorant together with better voice chat instead of Telegram. Today we're 200+ friendly gamers who play, chill, and hang out together — powered 24/7 by our own Prox Morgan and Frontier Radio bots.",
     primary: "Join Discord",
     secondary: "Explore ranks",
     secondaryHref: "#path",
@@ -229,7 +229,7 @@ window.PROXIMA_CONFIG = {
       { value: "206",  label: "Community members · Est. Jun 2022" },
       { value: "02",   label: "Custom Prox Apps · Prox Morgan & Frontier Radio" },
       { value: "795+", label: "Arthur Morgan AI voice clips & 49 radio tracks" },
-      { value: "19+",  label: "Games, Movie & Anime nights & active VCs" }
+      { value: "30+",  label: "Games played together · Movie nights & active VCs" }
     ]
   },
 
@@ -240,7 +240,7 @@ window.PROXIMA_CONFIG = {
     items: [
       { id: "A-01", year: "2022",     cat: "Origin",     title: "Ditching Telegram",     desc: "June 2022: two friends spin up a private Discord server just to play Valorant together with better voice chat than Telegram.", stat: "2 friends · Est. Jun 2022", art: "mark",   logo: "assets/gallery/valorant-ace.jpg",         fit: "cover",   seed: 21 },
       { id: "A-02", year: "2023",     cat: "Community",  title: "Beyond one game",       desc: "The small Valorant hangout opens its doors to more friends, building Proxima worlds in Minecraft and expanding into multi-game nights.", stat: "19+ games played", art: "target", logo: "assets/gallery/minecraft-proxima.jpg",    fit: "cover",   seed: 22 },
-      { id: "A-03", year: "2024",     cat: "Growth",     title: "150+ members strong",   desc: "Friendly zero-drama vibes, active members, and Movie & Anime buffs turn a private voice room into a real community.", stat: "150+ → 206 members", art: "dots",   logo: "assets/gallery/sea-of-thieves.jpg",       fit: "cover",   seed: 23 },
+      { id: "A-03", year: "2024",     cat: "Growth",     title: "150+ members strong",   desc: "Friendly zero-drama vibes, active voice channels, and late-night hangouts turn a private voice room into a real community.", stat: "150+ → 206 members", art: "dots",   logo: "assets/gallery/sea-of-thieves.jpg",       fit: "cover",   seed: 23 },
       { id: "A-04", year: "JAN 2025", cat: "Legend",     title: "Proxima in ink",        desc: "January 2025: Moderator Batta became the first member in Proxima Squad history to permanently ink 'Proxima' on his arm — turning a late-night gaming hangout into lifelong loyalty.", stat: "1st Squad Tattoo · Batta (Mod)", art: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain", seed: 29 },
       { id: "A-05", year: "2025",     cat: "Identity",   title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", logo: "assets/brand/prox-banner.png",            fit: "contain", seed: 24 },
       { id: "A-06", year: "2026",     cat: "Prox App 1", title: "Prox Morgan awakens",   desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars",   logo: "assets/bots/prox-morgan.jpg",             fit: "contain", seed: 25 },
@@ -336,7 +336,7 @@ window.PROXIMA_CONFIG = {
   cta: {
     tag: "[ 08 — JOIN ]",
     title: "Pull up a seat by the fire.",
-    body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, queue your favorite game, or chill for Movie & Anime night.",
+    body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, squad up across 30+ games, or chill for a late-night watch party.",
     buttons: [
       { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf", primary: true },
       { label: "Generate pass", action: "pass" },
@@ -356,7 +356,7 @@ window.PROXIMA_CONFIG = {
 
   pass: {
     roles: ["Camp Drifter", "Trail Hand", "Posse Rider", "Campfire Legend"],
-    games: ["Valorant", "Red Dead Redemption 2", "THE FINALS", "League of Legends", "Assetto Corsa", "Fall Guys", "Rob Run", "Movies & Anime"],
+    games: ["Valorant", "Red Dead Online", "Battlefield 6", "GTA V", "Minecraft", "Counter-Strike 2", "Sea of Thieves", "THE FINALS", "League of Legends", "Movie Nights"],
     regions: ["Sri Lanka (SLT)", "South Asia", "SEA / Singapore", "Middle East", "Europe", "Global"]
   }
 };
