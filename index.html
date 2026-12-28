@@ -220,6 +220,74 @@
       <div class="founders__grid" id="foundersGrid"></div>
     </section>
 
+    <!-- ============ 07C MERCH CONCEPT — PROXIMA TEE 01 ============ -->
+    <section class="s-merch" id="merch" data-theme="dark">
+      <div class="merch__wrap">
+        <div class="merch__stage-col">
+          <div class="merch__stage" id="merchStage" role="button" tabindex="0" aria-label="Flip Proxima Squad concept T-shirt between front and back">
+            <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+            <div class="merch__hud-top mono">
+              <span id="merchViewLabel">[ VIEW // FRONT ]</span>
+              <span class="merch__swatch"><i></i><b>#1A1A1A</b></span>
+            </div>
+            <div class="merch__scene" id="merchScene">
+              <div class="merch__card" id="merchCard">
+                <div class="merch__face merch__face--front">
+                  <img id="merchFrontImg" src="" alt="Proxima Squad Concept T-Shirt — Front">
+                </div>
+                <div class="merch__face merch__face--back">
+                  <img id="merchBackImg" src="" alt="Proxima Squad Concept T-Shirt — Back">
+                </div>
+              </div>
+            </div>
+            <div class="merch__hud-bot mono">
+              <span>CLICK TO FLIP 180°</span>
+              <span id="merchSizeHud">SIZE // L · 280 GSM</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="merch__info">
+          <div class="merch__top-meta mono">
+            <span class="tag" id="merchTag"></span>
+            <span class="merch__concept-pill"><i class="dot"></i><span id="merchStatus"></span></span>
+          </div>
+          <h2 class="merch__title" id="merchTitle"></h2>
+          <p class="merch__desc" id="merchDesc"></p>
+
+          <div class="merch__control">
+            <span class="mono merch__label">View side</span>
+            <div class="merch__views mono" id="merchViews">
+              <button type="button" class="is-active" data-view="front">Front · PROX Mark</button>
+              <button type="button" data-view="back">Back · Proxima Squad</button>
+            </div>
+          </div>
+
+          <div class="merch__control">
+            <div class="merch__size-head mono">
+              <span class="merch__label">Select size</span>
+              <span id="merchFitNote">BOXY OVERSIZED FIT</span>
+            </div>
+            <div class="merch__sizes mono" id="merchSizes"></div>
+          </div>
+
+          <div class="merch__specs mono" id="merchSpecs">
+            <div><span>CHEST</span><b id="msChest">60 CM</b></div>
+            <div><span>LENGTH</span><b id="msLength">75 CM</b></div>
+            <div><span>SHOULDER</span><b id="msShoulder">54 CM</b></div>
+          </div>
+
+          <div class="tags tags--dark" id="merchTags"></div>
+
+          <div class="btn-row merch__actions">
+            <button type="button" class="btn btn--rail btn--solid-red" id="merchVoteBtn"><span>Vote size L in Discord</span><b class="btn__arrow">↗</b></button>
+            <button type="button" class="btn btn--rail" id="merchFlipBtn"><span>Flip 180°</span><b class="btn__arrow">↻</b></button>
+          </div>
+          <p class="mono merch__hint" id="merchHint"></p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 08 CTA SHADER ============ -->
     <section class="s-cta" id="join" data-theme="light">
       <canvas class="cta__canvas" id="ctaGL" aria-hidden="true"></canvas>
