@@ -68,7 +68,7 @@ window.PROXIMA_CONFIG = {
       { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 20:00–05:00 SLT · PROX MORGAN",  art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
       { title: "The Proxima Gazette",             meta: "#GENERAL · DAILY 23:59 SLT · AUTO RECAP",   art: "bars",   logo: "assets/gallery/proxima-gazette.jpg", fit: "contain", seed: 7 },
       { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 RDR & WILD WEST TRACKS",         art: "rings",  logo: "assets/bots/frontier-radio.jpg",    fit: "contain", seed: 11 },
-      { title: "Multi-Game Squad Lobbies",        meta: "30+ GAMES · CO-OP · OPEN VOICE ROOMS",       art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
+      { title: "Multi-Game Squad Lobbies",        meta: "51+ GAMES WEEKLY · CO-OP · OPEN VOICE",     art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
     ]
   },
 
@@ -181,21 +181,21 @@ window.PROXIMA_CONFIG = {
     { type: "radar",     kicker: "SIGNAL — UTC+05:30",                 line: "Always one ping away." }
   ],
 
-  /* 3D helical spiral — 10 authentic Proxima Squad pillars, bots & games */
+  /* 3D helical spiral — 10 authentic Proxima Squad top games & custom bots (100% real imagery) */
   squads: {
     tag: "[ 02 — SQUADS ]",
-    kicker: "Games & Bots",
+    kicker: "Top Games & Bots",
     items: [
-      { code: "VAL", game: "Valorant",          title: "Where it began",    summary: "Proxima Squad started in June 2022 when two friends ditched Telegram for better Valorant voice comms. Still our core five-stack lobby.", tags: ["Origin", "5-Stack", "Comms"], art: "target", logo: "assets/gallery/valorant-ace.jpg", fit: "cover", seed: 1 },
-      { code: "PRX", game: "Prox Morgan",       title: "Campfire AI host",  summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout — 795 RVC v2 AI clips, live voice reactions, 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark", logo: "assets/bots/prox-morgan.jpg", fit: "contain", seed: 2 },
-      { code: "FTR", game: "Frontier Radio",    title: "Wild West radio",   summary: "Our second custom Oracle-hosted bot — 49 curated Red Dead & Spaghetti Western tracks streaming across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave", logo: "assets/bots/frontier-radio.jpg", fit: "contain", seed: 3 },
-      { code: "CMP", game: "Hangout Campfire",  title: "Around the fire",   summary: "Every night from 8:00 PM to 5:00 AM Sri Lanka Time, Hangout shifts into a cozy crackling campfire lounge with Outlaw Ranks, bounties, and Arthur keeping watch.", tags: ["Hangout VC", "8PM–5AM SLT", "Bounties"], art: "rings", logo: "assets/gallery/rdo-saloon.jpg", fit: "cover", seed: 4 },
-      { code: "FIN", game: "THE FINALS",        title: "Cashout chaos",     summary: "Destructible arenas, last-second vault steals, and loud voice comms when the squad queues up for ranked cashouts.", tags: ["Arena", "Trios", "Clutch"], art: "stairs", seed: 5 },
-      { code: "LOL", game: "League of Legends", title: "Rift & flex",       summary: "Late-night Summoner's Rift sessions, ARAM warmups, and chilled flex queues where everyone plays to have a good time.", tags: ["Flex", "ARAM", "Draft"], art: "grid", seed: 6 },
-      { code: "ACR", game: "Assetto Corsa",     title: "Midnight touge",    summary: "Custom car packs, drift lobbies, and highway cruise runs with the squad's sim-racing crew.", tags: ["Racing", "Drift", "Cruise"], art: "bars", seed: 7 },
-      { code: "FLG", game: "Fall Guys",         title: "Crown chaos",       summary: "Unfiltered party-night laughs, chaotic obstacle runs, and squad finals whenever it's time to unwind.", tags: ["Party", "Squads", "Chill"], art: "dots", seed: 8 },
-      { code: "RBR", game: "Rob Run & Co-op",   title: "Party lobbies",     summary: "Open co-op rooms, Rob Run lobbies, and rotating multiplayer nights tracked live across our gaming voice channels.", tags: ["Co-op", "Rob Run", "Voice"], art: "grid", seed: 9 },
-      { code: "MOV", game: "Movie Nights",      title: "Watch nights",      summary: "Late-night squad watch parties, film discussions, and friendly off-game hangouts whenever it's time to kick back.", tags: ["Movies", "Watch Party", "Friendly"], art: "wave", seed: 10 }
+      { code: "VAL", game: "Valorant",               title: "#1 · Where it began", summary: "Our #1 most-played game (18 active squad players). Proxima Squad started in June 2022 when two friends ditched Telegram for better Valorant voice comms.", tags: ["#1 Popular", "18 Players", "5-Stack"], art: "target", logo: "assets/gallery/valorant-ace.jpg",      fit: "cover",   seed: 1 },
+      { code: "RBR", game: "ROB RUN",                title: "#2 · Heist chaos",    summary: "Currently #2 in the server (7 active players) — chaotic co-op heists, frantic getaway runs, and packed late-night voice rooms.", tags: ["#2 Popular", "7 Players", "Co-op"], art: "grid",   logo: "assets/gallery/rob-run.jpg",           fit: "cover",   seed: 2 },
+      { code: "RBL", game: "ROBLOX",                 title: "#3 · Party nights",   summary: "Holding the #3 spot (5 active players) — unfiltered party chaos, obbies, horror modes, and chill multiplayer laughs with the crew.", tags: ["#3 Popular", "5 Players", "Party"], art: "dots",   logo: "assets/gallery/roblox.jpg",            fit: "contain", seed: 3 },
+      { code: "CS2", game: "Counter-Strike 2",       title: "#4 · Five-stack",     summary: "Our #4 most-played game (4 active players) — crisp five-stack premier queues, clutch rounds, and high-stakes voice comms.", tags: ["#4 Popular", "4 Players", "5v5"], art: "stairs", logo: "assets/gallery/cs2-squad.jpg",         fit: "cover",   seed: 4 },
+      { code: "PRX", game: "Prox Morgan",            title: "Campfire AI host",    summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout — 795 RVC v2 AI clips, live voice reactions, 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark",   logo: "assets/bots/prox-morgan.jpg",          fit: "contain", seed: 5 },
+      { code: "FTR", game: "Frontier Radio",         title: "Wild West radio",     summary: "Our second custom Oracle-hosted bot — 49 curated Red Dead & Spaghetti Western tracks streaming across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave",   logo: "assets/bots/frontier-radio.jpg",       fit: "contain", seed: 6 },
+      { code: "RDO", game: "Red Dead Online",        title: "Lead Proxima Squad",  summary: "Frontier posse rides through snowy Valentine, Tall Trees moonshine saloons, and nightly 8 PM–5 AM SLT crackling campfire vibes in Hangout.", tags: ["Posse", "Hangout VC", "8PM–5AM SLT"], art: "rings",  logo: "assets/gallery/rdo-saloon.jpg",        fit: "cover",   seed: 7 },
+      { code: "MCB", game: "Minecraft",              title: "Proxima worlds",      summary: "Custom multiplayer survival worlds, late-night builds, and classic squad group shots in front of our glowing red PROXIMA sign.", tags: ["SMP", "Co-op", "Builds"], art: "bars",   logo: "assets/gallery/minecraft-proxima.jpg", fit: "cover",   seed: 8 },
+      { code: "BF6", game: "Battlefield & Tactical", title: "All-out warfare",     summary: "Battlefield 6, Battlefield V, Arma Reforger, Squad, and PUBG — full-squad tactical convoys, night sieges, and coordinated firefights.", tags: ["BF6", "Arma", "PUBG"], art: "target", logo: "assets/gallery/battlefield-6.jpg",     fit: "cover",   seed: 9 },
+      { code: "GTA", game: "GTA V & 51+ Games",      title: "51 games a week",     summary: "32 active members played 51 different games in the last 7 days — from GTA V tunnel runs and Sea of Thieves to Where Winds Meet and movie nights.", tags: ["51 Games/Wk", "32 Gamers", "Open VC"], art: "wave",   logo: "assets/gallery/gta-v.jpg",             fit: "cover",   seed: 10 }
     ]
   },
 
@@ -229,7 +229,7 @@ window.PROXIMA_CONFIG = {
       { value: "206",  label: "Community members · Est. Jun 2022" },
       { value: "02",   label: "Custom Prox Apps · Prox Morgan & Frontier Radio" },
       { value: "795+", label: "Arthur Morgan AI voice clips & 49 radio tracks" },
-      { value: "30+",  label: "Games played together · Movie nights & active VCs" }
+      { value: "51+",  label: "Different games played weekly across the squad" }
     ]
   },
 
@@ -336,7 +336,7 @@ window.PROXIMA_CONFIG = {
   cta: {
     tag: "[ 08 — JOIN ]",
     title: "Pull up a seat by the fire.",
-    body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, squad up across 30+ games, or chill for a late-night watch party.",
+    body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, squad up across 51+ games, or chill for a late-night watch party.",
     buttons: [
       { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf", primary: true },
       { label: "Generate pass", action: "pass" },
@@ -356,7 +356,7 @@ window.PROXIMA_CONFIG = {
 
   pass: {
     roles: ["Camp Drifter", "Trail Hand", "Posse Rider", "Campfire Legend"],
-    games: ["Valorant", "Red Dead Online", "Battlefield 6", "GTA V", "Minecraft", "Counter-Strike 2", "Sea of Thieves", "THE FINALS", "League of Legends", "Movie Nights"],
+    games: ["Valorant", "ROB RUN", "ROBLOX", "Counter-Strike 2", "Red Dead Online", "Minecraft", "Battlefield 6", "GTA V", "Sea of Thieves", "PUBG"],
     regions: ["Sri Lanka (SLT)", "South Asia", "SEA / Singapore", "Middle East", "Europe", "Global"]
   }
 };

@@ -632,7 +632,7 @@
       ctx.save();
       ctx.translate(gx, gy);
       if (logoImg) {
-        art.drawLogoGraphic(ctx, logoImg, gw, gh, { bg: "#0B0B0F", light: false, fit: item.fit || "contain" });
+        art.drawLogoGraphic(ctx, logoImg, gw, gh, { bg: "#0B0B0F", light: false, fit: item.fit || "cover", vignette: false });
       } else {
         art.drawMotif(ctx, item.art, item.seed * 17 + idx, gw, gh, {
           bg: idx % 3 === 1 ? C.paper : "#0B0B0F",
@@ -678,7 +678,7 @@
       ctx.strokeRect(1, 1, w - 2, h - 2);
     }
 
-    const ready = item.logo ? art.loadImage(item.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }) : null;
+    const ready = item.logo ? art.loadImage(item.logo, (img) => { paint(img); if (onUpdate) onUpdate(); }, true) : null;
     paint(ready);
     return c;
   };
