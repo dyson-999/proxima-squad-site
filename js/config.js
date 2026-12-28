@@ -49,6 +49,7 @@ window.PROXIMA_CONFIG = {
     { id: "path",    label: "Path" },
     { id: "network", label: "Network" },
     { id: "logs",    label: "Logs" },
+    { id: "merch",   label: "Merch" },
     { id: "join",    label: "Join" }
   ],
 
@@ -313,6 +314,25 @@ window.PROXIMA_CONFIG = {
     ]
   },
 
+  merch: {
+    tag: "[ MERCH — CONCEPT 01 ]",
+    status: "CONCEPT · IN DEVELOPMENT",
+    title: "Proxima Tee 01",
+    desc: "Our first official squad T-shirt concept — cut in heavyweight matte #1A1A1A charcoal matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the front and bold Proxima Squad typography across the back.",
+    frontImage: "assets/merch/tshirt-front.jpg",
+    backImage: "assets/merch/tshirt-back.jpg",
+    defaultSize: "L",
+    tags: ["280 GSM Heavy Cotton", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
+    hint: "Concept preview only — pick your size & vote in Discord to help us plan the first squad batch.",
+    sizes: [
+      { id: "S",   chest: "54 CM", length: "69 CM", shoulder: "50 CM", fit: "BOXY RELAXED",   scale: 0.94 },
+      { id: "M",   chest: "57 CM", length: "72 CM", shoulder: "52 CM", fit: "BOXY RELAXED",   scale: 0.97 },
+      { id: "L",   chest: "60 CM", length: "75 CM", shoulder: "54 CM", fit: "BOXY OVERSIZED", scale: 1.00 },
+      { id: "XL",  chest: "63 CM", length: "78 CM", shoulder: "56 CM", fit: "BOXY OVERSIZED", scale: 1.03 },
+      { id: "XXL", chest: "66 CM", length: "80 CM", shoulder: "58 CM", fit: "BOXY OVERSIZED", scale: 1.06 }
+    ]
+  },
+
   cta: {
     tag: "[ 08 — JOIN ]",
     title: "Pull up a seat by the fire.",
@@ -326,7 +346,7 @@ window.PROXIMA_CONFIG = {
 
   footer: {
     columns: [
-      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Outlaw Path", href: "#path" } ] },
+      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
       { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" }, { label: "Live Voice Feed", href: "#network" } ] }
     ],

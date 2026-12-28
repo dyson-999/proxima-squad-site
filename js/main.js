@@ -269,6 +269,7 @@
   PX.initGlobe();
   PX.initQuotes();
   if (PX.initFounders) PX.initFounders();
+  if (PX.initMerch) PX.initMerch();
   PX.initCTA();
   PX.initFooter();
   if (PX.initLive) PX.initLive();
