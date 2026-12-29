@@ -186,6 +186,12 @@
     if (isMenuOpen || !menu) return;
     isMenuOpen = true;
     if (closeTimer) clearTimeout(closeTimer);
+    shutters.forEach((col, i) => {
+      col.style.transitionDelay = `${i * 38}ms`;
+    });
+    PX.$$(".menu__links a", menu).forEach((a, i) => {
+      a.style.transitionDelay = `${340 + i * 40}ms`;
+    });
     menu.classList.remove("is-closing");
     menu.classList.add("is-open");
     menu.setAttribute("aria-hidden", "false");
@@ -197,6 +203,14 @@
   function closeMenu() {
     if (!isMenuOpen || !menu) return;
     isMenuOpen = false;
+    if (closeTimer) clearTimeout(closeTimer);
+    // Reverse stagger: links tuck away first, then vertical shutters retract bottom-to-top right-to-left
+    PX.$$(".menu__links a", menu).forEach((a) => {
+      a.style.transitionDelay = "0ms";
+    });
+    shutters.forEach((col, i) => {
+      col.style.transitionDelay = `${110 + (shutters.length - 1 - i) * 34}ms`;
+    });
     menu.classList.add("is-closing");
     menu.classList.remove("is-open");
     menu.setAttribute("aria-hidden", "true");
@@ -204,7 +218,7 @@
     if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "false");
     if (menuLabel) menuLabel.textContent = "Menu";
     PX.audio.blip(520, 0.05, 0.03);
-    closeTimer = setTimeout(() => menu.classList.remove("is-closing"), 850);
+    closeTimer = setTimeout(() => menu.classList.remove("is-closing"), 1120);
   }
   if (menuOpenBtn) {
     menuOpenBtn.addEventListener("click", () => (isMenuOpen ? closeMenu() : openMenu()));
