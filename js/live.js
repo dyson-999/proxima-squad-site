@@ -91,9 +91,21 @@
     /* 2. Dual Hero Stage 1 Cards:
           Card 1 (#liveCard)    -> Discord Scheduled Events (or Server Schedule highlights)
           Card 2 (#playingCard) -> Live Voice Rooms & Members Playing Now */
-    const NON_GAME_APPS = ["unity hub", "visual studio code", "code", "obs studio", "blender", "photoshop", "spotify"];
+    const NON_GAME_APPS = [
+      "outplayed", "medal", "medal.tv", "overwolf", "obs studio", "streamlabs",
+      "wallpaper engine", "unity hub", "visual studio code", "code", "blender",
+      "photoshop", "spotify", "discord", "riot client", "steam", "epic games launcher",
+      "nvidia app", "geforce experience", "steelseries gg", "razer synapse", "icue",
+      "voicemod", "opera gx", "google chrome", "firefox", "microsoft edge"
+    ];
+    const normalizeActivityGame = (raw) => {
+      let s = String(raw || "").replace(/[™®©]/g, "").trim();
+      s = s.replace(/\s+(?:with\s+(?:medal(?:\.tv)?|outplayed|overwolf|nvidia|geforce|insights|steelseries|obs|discord)|on\s+(?:xbox|playstation|ps5|ps4|switch|steam))$/i, "").trim();
+      return s;
+    };
     const isNonGame = (name) => {
-      const n = String(name || "").toLowerCase();
+      const n = String(name || "").toLowerCase().trim();
+      if (!n) return true;
       return NON_GAME_APPS.some((k) => n === k || n.startsWith(k + " "));
     };
 
@@ -122,7 +134,8 @@
     rooms.forEach((vc) => {
       const cap = vc.limit > 0 ? `${vc.members}/${vc.limit}` : `${vc.members}`;
       const isHangout = String(vc.name || "").toLowerCase().includes("hangout");
-      const realGame = vc.game && !isNonGame(vc.game) ? vc.game : "";
+      const cleanedGame = normalizeActivityGame(vc.game);
+      const realGame = cleanedGame && !isNonGame(cleanedGame) ? cleanedGame : "";
       if (realGame) seenGames.add(realGame.toLowerCase());
 
       if (realGame) {
@@ -139,24 +152,43 @@
         });
       } else {
         const parts = [`${cap} IN VOICE`];
-        if (vc.game) parts.push(vc.game.toUpperCase());
+        if (cleanedGame && !isNonGame(cleanedGame)) parts.push(cleanedGame.toUpperCase());
         else parts.push("OPEN COMMS");
         if (vc.streaming) parts.push("STREAMING");
         playingCards.push({
           kicker: "Voice live",
           title: `🔊 ${vc.name}`,
           meta: parts.join(" · "),
-          art: pickArtForGame(vc.game, "wave"),
+          art: pickArtForGame(cleanedGame, "wave"),
           logo: isHangout ? "assets/bots/prox-morgan.jpg" : "",
           fit: "contain",
-          seed: hashSeed(vc.name + (vc.game || ""))
+          seed: hashSeed(vc.name + (cleanedGame || ""))
         });
       }
     });
 
-    if (topGames.length) {
-      topGames.slice(0, 5).forEach((g) => {
-        const gLow = String(g.name || "").toLowerCase();
+    // Clean, filter out background clippers/utilities, and merge duplicates (e.g. "VALORANT" + "Valorant with Medal")
+    const mergedGames = new Map();
+    topGames.forEach((g) => {
+      const cleanName = normalizeActivityGame(g && g.name);
+      if (!cleanName || isNonGame(cleanName)) return;
+      const key = cleanName.toLowerCase();
+      const prev = mergedGames.get(key);
+      if (prev) {
+        prev.players += Number(g.players || 0);
+        // Prefer canonical all-caps / shorter original title like "VALORANT" over "Valorant"
+        if (cleanName === cleanName.toUpperCase() && prev.name !== prev.name.toUpperCase()) {
+          prev.name = cleanName;
+        }
+      } else {
+        mergedGames.set(key, { name: cleanName, players: Number(g.players || 0) });
+      }
+    });
+    const cleanTopGames = Array.from(mergedGames.values()).sort((a, b) => b.players - a.players);
+
+    if (cleanTopGames.length) {
+      cleanTopGames.slice(0, 5).forEach((g) => {
+        const gLow = g.name.toLowerCase();
         if (!gLow || seenGames.has(gLow)) return;
         seenGames.add(gLow);
         playingCards.push({
@@ -229,15 +261,16 @@
       let bodyHtml = "";
       if (rooms.length) {
         const list = rooms.slice(0, 4).map((vc) => {
-          const gameTxt = vc.game ? vc.game.toUpperCase() : "OPEN COMMS";
+          const cleanVcGame = normalizeActivityGame(vc.game);
+          const gameTxt = cleanVcGame && !isNonGame(cleanVcGame) ? cleanVcGame.toUpperCase() : "OPEN COMMS";
           const streamBadge = vc.streaming ? ' <em class="voice-feed__stream">LIVE</em>' : "";
           const countTxt = vc.limit > 0 ? `${PX.pad(vc.members)}/${PX.pad(vc.limit)}` : PX.pad(vc.members);
           return `<div class="voice-feed__row"><span class="voice-feed__name">${vc.name}${streamBadge}</span><span class="voice-feed__game mono">${gameTxt}</span><b class="voice-feed__cnt mono">${countTxt}</b></div>`;
         }).join("");
         bodyHtml = `<div class="voice-feed__list">${list}</div>`;
       } else {
-        const gameSummary = topGames.length
-          ? `NOW PLAYING: ${topGames.slice(0, 2).map((g) => `${g.name.toUpperCase()} (${g.players})`).join(" · ")}`
+        const gameSummary = cleanTopGames.length
+          ? `NOW PLAYING: ${cleanTopGames.slice(0, 2).map((g) => `${g.name.toUpperCase()} (${g.players})`).join(" · ")}`
           : "ALL VOICE CHANNELS OPEN — HOP IN TO START A LOBBY";
         bodyHtml = `<div class="voice-feed__empty mono">${gameSummary}</div>`;
       }
