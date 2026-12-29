@@ -193,21 +193,23 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
    --------------------------------------------------------------------- */
 .menu { position: fixed; inset: 0; z-index: 90; visibility: hidden; pointer-events: none; color: #fff; }
 .menu.is-open { visibility: visible; pointer-events: auto; }
+.menu.is-closing { visibility: visible; pointer-events: none; }
 .menu__shutters { position: absolute; inset: 0; display: flex; }
 .menu__shutters i {
   flex: 1; background: var(--stage); border-right: 1px solid rgba(255, 255, 255, .06);
   transform: scaleY(0); transform-origin: top;
-  transition: transform .75s var(--ease);
+  transition: transform .72s var(--ease);
 }
 .menu__shutters i:nth-child(even) { background: #0C0C10; }
 .menu.is-open .menu__shutters i { transform: scaleY(1); }
-.menu.is-closing .menu__shutters i { transform-origin: bottom; }
+.menu.is-closing .menu__shutters i { transform-origin: top; transition-duration: .65s; }
 .menu__inner {
   position: absolute; inset: 0; padding: calc(var(--topbar-h) + 3vh) var(--pad) var(--pad);
   display: flex; flex-direction: column; justify-content: space-between;
-  opacity: 0; transition: opacity .35s ease;
+  opacity: 0; transition: opacity .26s ease;
 }
-.menu.is-open .menu__inner { opacity: 1; transition-delay: .55s; }
+.menu.is-open .menu__inner { opacity: 1; transition: opacity .38s ease .48s; }
+.menu.is-closing .menu__inner { opacity: 0; transition: opacity .22s ease 0s; }
 .menu__head { display: flex; justify-content: space-between; color: rgba(255, 255, 255, .55); border-bottom: 1px solid rgba(255, 255, 255, .14); padding-bottom: 14px; }
 .menu__links {
   list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--col);
@@ -217,9 +219,10 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
 .menu__links a {
   display: flex; align-items: baseline; gap: 18px; padding: 1.2vh 0;
   font-size: clamp(36px, 5.2vw, 92px); font-weight: 300; letter-spacing: -0.045em; line-height: 1.02;
-  transform: translateY(105%); transition: transform .8s var(--ease-out), color .2s;
+  transform: translateY(105%); transition: transform .78s var(--ease-out), color .2s;
 }
 .menu.is-open .menu__links a { transform: translateY(0); }
+.menu.is-closing .menu__links a { transform: translateY(105%); transition-duration: .28s; }
 .menu__links a small { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--accent); transform: translateY(-1.6em); }
 .menu__links a:hover { color: var(--accent); }
 .menu__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
