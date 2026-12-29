@@ -54,6 +54,7 @@ function cleanGameName(raw) {
     .replace(/[™®©]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+  s = s.replace(/\s+(?:with\s+(?:medal(?:\.tv)?|outplayed|overwolf|nvidia|geforce|insights|steelseries|obs|discord)|on\s+(?:xbox|playstation|ps5|ps4|switch|steam))$/i, "").trim();
   s = s.replace(/\s+v?\d+(?:\.\d+){1,3}$/i, "").trim();
   return s.slice(0, 80);
 }
