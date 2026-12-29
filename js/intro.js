@@ -429,6 +429,8 @@
 
     const orbitRowGroups = [];
     const orbitMaterials = [];
+    const orbitMeshes = [];
+    const orbitList = (PX.cfg.orbitCards && PX.cfg.orbitCards.length) ? PX.cfg.orbitCards : PX.cfg.squads.items;
     let cardCursor = 0;
     rows.forEach((cfg, rIdx) => {
       const rowG = new THREE.Group();
@@ -452,8 +454,22 @@
         });
         orbitMaterials.push(mat);
         const card = new THREE.Mesh(geo, mat);
-        card.rotation.y = (i / cfg.count) * Math.PI * 2 + rIdx * 0.19;
+        const rotY = (i / cfg.count) * Math.PI * 2 + rIdx * 0.19;
+        card.rotation.y = rotY;
+        const item = orbitList[idx % orbitList.length] || {};
+        card.userData = {
+          cardIdx: idx,
+          rotY,
+          radius: cfg.radius,
+          arc: cardArc,
+          cardH,
+          hoverLift: 0,
+          code: item.code || "PROX",
+          label: item.label || item.game || "Proxima Squad",
+          image: idx === portalTargetIdx ? "assets/brand/lead-proxima-squad.jpg" : (item.image || item.logo || "")
+        };
         rowG.add(card);
+        orbitMeshes.push(card);
 
         if (idx === portalTargetIdx) {
           portalTargetMesh = card;
@@ -646,6 +662,213 @@
     // Backwards-compatible alias
     PX.setHeroLiveItems = PX.setHeroPlayingItems;
 
+    /* ---------- Clickable 3D Wall -> Exact Slot Fly-Out & Return Zoom ---------- */
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2(-9, -9);
+    const wallHoverHint = PX.$("#wallHoverHint");
+    const wallZoom = PX.$("#wallZoom");
+    const wallZoomBackdrop = PX.$("#wallZoomBackdrop");
+    const wallZoomCard = PX.$("#wallZoomCard");
+    const wallZoomImg = PX.$("#wallZoomImg");
+    const wallZoomNode = PX.$("#wallZoomNode");
+    const wallZoomLabel = PX.$("#wallZoomLabel");
+    const wallZoomClose = PX.$("#wallZoomClose");
+
+    let pointerInCanvas = false;
+    let hoveredCard = null;
+    let wallInteractive = false;
+    let zoomOpen = false;
+    let zoomClosing = false;
+    let zoomedMesh = null;
+    let zoomTimer = null;
+    let wallSpeedMul = 1;
+    let downX = 0, downY = 0;
+
+    const _vCenter = new THREE.Vector3();
+    const _vLeft = new THREE.Vector3();
+    const _vRight = new THREE.Vector3();
+    const _vTop = new THREE.Vector3();
+    const _vBot = new THREE.Vector3();
+
+    function projectCardScreenRect(mesh) {
+      const ud = mesh.userData;
+      const r = ud.radius;
+      const halfArc = ud.arc * 0.5;
+      const sinA = Math.sin(halfArc), cosA = Math.cos(halfArc);
+      const halfH = ud.cardH * 0.5;
+      const vw = window.innerWidth, vh = window.innerHeight;
+
+      const toScreen = (v) => {
+        v.applyMatrix4(mesh.matrixWorld).project(s2Cam);
+        return { x: (v.x * 0.5 + 0.5) * vw, y: (-v.y * 0.5 + 0.5) * vh };
+      };
+
+      const c = toScreen(_vCenter.set(0, 0, -r));
+      const l = toScreen(_vLeft.set(-r * sinA, 0, -r * cosA));
+      const ri = toScreen(_vRight.set(r * sinA, 0, -r * cosA));
+      const t = toScreen(_vTop.set(0, halfH, -r));
+      const b = toScreen(_vBot.set(0, -halfH, -r));
+
+      const w = Math.max(40, Math.hypot(ri.x - l.x, ri.y - l.y));
+      const h = Math.max(24, Math.hypot(b.x - t.x, b.y - t.y));
+      const rotY = clamp(((c.x - vw * 0.5) / Math.max(1, vw * 0.5)) * -34, -38, 38);
+      const rotX = clamp(((c.y - vh * 0.5) / Math.max(1, vh * 0.5)) * 16, -20, 20);
+      return { cx: c.x, cy: c.y, w, h, rotY, rotX };
+    }
+
+    function computeSlotTransform(mesh) {
+      if (!wallZoomCard || !mesh) return "translate3d(0,0,0) scale(0.35)";
+      const slot = projectCardScreenRect(mesh);
+      const tr = wallZoomCard.getBoundingClientRect();
+      const tCx = tr.left + tr.width * 0.5;
+      const tCy = tr.top + tr.height * 0.5;
+      const dx = slot.cx - tCx;
+      const dy = slot.cy - tCy;
+      const sx = clamp(slot.w / Math.max(1, tr.width), 0.12, 1.0);
+      const sy = clamp(slot.h / Math.max(1, tr.height), 0.12, 1.0);
+      return `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) rotateY(${slot.rotY.toFixed(1)}deg) rotateX(${slot.rotX.toFixed(1)}deg)`;
+    }
+
+    function updateHoverHint(mesh) {
+      if (!wallHoverHint) return;
+      const span = wallHoverHint.querySelector("span");
+      if (mesh && mesh.userData) {
+        wallHoverHint.classList.add("is-hover");
+        if (span) span.textContent = `Click · NODE ${PX.pad(mesh.userData.cardIdx + 1, 2)} // ${mesh.userData.label}`;
+      } else {
+        wallHoverHint.classList.remove("is-hover");
+        if (span) span.textContent = "Click any 3D card to inspect";
+      }
+    }
+
+    function openWallCard(mesh) {
+      if (!wallZoom || !wallZoomCard || !mesh || zoomOpen || zoomClosing) return;
+      const ud = mesh.userData;
+      if (!ud || !ud.image) return;
+
+      if (zoomTimer) { clearTimeout(zoomTimer); zoomTimer = null; }
+      zoomOpen = true;
+      zoomClosing = false;
+      zoomedMesh = mesh;
+      hoveredCard = null;
+      canvas.style.cursor = "";
+      updateHoverHint(null);
+
+      // Lock page scroll cleanly so the 3D slot stays aligned for exact return docking
+      document.body.style.overflow = "hidden";
+
+      if (wallZoomImg) {
+        wallZoomImg.src = ud.image;
+        wallZoomImg.alt = `${ud.label} — Proxima Squad`;
+      }
+      if (wallZoomNode) wallZoomNode.textContent = `NODE ${PX.pad(ud.cardIdx + 1, 2)} // ${ud.code}`;
+      if (wallZoomLabel) wallZoomLabel.textContent = ud.label.toUpperCase();
+
+      // Hide the 3D card on the wall as it physically lifts off into the cinema viewer
+      mesh.visible = false;
+
+      // Measure natural centered rect, snap instantaneously to exact 3D slot rect, then fly smoothly to center
+      wallZoomCard.style.transition = "none";
+      wallZoomCard.style.transform = "translate3d(0, 0, 0) scale(1)";
+      wallZoom.classList.remove("is-closing", "is-open");
+      wallZoom.classList.add("is-active");
+      wallZoom.setAttribute("aria-hidden", "false");
+      void wallZoomCard.offsetWidth;
+
+      const fromTx = computeSlotTransform(mesh);
+      wallZoomCard.style.transform = fromTx;
+      wallZoomCard.style.opacity = "0.94";
+      void wallZoomCard.offsetWidth;
+
+      wallZoomCard.style.transition = "transform 620ms cubic-bezier(0.16, 1, 0.3, 1), opacity 280ms ease";
+      wallZoomCard.style.transform = "translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateX(0deg)";
+      wallZoomCard.style.opacity = "1";
+      wallZoom.classList.add("is-open");
+      PX.audio.blip(1080, 0.055, 0.035);
+    }
+
+    function closeWallCard() {
+      if (!wallZoom || !wallZoomCard || !zoomOpen || zoomClosing) return;
+      zoomClosing = true;
+      const targetMesh = zoomedMesh;
+
+      // Ensure centered rect measurement before computing exact return vector
+      wallZoomCard.style.transition = "none";
+      wallZoomCard.style.transform = "translate3d(0, 0, 0) scale(1)";
+      void wallZoomCard.offsetWidth;
+      const toTx = targetMesh ? computeSlotTransform(targetMesh) : "translate3d(0, 0, 0) scale(0.35)";
+
+      wallZoom.classList.remove("is-open");
+      wallZoom.classList.add("is-closing");
+      wallZoomCard.style.transition = "transform 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease";
+      wallZoomCard.style.transform = toTx;
+      wallZoomCard.style.opacity = "0.86";
+      PX.audio.blip(620, 0.05, 0.03);
+
+      if (zoomTimer) clearTimeout(zoomTimer);
+      zoomTimer = setTimeout(() => {
+        if (targetMesh) targetMesh.visible = true;
+        wallZoom.classList.remove("is-active", "is-closing");
+        wallZoom.setAttribute("aria-hidden", "true");
+        wallZoomCard.style.transition = "";
+        wallZoomCard.style.transform = "";
+        wallZoomCard.style.opacity = "";
+        document.body.style.overflow = "";
+        zoomedMesh = null;
+        zoomOpen = false;
+        zoomClosing = false;
+        zoomTimer = null;
+      }, 505);
+    }
+
+    if (wallZoomClose) wallZoomClose.addEventListener("click", closeWallCard);
+    if (wallZoomBackdrop) wallZoomBackdrop.addEventListener("click", closeWallCard);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && zoomOpen && !zoomClosing) closeWallCard();
+    });
+
+    function pickWallCard(clientX, clientY) {
+      if (!wallInteractive || zoomOpen || zoomClosing) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, s2Cam);
+      // Include emblemPivot so the foreground 3D PROX emblem occludes cards behind it
+      const hits = raycaster.intersectObjects([emblemPivot, ...orbitMeshes], true);
+      if (!hits.length) return null;
+      const first = hits[0].object;
+      if (first && first.userData && typeof first.userData.cardIdx === "number" && first.visible) {
+        return first;
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      pointerInCanvas = true;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width && rect.height) {
+        pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      }
+    });
+    canvas.addEventListener("pointerleave", () => {
+      pointerInCanvas = false;
+      hoveredCard = null;
+      canvas.style.cursor = "";
+      updateHoverHint(null);
+    });
+    canvas.addEventListener("pointerdown", (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!wallInteractive || zoomOpen || zoomClosing) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) return;
+      const hit = pickWallCard(e.clientX, e.clientY);
+      if (hit) openWallCard(hit);
+    });
+
     /* ---------- Render loop (visibility-gated) ---------- */
     let smoothProg = 0;
     let spinAccum = 0;
@@ -719,9 +942,14 @@
 
       if (portalActive) {
         const mx = PX.state.mouse.sx, my = PX.state.mouse.sy;
+        wallInteractive = wallFade > 0.55 && smoothProg < 0.90;
+
+        // Smoothly pause orbit while zoomed, slow gently while hovering a card so clicking feels effortless
+        const targetSpeedMul = (zoomOpen || zoomClosing) ? 0 : (hoveredCard ? 0.25 : 1);
+        wallSpeedMul = damp(wallSpeedMul, targetSpeedMul, 7, dt);
 
         // 1. Update 5-Row 96-Card Panoramic Wall FIRST so NODE 96's world matrix is exact
-        if (wallSpinWeight > 0.001) spinAccum += dt * wallSpinWeight;
+        if (wallSpinWeight > 0.001) spinAccum += dt * wallSpinWeight * wallSpeedMul;
         orbitRowGroups.forEach((rowObj, idx) => {
           rowObj.group.rotation.y = (spinAccum * rowObj.speed) * wallSpinWeight + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
         });
@@ -732,14 +960,40 @@
         orbitGroup.position.y = coverP * 0.65;
         orbitGroup.updateMatrixWorld(true);
 
-        const cardAlpha = wallFade * 0.94;
-        for (let i = 0; i < orbitMaterials.length; i++) {
-          orbitMaterials[i].opacity = cardAlpha;
+        // Live 3D card hover detection & physical pop-forward off the curved cylinder
+        if (wallInteractive && pointerInCanvas && !zoomOpen && !zoomClosing) {
+          raycaster.setFromCamera(pointerNdc, s2Cam);
+          const hits = raycaster.intersectObjects([emblemPivot, ...orbitMeshes], true);
+          const first = hits.length ? hits[0].object : null;
+          const nextHover = (first && first.userData && typeof first.userData.cardIdx === "number" && first.visible) ? first : null;
+          if (nextHover !== hoveredCard) {
+            hoveredCard = nextHover;
+            canvas.style.cursor = hoveredCard ? "pointer" : "";
+            updateHoverHint(hoveredCard);
+          }
+        } else if (hoveredCard) {
+          hoveredCard = null;
+          canvas.style.cursor = "";
+          updateHoverHint(null);
+        }
+
+        const baseCardAlpha = wallFade * 0.94;
+        for (let i = 0; i < orbitMeshes.length; i++) {
+          const m = orbitMeshes[i];
+          const ud = m.userData;
+          const isHov = m === hoveredCard;
+          ud.hoverLift = damp(ud.hoverLift, isHov ? 0.56 : 0, 12, dt);
+          if (ud.hoverLift > 0.001) {
+            m.position.set(Math.sin(ud.rotY) * ud.hoverLift, 0, Math.cos(ud.rotY) * ud.hoverLift);
+          } else {
+            m.position.set(0, 0, 0);
+          }
+          orbitMaterials[i].opacity = isHov ? Math.min(1, wallFade * 1.05) : baseCardAlpha;
         }
 
         // 2. Exact 3D Docking Portal: flies 100% solid straight into NODE 96 // RDO's exact slot
         const isDocked = portalPull >= 0.996;
-        if (portalTargetMesh) {
+        if (portalTargetMesh && portalTargetMesh !== zoomedMesh) {
           portalTargetMesh.visible = isDocked;
         }
         portalMesh.visible = !isDocked;
@@ -791,6 +1045,13 @@
         if (pctEl) pctEl.textContent = PX.pad(Math.round(s2Prog * 100), 3) + "%";
 
         renderer.render(s2Scene, s2Cam);
+      } else {
+        wallInteractive = false;
+        if (hoveredCard) {
+          hoveredCard = null;
+          canvas.style.cursor = "";
+          updateHoverHint(null);
+        }
       }
 
       if (reelFade > 0.005) {
