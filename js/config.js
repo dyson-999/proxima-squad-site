@@ -172,13 +172,13 @@ window.PROXIMA_CONFIG = {
     { code: "RDO",  label: "Red Dead Online",      image: "assets/wall/w96.jpg", fit: "cover" }
   ],
 
-  /* Reel posters (Lead Proxima Squad hero portal + official PROX banner) */
+  /* Reel posters — 100% real HD Proxima Squad screenshots (Reel 01 docks directly into NODE 96 on the 3D wall) */
   reel: [
-    { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg", kicker: "RED DEAD ONLINE — POSSE", line: "Lead Proxima Squad." },
-    { type: "monument",  image: "assets/brand/prox-banner.png",        kicker: "EST. JUN 2022 — PROX",    line: "From 2 Valorant friends to 200+." },
-    { type: "emblem",    kicker: "MARK 01 — OFFICIAL",                 line: "Game. Chill. Vibe." },
-    { type: "field",     kicker: "PROX APPS — 24/7",                   line: "Prox Morgan & Frontier Radio." },
-    { type: "radar",     kicker: "SIGNAL — UTC+05:30",                 line: "Always one ping away." }
+    { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg", kicker: "RED DEAD ONLINE — POSSE",      line: "Lead Proxima Squad." },
+    { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg",    kicker: "RED DEAD 2 — LATE NIGHT",      line: "Under the frontier stars." },
+    { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA — CINEMA",   line: "Game. Chill. Vibe." },
+    { type: "heroPhoto", image: "assets/reel/reel-04-bf6-squad.jpg",   kicker: "BATTLEFIELD 6 — 4-MAN DROP",   line: "Drop in with the squad." },
+    { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg", kicker: "PROX MORGAN — OUTLAW TRIBUTE", line: "Always by the campfire." }
   ],
 
   /* 3D helical spiral — 10 authentic Proxima Squad top games & custom bots (100% real imagery) */

@@ -524,9 +524,11 @@
         PX.drawMark(ctx, cx - emW * 0.5, cy - emH * 0.5, emH, C.accent);
       }
 
-      // Clean registration crosshairs (no bottom-right text colliding with DOM statement / scroll cue)
-      drawCrosshair(ctx, w * 0.5, h * 0.5, 14, "rgba(255,255,255,0.28)");
-      drawCrosshair(ctx, w * 0.625, h * 0.22, 12, C.accent);
+      // Clean registration crosshairs only on synthetic posters (keep real hero screenshots pure)
+      if (type !== "heroPhoto") {
+        drawCrosshair(ctx, w * 0.5, h * 0.5, 14, "rgba(255,255,255,0.28)");
+        drawCrosshair(ctx, w * 0.625, h * 0.22, 12, C.accent);
+      }
     }
 
     const ready = spec.image ? art.loadImage(spec.image, (img) => { paint(img); if (onUpdate) onUpdate(); }, true) : null;
