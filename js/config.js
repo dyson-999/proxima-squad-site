@@ -239,7 +239,7 @@ window.PROXIMA_CONFIG = {
           tracks: [
             { label: "Calm & Campfire", file: "assets/audio/radio-calm.mp3",     caption: "STATION 01 · Lonely Cowboy Under 1899 Desert Stars" },
             { label: "Saloon & Bar",    file: "assets/audio/radio-saloon.mp3",   caption: "STATION 02 · RDR2 Piano — A Quiet Time" },
-            { label: "Iconic Themes",   file: "assets/audio/radio-themes.mp3",   caption: "STATION 03 · American Venom — Red Dead OST" },
+            { label: "Iconic Themes",   file: "assets/audio/radio-themes.mp3?v=2", caption: "STATION 03 · American Venom — Red Dead OST" },
             { label: "Wild West",       file: "assets/audio/radio-wildwest.mp3", caption: "STATION 04 · For a Few Dollars More — Ennio Morricone" }
           ]
         }
