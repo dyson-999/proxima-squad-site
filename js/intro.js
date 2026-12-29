@@ -591,7 +591,7 @@
           ctrl.arts = items.map((ev, i) => PX.art.card(
             ev.art || "wave",
             (ev.seed || (i + 3)) * 19,
-            { bg: "#0D0D11", logo: ev.logo || "", fit: ev.fit || "auto", vignette: false, priority: true },
+            { bg: "#0D0D11", logo: ev.logo || "", fit: ev.fit || "auto", vignette: false, stamp: false, priority: true },
             240,
             160,
             () => {
