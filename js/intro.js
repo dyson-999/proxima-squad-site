@@ -394,11 +394,11 @@
     s2Scene.add(orbitGroup);
 
     const rows = [
-      { y:  3.28, radius: 9.2, count: 20, speed: 0.055, dir:  1 },
-      { y:  1.64, radius: 9.5, count: 19, speed: 0.044, dir: -1 },
-      { y:  0.00, radius: 9.8, count: 19, speed: 0.038, dir:  1 },
-      { y: -1.64, radius: 9.5, count: 19, speed: 0.046, dir: -1 },
-      { y: -3.28, radius: 9.2, count: 19, speed: 0.052, dir:  1 }
+      { y:  3.28, radius: 9.2, count: 20, speed: 0.088, dir:  1 },
+      { y:  1.64, radius: 9.5, count: 19, speed: 0.070, dir: -1 },
+      { y:  0.00, radius: 9.8, count: 19, speed: 0.062, dir:  1 },
+      { y: -1.64, radius: 9.5, count: 19, speed: 0.074, dir: -1 },
+      { y: -3.28, radius: 9.2, count: 19, speed: 0.082, dir:  1 }
     ];
 
     const totalOrbitCards = rows.reduce((sum, r) => sum + r.count, 0);
@@ -406,10 +406,18 @@
       ? Math.min(4, renderer.capabilities.getMaxAnisotropy())
       : 4;
     const orbitTextures = [];
+    const texUploadQueue = [];
+    const texInQueue = new Set();
+    function queueTexUpload(tex) {
+      if (!tex || texInQueue.has(tex)) return;
+      texInQueue.add(tex);
+      texUploadQueue.push(tex);
+    }
+
     for (let i = 0; i < totalOrbitCards; i++) {
       let t = null;
       const oc = PX.art.orbitCard(i, totalOrbitCards, () => {
-        if (t) t.needsUpdate = true;
+        if (t) queueTexUpload(t);
       });
       t = new THREE.CanvasTexture(oc);
       t.encoding = THREE.sRGBEncoding;
@@ -418,6 +426,7 @@
       t.generateMipmaps = true;
       t.anisotropy = maxAniso;
       orbitTextures.push(t);
+      queueTexUpload(t);
     }
 
     const portalTargetIdx = totalOrbitCards - 1; // NODE 96 // RDO (Lead Proxima Squad)
@@ -649,27 +658,45 @@
     /* ---------- Render loop (visibility-gated) ---------- */
     let smoothProg = 0;
     let spinAccum = 0;
+    let s2Prewarmed = false;
 
     PX.addTicker(section, (time, dt) => {
-      const rawP = PX.progress(section);
-      smoothProg = damp(smoothProg, rawP, 8, dt);
+      // Trickle-upload max 3 mipmapped card textures per frame (pre-warming during Stage 1)
+      // so entering the 3D wall never triggers a 96-texture GPU stall!
+      let uploads = 0;
+      while (texUploadQueue.length && uploads < 3) {
+        const tex = texUploadQueue.shift();
+        texInQueue.delete(tex);
+        tex.needsUpdate = true;
+        if (typeof renderer.initTexture === "function") {
+          try { renderer.initTexture(tex); } catch (_) {}
+        }
+        uploads += 1;
+      }
+      if (!s2Prewarmed && time > 0.35) {
+        s2Prewarmed = true;
+        try { renderer.compile(s2Scene, s2Cam); } catch (_) {}
+      }
 
-      // Stage 1 (0 -> 0.19), LAIN Exact 3D Slot Docking (0.19 -> 0.44), Stage 2 Orbit (0.44 -> 1.0)
-      const uiFade = 1 - smooth(range(smoothProg, 0.08, 0.19));
-      const portalLock = smooth(range(smoothProg, 0.08, 0.18));
-      const portalActive = smoothProg >= 0.185;
+      const rawP = PX.progress(section);
+      smoothProg = damp(smoothProg, rawP, 11, dt);
+
+      // Snappy Stage 1 (0 -> 0.14), LAIN Exact 3D Slot Docking (0.14 -> 0.34), Stage 2 Orbit (0.34 -> 1.0)
+      const uiFade = 1 - smooth(range(smoothProg, 0.05, 0.145));
+      const portalLock = smooth(range(smoothProg, 0.05, 0.135));
+      const portalActive = smoothProg >= 0.14;
       const reelFade = portalActive ? 0 : 1;
-      const portalPull = smooth(range(smoothProg, 0.185, 0.44));
-      const wallFade = smooth(range(smoothProg, 0.22, 0.40));
-      const emblemFade = smooth(range(smoothProg, 0.34, 0.48));
-      const wallSpinWeight = smooth(range(smoothProg, 0.44, 0.54));
-      const s2Prog = range(smoothProg, 0.44, 0.84);
+      const portalPull = smooth(range(smoothProg, 0.14, 0.34));
+      const wallFade = smooth(range(smoothProg, 0.16, 0.31));
+      const emblemFade = smooth(range(smoothProg, 0.25, 0.38));
+      const wallMotion = smooth(range(smoothProg, 0.16, 0.30));
+      const s2Prog = range(smoothProg, 0.34, 0.82);
       const coverP = smooth(range(smoothProg, 0.80, 1.0));
 
       // Update DOM stages
       if (stage1El) {
         stage1El.style.opacity = uiFade.toFixed(3);
-        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.08, 0.19) * 52).toFixed(1)}px, 0)`;
+        stage1El.style.transform = `translate3d(0, ${(-range(smoothProg, 0.05, 0.145) * 52).toFixed(1)}px, 0)`;
         stage1El.style.pointerEvents = uiFade > 0.08 ? "auto" : "none";
       }
       if (stage2El) {
@@ -720,15 +747,16 @@
       if (portalActive) {
         const mx = PX.state.mouse.sx, my = PX.state.mouse.sy;
 
-        // 1. Update 5-Row 96-Card Panoramic Wall FIRST so NODE 96's world matrix is exact
-        if (wallSpinWeight > 0.001) spinAccum += dt * wallSpinWeight;
+        // 1. Update 5-Row 96-Card Panoramic Wall FIRST so NODE 96's live world matrix is exact
+        // Smooth linear orbit right from the first frame the wall appears (no dead-zone freeze!)
+        spinAccum += dt * (0.35 + 0.65 * wallMotion);
         orbitRowGroups.forEach((rowObj, idx) => {
-          rowObj.group.rotation.y = (spinAccum * rowObj.speed) * wallSpinWeight + s2Prog * (idx % 2 === 0 ? 0.95 : -0.95);
+          rowObj.group.rotation.y = spinAccum * rowObj.speed + s2Prog * (idx % 2 === 0 ? 1.15 : -1.15);
         });
-        const wallScale = lerp(1.14, 1.0, wallFade);
+        const wallScale = lerp(1.12, 1.0, wallFade);
         orbitGroup.scale.setScalar(wallScale);
-        orbitGroup.rotation.x = -my * 0.07 * wallSpinWeight;
-        orbitGroup.rotation.y = mx * 0.09 * wallSpinWeight;
+        orbitGroup.rotation.x = -my * 0.07 * wallMotion;
+        orbitGroup.rotation.y = mx * 0.09 * wallMotion;
         orbitGroup.position.y = coverP * 0.65;
         orbitGroup.updateMatrixWorld(true);
 
