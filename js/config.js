@@ -213,7 +213,17 @@ window.PROXIMA_CONFIG = {
         tag: "VOICE & CAMPFIRE AI",
         logo: "assets/bots/prox-morgan.jpg",
         summary: "24/7 Arthur Morgan (RVC v2, 795 clips) campfire companion in Hangout — live voice reactions, 12-clip soundboard, High Noon quick-draw duels, Old West WANTED posters, Outlaw ranks, 8 PM–5 AM (Sri Lanka time) campfire ambience & 11:59 PM Proxima Gazette.",
-        badges: ["795 AI Voice Clips", "High Noon Duels", "Proxima Gazette", "Live Telemetry"]
+        badges: ["795 AI Voice Clips", "High Noon Duels", "Proxima Gazette", "Live Telemetry"],
+        audioPreview: {
+          deckLabel: "HEAR PROX MORGAN · RVC V2 VOICE",
+          idleText: "Tap any button to hear Arthur Morgan's live AI voice from Hangout.",
+          tracks: [
+            { label: "Hey Mister!",    file: "assets/audio/prox-hey-mister.mp3",    caption: "\"Hey there, mister! Fine day we're havin', ain't it?\"" },
+            { label: "LENNY!",         file: "assets/audio/prox-lenny.mp3",         caption: "\"Lenny! Where are ya, Lenny? Oh, not again!\"" },
+            { label: "Off to Tahiti",  file: "assets/audio/prox-tahiti.mp3",        caption: "\"Just one more big score, and we're off to Tahiti, partners!\"" },
+            { label: "That's My Boah", file: "assets/audio/prox-thats-my-boah.mp3", caption: "\"Hah! That's my boah right there!\"" }
+          ]
+        }
       },
       {
         id: "frontier-radio",
@@ -222,7 +232,17 @@ window.PROXIMA_CONFIG = {
         tag: "WILD WEST RADIO",
         logo: "assets/bots/frontier-radio.jpg",
         summary: "24/7 local-audio Red Dead & Wild West music bot co-hosted on Oracle Cloud — 49 curated tracks across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics with interactive playback controls and Prox-Bot-aware auto-leave.",
-        badges: ["49 Curated Tracks", "4 Frontier Stations", "Interactive Player", "Zero Lag Audio"]
+        badges: ["49 Curated Tracks", "4 Frontier Stations", "Interactive Player", "Zero Lag Audio"],
+        audioPreview: {
+          deckLabel: "TUNE FRONTIER RADIO · 4 STATIONS",
+          idleText: "Tap any station for a 14-second stereo preview from our 49-track library.",
+          tracks: [
+            { label: "Calm & Campfire", file: "assets/audio/radio-calm.mp3",     caption: "STATION 01 · Lonely Cowboy Under 1899 Desert Stars" },
+            { label: "Saloon & Bar",    file: "assets/audio/radio-saloon.mp3",   caption: "STATION 02 · RDR2 Piano — A Quiet Time" },
+            { label: "Iconic Themes",   file: "assets/audio/radio-themes.mp3",   caption: "STATION 03 · American Venom — Red Dead OST" },
+            { label: "Wild West",       file: "assets/audio/radio-wildwest.mp3", caption: "STATION 04 · For a Few Dollars More — Ennio Morricone" }
+          ]
+        }
       }
     ],
     stats: [

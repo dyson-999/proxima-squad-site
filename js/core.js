@@ -196,8 +196,15 @@
     const t = audio.ctx.currentTime;
     if (audio.on) audio.ctx.resume();
     audio.master.gain.cancelScheduledValues(t);
-    audio.master.gain.setTargetAtTime(audio.on ? 0.22 : 0, t, 0.35);
+    audio.master.gain.setTargetAtTime(audio.on ? (audio._ducked ? 0.03 : 0.22) : 0, t, 0.35);
     return audio.on;
+  };
+  audio.duck = function (isDucked) {
+    audio._ducked = !!isDucked;
+    if (!audio.on || !audio.ctx || !audio.master) return;
+    const t = audio.ctx.currentTime;
+    audio.master.gain.cancelScheduledValues(t);
+    audio.master.gain.setTargetAtTime(audio._ducked ? 0.03 : 0.22, t, 0.22);
   };
   audio.blip = function (freq = 1320, len = 0.06, vol = 0.05) {
     if (!audio.on || !audio.ctx) return;

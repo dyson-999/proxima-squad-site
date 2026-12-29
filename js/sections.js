@@ -76,6 +76,29 @@
                 </div>
               </div>
               <p class="bot-card__desc">${b.summary}</p>
+              ${b.audioPreview ? `
+                <div class="bot-deck" data-deck-id="${b.id}">
+                  <div class="bot-deck__head mono">
+                    <span class="bot-deck__label"><i class="dot"></i><span>${b.audioPreview.deckLabel}</span></span>
+                    <div class="bot-deck__right">
+                      <span class="bot-deck__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                      <span class="bot-deck__time" data-deck-time>READY</span>
+                      <button type="button" class="bot-deck__stop" data-deck-stop aria-label="Stop audio preview" hidden>■</button>
+                    </div>
+                  </div>
+                  <div class="bot-deck__grid">
+                    ${b.audioPreview.tracks.map((tr, ti) => `
+                      <button type="button" class="bot-deck__btn mono" data-deck-track="${ti}">
+                        <span class="bot-deck__glyph" aria-hidden="true">▶</span>
+                        <span class="bot-deck__name">${tr.label}</span>
+                        <i class="bot-deck__rail"></i>
+                      </button>
+                    `).join("")}
+                  </div>
+                  <div class="bot-deck__bar" data-deck-bar role="slider" aria-label="Audio preview progress" tabindex="0"><b data-deck-fill></b></div>
+                  <div class="bot-deck__caption mono" data-deck-caption>${b.audioPreview.idleText}</div>
+                </div>
+              ` : ""}
               <div class="tags" data-bot-badges>
                 ${(b.badges || []).map((t) => `<span>${t}</span>`).join("")}
               </div>
@@ -83,6 +106,157 @@
           `).join("")}
         </div>
       `;
+
+      // Interactive Sound Preview Controller (Prox Morgan Voice + Frontier Radio Tuner)
+      const decks = new Map();
+      let activeDeckId = null;
+      let activeTrackIdx = -1;
+      let activeAudio = null;
+      let audioRaf = 0;
+
+      function fmtSec(s) {
+        if (!isFinite(s) || s < 0) return "0:00";
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return `${m}:${sec < 10 ? "0" : ""}${sec}`;
+      }
+
+      function stopPreview(restoreIdle) {
+        if (audioRaf) { cancelAnimationFrame(audioRaf); audioRaf = 0; }
+        if (activeAudio) {
+          try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+          activeAudio.onended = null;
+          activeAudio.onerror = null;
+          activeAudio = null;
+        }
+        if (activeDeckId && decks.has(activeDeckId)) {
+          const d = decks.get(activeDeckId);
+          d.el.classList.remove("is-playing");
+          d.btns.forEach((btn) => {
+            btn.classList.remove("is-active");
+            const g = btn.querySelector(".bot-deck__glyph");
+            if (g) g.textContent = "▶";
+          });
+          if (d.fillEl) d.fillEl.style.transform = "scaleX(0)";
+          if (d.timeEl) d.timeEl.textContent = "READY";
+          if (d.stopEl) d.stopEl.hidden = true;
+          if (restoreIdle && d.captionEl) d.captionEl.textContent = d.cfg.idleText;
+        }
+        activeDeckId = null;
+        activeTrackIdx = -1;
+        if (PX.audio && PX.audio.duck) PX.audio.duck(false);
+      }
+
+      function tickAudio() {
+        if (!activeAudio || !activeDeckId || !decks.has(activeDeckId)) return;
+        const d = decks.get(activeDeckId);
+        const dur = activeAudio.duration || 0;
+        const cur = activeAudio.currentTime || 0;
+        if (dur > 0) {
+          if (d.fillEl) d.fillEl.style.transform = `scaleX(${clamp(cur / dur).toFixed(4)})`;
+          if (d.timeEl) d.timeEl.textContent = `${fmtSec(cur)} / ${fmtSec(dur)}`;
+        }
+        if (!activeAudio.paused && !activeAudio.ended) {
+          audioRaf = requestAnimationFrame(tickAudio);
+        }
+      }
+
+      function playTrack(deckId, trackIdx) {
+        const d = decks.get(deckId);
+        if (!d) return;
+        const tr = d.cfg.tracks[trackIdx];
+        if (!tr) return;
+
+        // Clicking the currently active button toggles playback off cleanly
+        if (activeDeckId === deckId && activeTrackIdx === trackIdx && activeAudio && !activeAudio.paused) {
+          stopPreview(true);
+          PX.audio.blip(520, 0.04, 0.03);
+          return;
+        }
+
+        stopPreview(true);
+        const audioEl = new Audio(tr.file);
+        audioEl.preload = "auto";
+        audioEl.volume = deckId === "frontier-radio" ? 0.82 : 0.96;
+
+        activeDeckId = deckId;
+        activeTrackIdx = trackIdx;
+        activeAudio = audioEl;
+
+        d.el.classList.add("is-playing");
+        d.btns.forEach((btn, i) => {
+          const isCur = i === trackIdx;
+          btn.classList.toggle("is-active", isCur);
+          const g = btn.querySelector(".bot-deck__glyph");
+          if (g) g.textContent = isCur ? "■" : "▶";
+        });
+        if (d.timeEl) d.timeEl.textContent = "LOADING";
+        if (d.stopEl) d.stopEl.hidden = false;
+        if (d.captionEl) PX.scramble(d.captionEl, tr.caption, { duration: 480 });
+        if (PX.audio && PX.audio.duck) PX.audio.duck(true);
+
+        audioEl.addEventListener("loadedmetadata", () => {
+          if (activeAudio === audioEl && d.timeEl) {
+            d.timeEl.textContent = `0:00 / ${fmtSec(audioEl.duration)}`;
+          }
+        });
+        audioEl.onended = () => {
+          if (activeAudio === audioEl) stopPreview(true);
+        };
+        audioEl.onerror = () => {
+          if (activeAudio === audioEl) {
+            if (d.captionEl) d.captionEl.textContent = "Preview unavailable — join Discord to hear it live!";
+            stopPreview(false);
+          }
+        };
+
+        const p = audioEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (activeAudio === audioEl) {
+              audioRaf = requestAnimationFrame(tickAudio);
+            }
+          }).catch(() => {
+            if (activeAudio === audioEl) {
+              if (d.captionEl) d.captionEl.textContent = "Tap again to allow audio playback.";
+              stopPreview(false);
+            }
+          });
+        } else {
+          audioRaf = requestAnimationFrame(tickAudio);
+        }
+      }
+
+      cfg.bots.forEach((b) => {
+        if (!b.audioPreview) return;
+        const deckEl = appsEl.querySelector(`.bot-deck[data-deck-id="${b.id}"]`);
+        if (!deckEl) return;
+        const btns = PX.$$("[data-deck-track]", deckEl);
+        const fillEl = deckEl.querySelector("[data-deck-fill]");
+        const timeEl = deckEl.querySelector("[data-deck-time]");
+        const stopEl = deckEl.querySelector("[data-deck-stop]");
+        const barEl = deckEl.querySelector("[data-deck-bar]");
+        const captionEl = deckEl.querySelector("[data-deck-caption]");
+        decks.set(b.id, { el: deckEl, cfg: b.audioPreview, btns, fillEl, timeEl, stopEl, barEl, captionEl });
+
+        btns.forEach((btn, idx) => {
+          btn.addEventListener("click", () => playTrack(b.id, idx));
+        });
+        if (stopEl) {
+          stopEl.addEventListener("click", () => {
+            stopPreview(true);
+            PX.audio.blip(480, 0.04, 0.03);
+          });
+        }
+        if (barEl) {
+          barEl.addEventListener("click", (e) => {
+            if (activeDeckId !== b.id || !activeAudio || !activeAudio.duration) return;
+            const r = barEl.getBoundingClientRect();
+            const frac = clamp((e.clientX - r.left) / Math.max(1, r.width));
+            activeAudio.currentTime = frac * activeAudio.duration;
+          });
+        }
+      });
     }
 
     // 4-row alternating stats grid with '+' crosshair markers on vertical grid intersections
