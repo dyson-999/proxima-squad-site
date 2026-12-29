@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 
@@ -113,7 +113,6 @@
           <div class="intro__s2-left">
             <span class="mono" id="stage2Tag"></span>
             <p id="stage2Caption"></p>
-            <div class="intro__s2-hint mono" id="wallHoverHint"><i class="dot"></i><span>Click any 3D card to inspect</span></div>
           </div>
           <div class="intro__s2-right mono">
             <span>ROT <b id="emblemRot">000.0°</b></span>
@@ -401,26 +400,6 @@
         </form>
         <div class="pass-preview"><canvas id="passCanvas" width="1200" height="700"></canvas></div>
       </div>
-    </div>
-  </div>
-
-  <div class="wall-zoom" id="wallZoom" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="wallZoomLabel">
-    <div class="wall-zoom__backdrop" id="wallZoomBackdrop"></div>
-    <div class="wall-zoom__stage">
-      <figure class="wall-zoom__card" id="wallZoomCard">
-        <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
-        <div class="wall-zoom__bar mono">
-          <span id="wallZoomNode">NODE 01 // RDO</span>
-          <button type="button" class="wall-zoom__close mono" id="wallZoomClose">Close ✕</button>
-        </div>
-        <div class="wall-zoom__media">
-          <img id="wallZoomImg" src="" alt="Proxima Squad 3D Wall Moment">
-        </div>
-        <figcaption class="wall-zoom__foot mono">
-          <span id="wallZoomLabel">RED DEAD ONLINE</span>
-          <span class="wall-zoom__hint">CLICK OUTSIDE OR ESC TO RETURN</span>
-        </figcaption>
-      </figure>
     </div>
   </div>
 
