@@ -688,21 +688,23 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .merch__viewport {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  perspective: 1500px; cursor: grab; touch-action: pan-y; overflow: hidden;
+  cursor: default; overflow: hidden;
 }
-.merch__stage.is-dragging .merch__viewport { cursor: grabbing; }
 .merch__stage.is-loupe .merch__viewport { cursor: crosshair; }
 .merch__rotor {
   position: relative; width: 92%; height: 92%;
-  transform-style: preserve-3d; will-change: transform;
+  will-change: transform;
 }
 .merch__face {
   position: absolute; inset: 0;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
   display: flex; align-items: center; justify-content: center;
-  will-change: opacity, filter;
+  opacity: 0; transform: scale(1.035);
+  transition: opacity .52s var(--ease-out), transform .62s var(--ease-out);
+  pointer-events: none;
 }
-.merch__face--back { transform: rotateY(180deg); }
+.merch__face.is-active {
+  opacity: 1; transform: scale(1);
+}
 .merch__face img {
   width: 100%; height: 100%; object-fit: contain; display: block;
   pointer-events: none; user-select: none;
