@@ -21,14 +21,21 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ ok: false, error: "ORACLE_API_URL is not configured in Vercel" });
   }
 
+  const rawSerial = String((req.query && req.query.serial) || "").trim().toUpperCase();
   const rawQ = String((req.query && req.query.q) || "").trim().replace(/^@+/, "").trim();
-  if (rawQ.length < 2 || rawQ.length > 48) {
+
+  if (rawSerial) {
+    if (!/^PRX-[A-F0-9]{4}-[A-F0-9]{4}$/.test(rawSerial)) {
+      return res.status(400).json({ ok: false, error: "Invalid Squad Pass serial format." });
+    }
+  } else if (rawQ.length < 2 || rawQ.length > 48) {
     return res.status(400).json({ ok: false, error: "Enter at least 2 characters of your Discord name or nickname." });
   }
 
   try {
     const upstreamUrl = new URL("/api/member", apiUrl);
-    upstreamUrl.searchParams.set("q", rawQ);
+    if (rawSerial) upstreamUrl.searchParams.set("serial", rawSerial);
+    else upstreamUrl.searchParams.set("q", rawQ);
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
