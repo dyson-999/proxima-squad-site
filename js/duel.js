@@ -25,6 +25,14 @@
     foul:     "assets/audio/duel-foul.mp3"
   };
 
+  const SFX_FILES = {
+    gunshot: "assets/audio/duel-gunshot.mp3",
+    cock:    "assets/audio/duel-cock.mp3",
+    spin:    "assets/audio/duel-spin.mp3"
+  };
+
+  const BGM_FILE = "assets/audio/duel-bgm.mp3";
+
   PX.initDuel = function () {
     const modal = PX.$("#duelModal");
     if (!modal) return;
@@ -69,6 +77,7 @@
     let waitTimer = null;
     let oppTimer = null;
     let heartbeatTimer = null;
+    let winVoiceTimer = null;
     let drawAt = 0;
     let currentOppMs = 255;
     let lastResult = null; // { outcome, p1Ms, p2Ms, opponentName, mode, margin }
@@ -90,7 +99,7 @@
     }
     updateBestHud();
 
-    /* ---------- Audio Engine (Real Arthur Morgan MP3 + Web Audio Revolver SFX) ---------- */
+    /* ---------- Audio Engine (Real Western BGM + Zero-Latency Revolver SFX + Arthur Morgan Voice) ---------- */
     const voiceBank = {};
     let activeVoice = null;
     Object.keys(AUDIO_FILES).forEach((k) => {
@@ -99,9 +108,60 @@
       voiceBank[k] = a;
     });
 
+    // Real Spaghetti Western duel soundtrack (Old West Gunslingers by Steve Oxen, Fesliyan Studios)
+    const bgmAudio = new Audio(BGM_FILE);
+    bgmAudio.loop = true;
+    bgmAudio.preload = "auto";
+    bgmAudio.volume = 0;
+    let bgmTargetVol = 0.28;
+    let bgmFadeRaf = null;
+    let voiceDuckTimer = null;
+
+    function rampBgmTo(targetVol) {
+      bgmTargetVol = soundEnabled ? targetVol : 0;
+      if (bgmFadeRaf) cancelAnimationFrame(bgmFadeRaf);
+      function step() {
+        const cur = bgmAudio.volume;
+        const diff = bgmTargetVol - cur;
+        if (Math.abs(diff) < 0.01) {
+          bgmAudio.volume = Math.max(0, Math.min(1, bgmTargetVol));
+          if (bgmTargetVol === 0 && !bgmAudio.paused) {
+            try { bgmAudio.pause(); } catch (_) {}
+          }
+          bgmFadeRaf = null;
+          return;
+        }
+        bgmAudio.volume = Math.max(0, Math.min(1, cur + diff * 0.14));
+        bgmFadeRaf = requestAnimationFrame(step);
+      }
+      bgmFadeRaf = requestAnimationFrame(step);
+    }
+
+    function startBgm(vol) {
+      if (!soundEnabled) return;
+      if (bgmAudio.paused) {
+        bgmAudio.volume = 0.01;
+        const p = bgmAudio.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+      rampBgmTo(typeof vol === "number" ? vol : 0.28);
+    }
+
+    function stopBgm(resetPos) {
+      if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
+      if (voiceDuckTimer) { clearTimeout(voiceDuckTimer); voiceDuckTimer = null; }
+      try {
+        bgmAudio.pause();
+        bgmAudio.volume = 0;
+        if (resetPos) bgmAudio.currentTime = 0;
+      } catch (_) {}
+    }
+
     function stopVoice() {
+      if (voiceDuckTimer) { clearTimeout(voiceDuckTimer); voiceDuckTimer = null; }
       if (activeVoice) {
         try { activeVoice.pause(); activeVoice.currentTime = 0; } catch (_) {}
+        activeVoice.onended = null;
         activeVoice = null;
       }
     }
@@ -113,12 +173,26 @@
       if (!clip) return;
       activeVoice = clip;
       clip.currentTime = 0;
-      clip.volume = 0.92;
+      clip.volume = 0.96;
+      // Duck BGM cleanly while Prox Morgan speaks, then swell back up
+      if (!bgmAudio.paused) rampBgmTo(0.14);
+      const restoreVol = phase === "standoff" ? 0.34 : 0.26;
+      clip.onended = () => {
+        if (activeVoice === clip && soundEnabled && modal.classList.contains("is-open")) {
+          rampBgmTo(restoreVol);
+        }
+      };
+      voiceDuckTimer = setTimeout(() => {
+        if (soundEnabled && modal.classList.contains("is-open")) rampBgmTo(restoreVol);
+      }, 3600);
       const p = clip.play();
       if (p && typeof p.catch === "function") p.catch(() => {});
     }
 
     let sfxCtx = null;
+    const sfxBuffers = {};
+    let sfxLoadStarted = false;
+
     function getSfxCtx() {
       if (!soundEnabled) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -126,6 +200,59 @@
       if (!sfxCtx) sfxCtx = new AC();
       if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
       return sfxCtx;
+    }
+
+    function preloadRealSfx() {
+      if (sfxLoadStarted) return;
+      const ac = getSfxCtx();
+      if (!ac) return;
+      sfxLoadStarted = true;
+      Object.keys(SFX_FILES).forEach((key) => {
+        fetch(SFX_FILES[key])
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((buf) => (buf ? ac.decodeAudioData(buf.slice(0)) : null))
+          .then((decoded) => { if (decoded) sfxBuffers[key] = decoded; })
+          .catch(() => {});
+      });
+    }
+
+    function playSfxBuffer(key, opts) {
+      if (!soundEnabled) return false;
+      const o = opts || {};
+      const ac = getSfxCtx();
+      const buf = sfxBuffers[key];
+      if (ac && buf) {
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        if (o.rate) src.playbackRate.value = o.rate;
+        const gain = ac.createGain();
+        gain.gain.value = typeof o.vol === "number" ? o.vol : 0.9;
+        if (typeof ac.createStereoPanner === "function" && typeof o.pan === "number") {
+          const panner = ac.createStereoPanner();
+          panner.pan.value = Math.max(-1, Math.min(1, o.pan));
+          src.connect(gain);
+          gain.connect(panner);
+          panner.connect(ac.destination);
+        } else {
+          src.connect(gain);
+          gain.connect(ac.destination);
+        }
+        src.start(ac.currentTime + (o.delay || 0));
+        return true;
+      }
+      // HTMLAudio fallback if buffer is still decoding on first click
+      try {
+        const a = new Audio(SFX_FILES[key]);
+        a.volume = Math.min(1, typeof o.vol === "number" ? o.vol : 0.9);
+        if (o.delay) {
+          setTimeout(() => { a.play().catch(() => {}); }, Math.round(o.delay * 1000));
+        } else {
+          a.play().catch(() => {});
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function playHeartbeat(intensity) {
@@ -138,7 +265,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(idx === 0 ? 64 : 52, now + offset);
         osc.frequency.exponentialRampToValueAtTime(30, now + offset + 0.12);
-        const vol = (idx === 0 ? 0.22 : 0.14) * (0.7 + intensity * 0.6);
+        const vol = (idx === 0 ? 0.18 : 0.11) * (0.7 + intensity * 0.55);
         gain.gain.setValueAtTime(0.0001, now + offset);
         gain.gain.exponentialRampToValueAtTime(vol, now + offset + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
@@ -149,7 +276,12 @@
       });
     }
 
-    function playHammerClick() {
+    function playChamberSpin() {
+      playSfxBuffer("spin", { vol: 0.72, rate: 1.0 });
+    }
+
+    function playHammerClick(rate) {
+      if (playSfxBuffer("cock", { vol: 0.92, rate: rate || 1.0 })) return;
       const ac = getSfxCtx();
       if (!ac) return;
       const now = ac.currentTime;
@@ -166,11 +298,14 @@
       osc.stop(now + 0.05);
     }
 
-    function playRevolverShot() {
+    function playRevolverShot(opts) {
+      const o = opts || {};
+      if (playSfxBuffer("gunshot", { vol: o.vol || 0.98, rate: o.rate || 1.0, pan: o.pan || 0, delay: o.delay || 0 })) {
+        return;
+      }
       const ac = getSfxCtx();
       if (!ac) return;
-      const now = ac.currentTime;
-      // 1. Sharp filtered noise crack + canyon tail
+      const now = ac.currentTime + (o.delay || 0);
       const len = Math.floor(ac.sampleRate * 0.42);
       const buf = ac.createBuffer(1, len, ac.sampleRate);
       const data = buf.getChannelData(0);
@@ -192,25 +327,13 @@
       bp.connect(ng);
       ng.connect(ac.destination);
       noise.start(now);
-
-      // 2. Low sub punch
-      const sub = ac.createOscillator();
-      const sg = ac.createGain();
-      sub.type = "sine";
-      sub.frequency.setValueAtTime(175, now);
-      sub.frequency.exponentialRampToValueAtTime(34, now + 0.16);
-      sg.gain.setValueAtTime(0.45, now);
-      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      sub.connect(sg);
-      sg.connect(ac.destination);
-      sub.start(now);
-      sub.stop(now + 0.2);
     }
 
     function clearTimers() {
       if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
       if (oppTimer) { clearTimeout(oppTimer); oppTimer = null; }
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (winVoiceTimer) { clearTimeout(winVoiceTimer); winVoiceTimer = null; }
     }
 
     /* ---------- Live Duelists Loader (/api/duels) ---------- */
@@ -390,9 +513,15 @@
     if (soundBtn) {
       soundBtn.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? "VOICE: ON" : "VOICE: OFF";
+        soundBtn.textContent = soundEnabled ? "AUDIO: ON" : "AUDIO: OFF";
         soundBtn.classList.toggle("is-muted", !soundEnabled);
-        if (!soundEnabled) stopVoice();
+        if (!soundEnabled) {
+          stopVoice();
+          stopBgm(false);
+        } else {
+          preloadRealSfx();
+          startBgm(phase === "standoff" ? 0.34 : 0.28);
+        }
       });
     }
 
@@ -454,6 +583,9 @@
         ? "Wait for the crimson flash. Early key press loses immediately."
         : "Wait for DRAW. Click, tap, or press Space the instant it flashes.";
 
+      preloadRealSfx();
+      startBgm(0.34);
+      playChamberSpin();
       playVoice("standoff");
 
       // Rising heartbeat pulse during standoff
@@ -510,6 +642,7 @@
 
       if (res.outcome === "foul") {
         if (stageEl) stageEl.classList.add("is-foul");
+        playHammerClick(1.18);
         playVoice("foul");
         if (kickerEl) kickerEl.textContent = "[ FALSE START ]";
         if (promptEl) promptEl.textContent = res.who === "p2" ? "PLAYER 2 FOUL" : "TOO EARLY!";
@@ -523,7 +656,7 @@
 
       if (res.outcome === "timeout") {
         if (stageEl) stageEl.classList.add("is-loss");
-        playRevolverShot();
+        playRevolverShot({ pan: 0.32, rate: 0.94, vol: 1.0 });
         flashAlpha = 0.65;
         shakeAmt = 12;
         if (kickerEl) kickerEl.textContent = "[ OUTGUNNED ]";
@@ -534,14 +667,14 @@
         return;
       }
 
-      playRevolverShot();
-      flashAlpha = 0.85;
-      shakeAmt = 14;
+      flashAlpha = 0.88;
+      shakeAmt = 15;
 
       if (mode === "local2p") {
-        if (stageEl) stageEl.classList.add("is-win");
-        playVoice("win");
         const p1Won = res.winner === "p1";
+        playRevolverShot({ pan: p1Won ? -0.35 : 0.35, rate: p1Won ? 1.0 : 0.95, vol: 1.0 });
+        if (stageEl) stageEl.classList.add("is-win");
+        winVoiceTimer = setTimeout(() => { if (phase === "result") playVoice("win"); }, 260);
         if (kickerEl) kickerEl.textContent = "[ 2P SHOWDOWN RESULT ]";
         if (promptEl) promptEl.textContent = p1Won ? `PLAYER 1 WINS (${res.p1Ms} MS)` : `PLAYER 2 WINS (${res.p2Ms} MS)`;
         if (subPromptEl) subPromptEl.textContent = "Fastest finger on the keyboard takes camp bragging rights.";
@@ -555,6 +688,17 @@
       const won = p1Ms <= p2Ms;
       const diff = Math.abs(p1Ms - p2Ms);
 
+      // Stereo revolver shootout: faster shooter cracks first, close second shot echoes right after
+      if (won) {
+        playRevolverShot({ pan: -0.28, rate: 1.02, vol: 1.0 });
+        if (diff > 0 && diff < 220) {
+          playRevolverShot({ pan: 0.34, rate: 0.92, vol: 0.62, delay: Math.max(0.055, diff / 1000) });
+        }
+      } else {
+        playRevolverShot({ pan: 0.34, rate: 0.93, vol: 1.0 });
+        playRevolverShot({ pan: -0.28, rate: 1.03, vol: 0.72, delay: Math.min(0.16, Math.max(0.055, diff / 1000)) });
+      }
+
       if (p1Ms >= 80 && (!personalBest || p1Ms < personalBest)) {
         personalBest = p1Ms;
         try { localStorage.setItem("px_duel_best", String(personalBest)); } catch (_) {}
@@ -566,7 +710,7 @@
 
       if (won) {
         if (stageEl) stageEl.classList.add("is-win");
-        playVoice("win");
+        winVoiceTimer = setTimeout(() => { if (phase === "result") playVoice("win"); }, 280);
         if (kickerEl) kickerEl.textContent = "[ CLEAN SHOT · VICTORY ]";
         if (promptEl) promptEl.textContent = `${p1Ms} MS · YOU WIN`;
         if (subPromptEl) subPromptEl.textContent = diff === 0
@@ -903,12 +1047,17 @@
       }
       lastT = performance.now();
       if (!rafId) rafId = requestAnimationFrame(tickArena);
+      if (PX.audio && PX.audio.duck) PX.audio.duck(true);
+      preloadRealSfx();
+      startBgm(0.28);
       PX.audio.blip(980, 0.055, 0.04);
     }
 
     function cleanupDuel() {
       clearTimers();
       stopVoice();
+      stopBgm(true);
+      if (PX.audio && PX.audio.duck) PX.audio.duck(false);
       phase = "idle";
       tension = 0;
       if (rafId) {
