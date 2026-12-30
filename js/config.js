@@ -384,7 +384,9 @@ window.PROXIMA_CONFIG = {
     decals: {
       mark: "assets/merch/prox-mark-red.png",
       back2Line: "assets/merch/proxima-squad-2line.png",
-      band1Line: "assets/merch/proxima-squad-1line.png"
+      band1Line: "assets/merch/proxima-squad-1line.png",
+      teeFront: "assets/merch/tshirt-front-3d.png",
+      teeBack: "assets/merch/tshirt-back-3d.png"
     },
     items: [
       {
