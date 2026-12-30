@@ -700,8 +700,14 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .merch__hud-top, .merch__hud-bot {
   position: absolute; left: 16px; right: 16px; z-index: 3;
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  color: rgba(255, 255, 255, .66); pointer-events: none;
+  color: rgba(255, 255, 255, .72); pointer-events: none;
 }
+.merch__hud-top > span, .merch__hud-bot > span {
+  padding: 4px 8px; background: rgba(14, 14, 18, .64);
+  border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.merch__stage.is-light-studio .xh { color: rgba(26, 26, 26, .45); }
 .merch__hud-top { top: 14px; }
 .merch__hud-bot { bottom: 14px; }
 .merch__cam-tools { display: inline-flex; gap: 5px; pointer-events: auto; }
