@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 
@@ -254,25 +254,37 @@
       <div class="founders__grid" id="foundersGrid"></div>
     </section>
 
-    <!-- ============ 07C MERCH CONCEPT — 3D STUDIO (PROXIMA TEE 01) ============ -->
+    <!-- ============ 07C MERCH CONCEPT — STUDIO VIEWER (PROXIMA TEE 01) ============ -->
     <section class="s-merch" id="merch" data-theme="dark">
       <div class="merch__wrap">
         <div class="merch__stage-col">
           <div class="merch__stage" id="merchStage">
             <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
             <div class="merch__hud-top mono">
-              <span id="merchViewLabel">[ 3D // PROXIMA TEE 01 ]</span>
+              <span id="merchViewLabel">[ VIEW // FRONT ]</span>
               <span class="merch__swatch" id="merchSwatch"><i></i><b>#1A1A1A</b></span>
             </div>
-            <canvas class="merch__gl" id="merchGL" aria-label="Interactive 3D T-shirt studio — drag 360 degrees to inspect"></canvas>
-            <div class="merch__loading mono" id="merchLoading">LOADING 3D GARMENT...</div>
+            <div class="merch__viewport" id="merchViewport" aria-label="Interactive T-shirt studio — drag left or right to rotate">
+              <div class="merch__rotor" id="merchRotor">
+                <div class="merch__face merch__face--front" id="merchFaceFront">
+                  <img id="merchFrontImg" src="" alt="Proxima Squad Concept T-Shirt — Front" draggable="false">
+                </div>
+                <div class="merch__face merch__face--back" id="merchFaceBack">
+                  <img id="merchBackImg" src="" alt="Proxima Squad Concept T-Shirt — Back" draggable="false">
+                </div>
+              </div>
+              <div class="merch__sheen" id="merchSheen" aria-hidden="true"></div>
+              <div class="merch__loupe" id="merchLoupe" aria-hidden="true">
+                <span class="merch__loupe-tag mono">2.4× MACRO</span>
+              </div>
+            </div>
             <div class="merch__hud-bot mono">
-              <span>DRAG 360° TO ORBIT</span>
+              <span id="merchDragHint">DRAG TO TURN</span>
               <div class="merch__cam-tools">
-                <button type="button" id="merchZoomOut" aria-label="Zoom out">−</button>
-                <button type="button" id="merchZoomIn" aria-label="Zoom in">+</button>
-                <button type="button" id="merchReset" aria-label="Reset 3D angle">↻</button>
-                <button type="button" id="merchThemeToggle" aria-label="Toggle studio lighting">☾</button>
+                <button type="button" id="merchLoupeBtn" aria-pressed="false" title="Toggle fabric macro zoom loupe">⊕</button>
+                <button type="button" id="merchZoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+                <button type="button" id="merchZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+                <button type="button" id="merchReset" aria-label="Reset view" title="Reset view">↻</button>
               </div>
               <span id="merchSizeHud">SIZE // M · SL UNISEX</span>
             </div>
@@ -289,11 +301,10 @@
           <p class="merch__desc" id="merchDesc"></p>
 
           <div class="merch__control">
-            <span class="mono merch__label">Camera angle</span>
-            <div class="merch__views mono" id="merchViews">
-              <button type="button" data-view="front">Front · PROX</button>
-              <button type="button" class="is-active" data-view="angle">3/4 Studio</button>
-              <button type="button" data-view="back">Back · Text</button>
+            <span class="mono merch__label">View side</span>
+            <div class="merch__views merch__views--two mono" id="merchViews">
+              <button type="button" class="is-active" data-view="front">Front · PROX Mark</button>
+              <button type="button" data-view="back">Back · Proxima Squad</button>
             </div>
           </div>
 
@@ -315,7 +326,7 @@
 
           <div class="btn-row merch__actions">
             <button type="button" class="btn btn--rail btn--solid-red" id="merchVoteBtn"><span>Vote Tee Size M in Discord</span><b class="btn__arrow">↗</b></button>
-            <button type="button" class="btn btn--rail" id="merchFlipBtn"><span>Spin 180°</span><b class="btn__arrow">↻</b></button>
+            <button type="button" class="btn btn--rail" id="merchFlipBtn"><span>Turn 180°</span><b class="btn__arrow">↻</b></button>
           </div>
           <p class="mono merch__hint" id="merchHint"></p>
         </div>
@@ -404,8 +415,6 @@
   </div>
 
   <script src="js/vendor/three.min.js"></script>
-  <script src="js/vendor/GLTFLoader.js"></script>
-  <script src="js/vendor/DecalGeometry.js"></script>
   <script src="js/brand-geometry.js"></script>
   <script src="js/config.js"></script>
   <script src="js/core.js"></script>
