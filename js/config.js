@@ -175,7 +175,7 @@ window.PROXIMA_CONFIG = {
   /* Reel posters: 100% real HD Proxima Squad screenshots (Reel 01 docks directly into NODE 96 on the 3D wall) */
   reel: [
     { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg", kicker: "RED DEAD ONLINE · POSSE",      line: "Lead Proxima Squad." },
-    { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg",    kicker: "RED DEAD 2 · LATE NIGHT",      line: "Under the frontier stars." },
+    { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg?v=2",  kicker: "RED DEAD 2 · LATE NIGHT",      line: "Under the frontier stars." },
     { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA · CINEMA",   line: "Game. Chill. Vibe." },
     { type: "heroPhoto", image: "assets/reel/reel-04-bf6-squad.jpg",   kicker: "BATTLEFIELD 6 · 4-MAN DROP",   line: "Drop in with the squad." },
     { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg", kicker: "PROX MORGAN · OUTLAW TRIBUTE", line: "Always by the campfire." }
