@@ -197,6 +197,11 @@
             if (PX.openDuelModal) PX.openDuelModal();
             return;
           }
+          if (id === "ask") {
+            e.preventDefault();
+            if (PX.openAskModal) PX.openAskModal();
+            return;
+          }
           if (id && document.getElementById(id)) {
             e.preventDefault();
             PX.scrollToId(id);

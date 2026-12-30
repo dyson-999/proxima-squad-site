@@ -415,7 +415,7 @@ window.PROXIMA_CONFIG = {
     columns: [
       { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
-      { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "High Noon Duel", href: "#duel" }, { label: "Campfire Ranks", href: "#path" } ] }
+      { title: "Prox Apps", links: [ { label: "Ask Prox Morgan", href: "#ask" }, { label: "High Noon Duel", href: "#duel" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" } ] }
     ],
     legal: "© 2026 Proxima Squad · Est. Jun 2022 · Built by Dyson. Community project, not affiliated with any game publisher.",
     passCard: { kicker: "[ PASS · GENERATOR ]", title: "Mint your PROX pass", cta: "Open generator" }

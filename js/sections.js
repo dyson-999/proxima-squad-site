@@ -103,9 +103,14 @@
                 ${(b.badges || []).map((t) => `<span>${t}</span>`).join("")}
               </div>
               ${b.id === "prox-morgan" ? `
-                <button type="button" class="btn btn--rail btn--solid-red bot-card__duel" data-open-duel>
-                  <span>Play High Noon Duel</span><b class="btn__arrow">→</b>
-                </button>
+                <div class="bot-card__actions">
+                  <button type="button" class="btn btn--rail btn--solid-red bot-card__duel" data-open-duel>
+                    <span>Play High Noon Duel</span><b class="btn__arrow">→</b>
+                  </button>
+                  <button type="button" class="btn btn--rail" data-open-ask>
+                    <span>Ask Prox Morgan</span><b class="btn__arrow">→</b>
+                  </button>
+                </div>
               ` : ""}
             </article>
           `).join("")}
@@ -268,6 +273,12 @@
         btn.addEventListener("click", () => {
           stopPreview(true);
           if (PX.openDuelModal) PX.openDuelModal();
+        });
+      });
+      PX.$$("[data-open-ask]", appsEl).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPreview(true);
+          if (PX.openAskModal) PX.openAskModal();
         });
       });
     }

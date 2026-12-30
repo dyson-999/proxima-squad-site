@@ -177,10 +177,13 @@
     const duelBtn = PX.el("button", "btn btn--rail", `<span>High Noon Duel</span><b class="btn__arrow">→</b>`);
     duelBtn.type = "button";
     duelBtn.addEventListener("click", () => { closeMenu(); setTimeout(() => PX.openDuelModal && PX.openDuelModal(), 340); });
+    const askBtn = PX.el("button", "btn btn--rail", `<span>Ask Prox Morgan</span><b class="btn__arrow">→</b>`);
+    askBtn.type = "button";
+    askBtn.addEventListener("click", () => { closeMenu(); setTimeout(() => PX.openAskModal && PX.openAskModal(), 340); });
     const sndBtn = PX.el("button", "btn btn--rail", `<span>Toggle audio</span><b class="btn__arrow">♪</b>`);
     sndBtn.type = "button";
     sndBtn.addEventListener("click", () => soundBtn && soundBtn.click());
-    menuUtilsEl.append(joinBtn, duelBtn, passBtn, sndBtn);
+    menuUtilsEl.append(joinBtn, askBtn, duelBtn, passBtn, sndBtn);
   }
 
   let isMenuOpen = false;
@@ -255,6 +258,7 @@
     activeModal = modalEl;
     modalEl.classList.add("is-open");
     modalEl.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
   };
   PX.closeModal = function (modalEl) {
     const m = modalEl || activeModal;
@@ -262,9 +266,13 @@
     if (m.id === "duelModal" && typeof PX.cleanupDuel === "function") {
       PX.cleanupDuel();
     }
+    if (m.id === "askModal" && typeof PX.cleanupAsk === "function") {
+      PX.cleanupAsk();
+    }
     m.classList.remove("is-open");
     m.setAttribute("aria-hidden", "true");
     if (activeModal === m) activeModal = null;
+    if (!activeModal) document.body.classList.remove("modal-open");
   };
   PX.$$(".modal").forEach((m) => {
     PX.$$("[data-close]", m).forEach((el) => el.addEventListener("click", () => PX.closeModal(m)));
@@ -293,6 +301,7 @@
   PX.initCTA();
   PX.initFooter();
   if (PX.initDuel) PX.initDuel();
+  if (PX.initAskProx) PX.initAskProx();
   if (PX.initMotion) PX.initMotion();
   if (PX.initLive) PX.initLive();
 
