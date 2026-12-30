@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
 </head>
 <body>
 
@@ -568,6 +568,73 @@
     </div>
   </div>
 
+  <!-- Floating Campfire Intercom Launcher -->
+  <button type="button" class="ask-fab mono" id="askFab" aria-label="Ask Prox Morgan">
+    <img class="ask-fab__av" src="assets/bots/prox-morgan.jpg" alt="" width="28" height="28">
+    <span class="ask-fab__dot" aria-hidden="true"></span>
+    <span class="ask-fab__label">ASK PROX</span>
+  </button>
+
+  <!-- Ask Prox Morgan — Campfire Voice Intercom Modal -->
+  <div class="modal ask-modal" id="askModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="ask-panel">
+      <div class="ask-bar mono">
+        <span>[ PROX MORGAN · CAMPFIRE INTERCOM ]</span>
+        <span class="ask-bar__status" id="askVoiceState"><i class="dot"></i> ARTHUR VOICE READY</span>
+        <div class="ask-bar__right">
+          <button type="button" class="ask-bar__btn mono" id="askStopBtn" hidden>■ STOP</button>
+          <button type="button" class="modal__close mono" data-close>Close ✕</button>
+        </div>
+      </div>
+
+      <div class="ask-grid">
+        <div class="ask-stage">
+          <div class="ask-speaker" id="askSpeaker">
+            <div class="ask-avatar-wrap">
+              <img class="ask-avatar" src="assets/bots/prox-morgan.jpg" alt="Prox Morgan" width="76" height="76">
+              <span class="ask-avatar-ring" aria-hidden="true"></span>
+            </div>
+            <div class="ask-speaker-meta">
+              <span class="mono ask-kicker" id="askTopicKicker">[ CAMPFIRE INTERCOM ]</span>
+              <h2 class="ask-title" id="askTitle">Prox Morgan</h2>
+              <canvas class="ask-wave" id="askWave" width="380" height="44" aria-hidden="true"></canvas>
+            </div>
+          </div>
+
+          <div class="ask-quote-box">
+            <p class="ask-quote" id="askQuote">Pull up a seat by the fire, partner. Pick any campfire prompt on the right and I'll tell you straight.</p>
+            <div class="ask-quote-foot mono">
+              <span id="askClipBadge">VOICE: ARTHUR MORGAN RVC v2</span>
+              <button type="button" class="ask-replay mono" id="askReplayBtn" hidden>↻ REPLAY VOICE</button>
+            </div>
+          </div>
+
+          <div class="ask-card" id="askCard" hidden></div>
+        </div>
+
+        <div class="ask-console">
+          <div class="ask-tabs mono" id="askTabs" role="tablist">
+            <button type="button" class="is-active" data-ask-tab="live" role="tab">Live Camp</button>
+            <button type="button" data-ask-tab="lore" role="tab">Squad Lore</button>
+            <button type="button" data-ask-tab="ranks" role="tab">Ranks &amp; Bots</button>
+            <button type="button" data-ask-tab="banter" role="tab">Banter</button>
+            <button type="button" data-ask-tab="member" role="tab">Lookup Member</button>
+          </div>
+
+          <div class="ask-prompts" id="askPrompts"></div>
+
+          <div class="ask-lookup" id="askLookup" hidden>
+            <label class="ask-lookup__label mono" for="askMemberInput">SEARCH ALL 200+ SQUADMATES</label>
+            <input class="ask-lookup__input" id="askMemberInput" type="text" placeholder="Type Discord username or server nickname..." autocomplete="off" spellcheck="false">
+            <p class="ask-lookup__hint mono" id="askLookupHint">Pick any squadmate to hear Arthur's camp-ledger take and inspect live stats.</p>
+            <div class="ask-member-list" id="askMemberList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/vendor/three.min.js"></script>
   <script src="js/brand-geometry.js"></script>
   <script src="js/config.js"></script>
@@ -581,6 +648,7 @@
   <script src="js/globe.js"></script>
   <script src="js/cta.js"></script>
   <script src="js/duel.js"></script>
+  <script src="js/ask.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/live.js"></script>
   <script src="js/main.js"></script>
