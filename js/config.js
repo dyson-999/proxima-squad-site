@@ -271,16 +271,17 @@ window.PROXIMA_CONFIG = {
   },
 
   path: {
-    tag: "[ 05 — OUTLAW RANKS ]",
-    headlineA: "From Camp Drifter to",
-    glowWord: "Legend",
-    headlineB: "— earned around the fire.",
-    subtitle: "Automatic Discord Voice Ranks tracked 24/7 by Prox Morgan across Hangout & all Gaming VCs. Earn hours & Outlaw Bounties (+$50/hr · +$75 duel win · +$40 stream) — check yours anytime with /prox stats.",
+    tag: "[ 05 — SQUAD CONSTELLATION ]",
+    constellationEndpoint: "/api/constellation",
+    headlineA: "Every star is a",
+    glowWord: "Squadmate",
+    headlineB: "— ranked live around the fire.",
+    subtitle: "Live 3D constellation of real Proxima Squad members tracked 24/7 by Prox Morgan. Scroll to fly from Camp Drifter (0h+) to Campfire Legend (200h+), click any star to inspect their live stats, or search your own Discord name.",
     tiers: [
-      { code: "R-01", hours: "0H+",   req: "0H+ VOICE · $100 STARTING BOUNTY",    name: "Camp Drifter",    ra: "00H+ VOICE",  dec: "$100 BASE BOUNTY",   deliverable: "Join Hangout or any Gaming voice channel in Discord. Prox Morgan greets you in Arthur Morgan's voice, opens your $100 starting bounty, and begins tracking both Hangout and Gaming hours.", perks: ["Voice greeting", "$100 base bounty", "/prox stats"] },
-      { code: "R-02", hours: "10H+",  req: "10H+ VOICE · DUELS & SOUNDBOARD",     name: "Trail Hand",      ra: "10H+ VOICE",  dec: "+$75 DUEL / +$25 STREAK", deliverable: "Unlock the 12-clip Arthur Morgan soundboard (/prox board), challenge squadmates to High Noon Quick-Draw Duels (+$75 bounty), and stack daily campfire streaks (+$25/day).", perks: ["/prox board", "High Noon duels", "Daily streaks"] },
-      { code: "R-03", hours: "50H+",  req: "50H+ VOICE · GAZETTE & WANTED POSTER", name: "Posse Rider",     ra: "50H+ VOICE",  dec: "GAZETTE 11:59 PM SL", deliverable: "Climb the Live Campfire Board across Hangout and Gaming VCs, earn nightly highlights in The Proxima Gazette (#general at 11:59 PM Sri Lanka time), and generate custom Old West WANTED posters (/prox wanted).", perks: ["Proxima Gazette", "/prox wanted", "Live Camp Board"] },
-      { code: "R-04", hours: "200H+", req: "200H+ VOICE · TOP SERVER LEADERBOARD", name: "Campfire Legend", ra: "200H+ VOICE", dec: "TOP OUTLAW CROWN",   deliverable: "The highest Proxima Squad Outlaw rank — forged across 200+ hours of Hangout campfires and gaming sessions, immortalized at the top of /prox leaderboard.", perks: ["200h+ Legend", "/prox leaderboard", "PROX guild tag"] }
+      { code: "R-01", hours: "0H+",   req: "0H+ VOICE · CAMP DRIFTER & RANCH HAND", name: "Camp Drifter",    ra: "00H+ VOICE",  dec: "$100 BASE BOUNTY",   deliverable: "Join Hangout or any Gaming voice channel in Discord. Prox Morgan greets you in Arthur Morgan's voice, opens your $100 starting bounty, and places your star at the outer rim of the constellation.", perks: ["Voice greeting", "$100 base bounty", "/prox stats"] },
+      { code: "R-02", hours: "10H+",  req: "10H+ VOICE · TRAIL RIDER & GUNSLINGER", name: "Trail Rider",     ra: "10H+ VOICE",  dec: "+$75 DUEL / +$25 STREAK", deliverable: "Unlock the 12-clip Arthur Morgan soundboard (/prox board), challenge squadmates to High Noon Quick-Draw Duels (+$75 bounty), and stack daily campfire streaks (+$25/day) as your star moves inward.", perks: ["/prox board", "High Noon duels", "Daily streaks"] },
+      { code: "R-03", hours: "50H+",  req: "50H+ VOICE · CAMP OUTLAW & DEPUTY",     name: "Camp Outlaw",     ra: "50H+ VOICE",  dec: "GAZETTE 11:59 PM SL", deliverable: "Climb the Live Campfire Board across Hangout and Gaming VCs, earn nightly highlights in The Proxima Gazette (#general at 11:59 PM Sri Lanka time), and generate custom Old West WANTED posters (/prox wanted).", perks: ["Proxima Gazette", "/prox wanted", "Live Camp Board"] },
+      { code: "R-04", hours: "200H+", req: "200H+ VOICE · TOP SERVER LEADERBOARD",  name: "Campfire Legend", ra: "200H+ VOICE", dec: "TOP OUTLAW CROWN",   deliverable: "The highest Proxima Squad Outlaw rank — forged across 200+ hours of Hangout campfires and gaming sessions, blazing permanently at the heart of the 3D constellation.", perks: ["200h+ Legend", "/prox leaderboard", "PROX guild tag"] }
     ]
   },
 

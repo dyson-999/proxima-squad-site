@@ -507,7 +507,14 @@
   };
 
   /* ===================================================================
-     05 — TRUE 3D FLY-THROUGH OUTLAW RANK GRAPH (#0D0D10)
+     05 — LIVE 3D SQUAD CONSTELLATION & FLY-THROUGH RANK GRAPH (#0D0D10)
+     Every glowing star in the 3D tunnel is a real Proxima Squad member
+     pulled live from Prox Morgan (/api/constellation):
+     - Depth (Z) & orbital radius reflect real tracked Discord voice hours
+     - Green pulsing beacons = live in Discord Voice / Online right now
+     - Crimson beacons = Top 3 Squad Leaders on /prox leaderboard
+     - Hover/Click any star or search your Discord name to fly to it &
+       open a live holographic dossier linked to your Verified Squad Pass!
      =================================================================== */
   PX.initStars = function () {
     const section = PX.$("#path");
@@ -522,6 +529,8 @@
     const titleEl = PX.$("#pathTitle");
     const subEl = PX.$("#pathSub");
     const delEl = PX.$("#deliverable");
+    const delRankView = PX.$("#delRankView");
+    const delMemberView = PX.$("#delMemberView");
     const delCode = PX.$("#delCode");
     const delReq = PX.$("#delReq");
     const delName = PX.$("#delName");
@@ -529,6 +538,33 @@
     const delPerks = PX.$("#delPerks");
     const tiersEl = PX.$("#tiers");
     const telemetryEl = PX.$("#starsTelemetry");
+
+    // Live Constellation HUD & Dossier elements
+    const starHud = PX.$("#starHud");
+    const starLiveStat = PX.$("#starLiveStat");
+    const starSearch = PX.$("#starSearch");
+    const starResults = PX.$("#starResults");
+    const starBtnTop = PX.$("#starBtnTop");
+    const starBtnLive = PX.$("#starBtnLive");
+    const starBtnReset = PX.$("#starBtnReset");
+
+    const sdRankPos = PX.$("#sdRankPos");
+    const sdRole = PX.$("#sdRole");
+    const sdClose = PX.$("#sdClose");
+    const sdAvatar = PX.$("#sdAvatar");
+    const sdAvatarFb = PX.$("#sdAvatarFb");
+    const sdDot = PX.$("#sdDot");
+    const sdName = PX.$("#sdName");
+    const sdHandle = PX.$("#sdHandle");
+    const sdLiveTag = PX.$("#sdLiveTag");
+    const sdBotRank = PX.$("#sdBotRank");
+    const sdNextRank = PX.$("#sdNextRank");
+    const sdProgressFill = PX.$("#sdProgressFill");
+    const sdVoice = PX.$("#sdVoice");
+    const sdBounty = PX.$("#sdBounty");
+    const sdStreak = PX.$("#sdStreak");
+    const sdDuels = PX.$("#sdDuels");
+    const sdOpenPass = PX.$("#sdOpenPass");
 
     if (tagEl) tagEl.textContent = cfg.tag;
     if (titleEl) {
@@ -547,6 +583,7 @@
         b.type = "button";
         b.innerHTML = `<span>${tr.code} · ${tr.hours || ""}</span><b>${tr.name}</b><i></i>`;
         b.addEventListener("click", () => {
+          clearSelectedStar(true);
           PX.audio.blip(780 + i * 110, 0.05, 0.035);
           PX.scrollToProgress(section, i / (tiers.length - 1));
         });
@@ -555,31 +592,394 @@
       });
     }
 
-    // Deterministic 3D volumetric starfield & embers spanning z = 0..22
+    // Background ambient 3D volumetric starfield spanning z = 0..22
     const rand = PX.rng(404);
     const Z_SPAN = 22.0;
-    const stars = [];
-    for (let i = 0; i < 420; i++) {
-      stars.push({
+    const bgStars = [];
+    for (let i = 0; i < 360; i++) {
+      bgStars.push({
         x: (rand() - 0.5) * 26.0,
         y: (rand() - 0.5) * 16.0,
         z: rand() * Z_SPAN,
-        size: 0.7 + rand() * 1.5,
-        alpha: 0.25 + rand() * 0.72,
+        size: 0.65 + rand() * 1.25,
+        alpha: 0.16 + rand() * 0.48,
         phase: rand() * Math.PI * 2,
-        red: rand() > 0.87
+        red: rand() > 0.90
       });
     }
 
-    // 4 Rank Waypoints placed along a sweeping 3D flight trajectory (world space x, y, z)
-    // As scroll advances 0 -> 1, the 3D camera flies directly INTO the graph along +Z!
+    // 4 Rank Waypoints along sweeping 3D flight trajectory
     const waypoints3D = [
       { x: -1.85, y: -0.95, z: 4.0  }, // R-01 Camp Drifter (0h+)
-      { x: -0.65, y: -0.30, z: 7.4  }, // R-02 Trail Hand (10h+)
-      { x:  0.55, y:  0.35, z: 10.8 }, // R-03 Posse Rider (50h+)
+      { x: -0.65, y: -0.30, z: 7.4  }, // R-02 Trail Rider (10h+)
+      { x:  0.55, y:  0.35, z: 10.8 }, // R-03 Camp Outlaw (50h+)
       { x:  1.45, y:  0.90, z: 14.2 }  // R-04 Campfire Legend (200h+)
     ];
     const FLOOR_Y = -2.45;
+
+    function splineAt(p) {
+      const f = clamp(p, 0, 1) * (waypoints3D.length - 1);
+      const i0 = Math.min(waypoints3D.length - 2, Math.floor(f));
+      const t0 = f - i0;
+      return {
+        x: lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0),
+        y: lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0),
+        z: lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0)
+      };
+    }
+
+    function hoursToProgress(hours) {
+      const h = Math.max(0, Number(hours) || 0);
+      if (h <= 10)  return (h / 10) * 0.333;
+      if (h <= 50)  return 0.333 + ((h - 10) / 40) * 0.334;
+      if (h <= 200) return 0.667 + ((h - 50) / 150) * 0.293;
+      return clamp(0.96 + Math.min(1, (h - 200) / 200) * 0.04, 0, 1);
+    }
+
+    function hashSerial(str) {
+      let h = 2166136261;
+      const s = String(str || "PRX");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967296;
+    }
+
+    // Live Squad Member Stars state
+    let memberStars = [];
+    let constellationMeta = { starCount: 0, onlineCount: 0, inVoiceCount: 0, totalHours: 0, loaded: false };
+    let selectedStar = null;
+    let hoveredStar = null;
+    let pointerIn = false;
+    let pointerX = -999, pointerY = -999;
+    let topCycleIdx = 0;
+    let liveCycleIdx = 0;
+
+    function buildMemberStars(members) {
+      const prevSerial = selectedStar ? selectedStar.member.serial : null;
+      const list = Array.isArray(members) ? members : [];
+      memberStars = list.map((m, i) => {
+        const h1 = hashSerial(m.serial || m.handle || String(i));
+        const h2 = hashSerial((m.serial || String(i)) + ":r");
+        const rawP = hoursToProgress(m.hours);
+        // Subtle deterministic longitudinal spread so 0h drifters form a 3D helical cloud instead of stacking
+        const spread = (h1 - 0.5) * (m.hours < 1 ? 0.14 : 0.055);
+        const baseP = clamp(rawP + spread, 0.025, 0.992);
+        const tierIdx = clamp(Math.round(baseP * (waypoints3D.length - 1)), 0, waypoints3D.length - 1);
+        const isTop3 = (m.rankPos || 99) <= 3;
+        // Higher ranked members orbit closer to the luminous crimson spline core!
+        const minR = isTop3 ? 0.55 : (m.hours >= 50 ? 0.72 : 1.08);
+        const maxR = isTop3 ? 1.15 : (m.hours >= 50 ? 1.65 : 2.55);
+        const orbitR = lerp(minR, maxR, h2);
+        const baseAngle = i * 2.399963 + h1 * Math.PI * 2; // Golden-angle spiral distribution
+        const orbitSpeed = (0.045 + h2 * 0.065) * (i % 2 === 0 ? 1 : -1);
+        const yTilt = 0.64 + (h1 - 0.5) * 0.24;
+
+        return {
+          member: m,
+          baseP,
+          tierIdx,
+          orbitR,
+          baseAngle,
+          orbitSpeed,
+          yTilt,
+          phase: h1 * Math.PI * 2,
+          // Screen-space cache updated every frame for crisp hover/click targeting
+          sx: -999,
+          sy: -999,
+          dz: 99,
+          hitR: 16,
+          visible: false
+        };
+      });
+
+      // Preserve currently inspected star across live background refreshes
+      if (prevSerial) {
+        const match = memberStars.find((st) => st.member.serial === prevSerial);
+        if (match) {
+          selectedStar = match;
+          populateDossier(match.member);
+        }
+      }
+    }
+
+    function populateDossier(m) {
+      if (!m) return;
+      if (sdRankPos) sdRankPos.textContent = `#${PX.pad(m.rankPos || 1)} IN SQUAD`;
+      if (sdRole) sdRole.textContent = `[ ${String(m.serverRole || "SQUAD MEMBER").toUpperCase()} ]`;
+      if (sdName) sdName.textContent = m.callsign || "Outlaw";
+      if (sdHandle) sdHandle.textContent = `${m.handle || ""} · SINCE ${m.joined || "EST. 2022"}`;
+
+      if (sdLiveTag) {
+        sdLiveTag.classList.remove("is-idle");
+        if (m.inVoice) {
+          sdLiveTag.textContent = `● IN VOICE · ${String(m.voiceChannel || "HANGOUT").toUpperCase()}` + (m.playing ? ` · ${m.playing.toUpperCase()}` : "");
+        } else if (m.playing) {
+          sdLiveTag.textContent = `● PLAYING · ${String(m.playing).toUpperCase()}`;
+        } else if (m.online) {
+          sdLiveTag.textContent = "● ONLINE IN DISCORD";
+        } else {
+          sdLiveTag.classList.add("is-idle");
+          sdLiveTag.textContent = "○ OFFLINE · TRACKED BY PROX MORGAN";
+        }
+      }
+
+      if (sdDot) {
+        sdDot.classList.remove("is-online", "is-voice");
+        if (m.inVoice) sdDot.classList.add("is-voice");
+        else if (m.online) sdDot.classList.add("is-online");
+      }
+
+      if (sdAvatar && sdAvatarFb) {
+        const initials = String(m.callsign || "PX").replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase() || "PX";
+        sdAvatarFb.textContent = initials;
+        if (m.avatarProxy) {
+          sdAvatar.hidden = true;
+          sdAvatarFb.hidden = false;
+          sdAvatar.onload = () => { sdAvatar.hidden = false; sdAvatarFb.hidden = true; };
+          sdAvatar.onerror = () => { sdAvatar.hidden = true; sdAvatarFb.hidden = false; };
+          sdAvatar.src = m.avatarProxy;
+        } else {
+          sdAvatar.hidden = true;
+          sdAvatarFb.hidden = false;
+        }
+      }
+
+      if (sdBotRank) sdBotRank.textContent = String(m.rank || "Camp Drifter").toUpperCase();
+      const prog = clamp(Number(m.rankProgress) || 0, 0, 1);
+      if (sdNextRank) {
+        sdNextRank.textContent = m.nextRank
+          ? `NEXT: ${String(m.nextRank).toUpperCase()} (${Math.round(prog * 100)}%)`
+          : "MAX RANK";
+      }
+      if (sdProgressFill) sdProgressFill.style.transform = `scaleX(${Math.max(0.03, prog).toFixed(3)})`;
+      if (sdVoice) sdVoice.textContent = String(m.voiceTime || "0m").toUpperCase();
+      if (sdBounty) sdBounty.textContent = "$" + Number(m.bounty || 100).toLocaleString("en-US");
+      if (sdStreak) sdStreak.textContent = `${Number(m.streak || 0)} DAYS`;
+      if (sdDuels) sdDuels.textContent = `${Number(m.duelWins || 0)} WINS`;
+    }
+
+    function selectMemberStar(star, shouldScroll, silent) {
+      if (!star) return;
+      selectedStar = star;
+      populateDossier(star.member);
+      if (delRankView) delRankView.hidden = true;
+      if (delMemberView) delMemberView.hidden = false;
+      if (starBtnReset) starBtnReset.hidden = false;
+      if (starResults) { starResults.innerHTML = ""; starResults.hidden = true; }
+      if (delEl) {
+        delEl.classList.remove("is-morph");
+        void delEl.offsetWidth;
+        delEl.classList.add("is-morph");
+      }
+      if (shouldScroll && Math.abs(smoothP - star.baseP) > 0.08) {
+        PX.scrollToProgress(section, star.baseP);
+      }
+      if (!silent) PX.audio.blip(1160, 0.055, 0.038);
+    }
+
+    function clearSelectedStar(silent) {
+      selectedStar = null;
+      if (delMemberView) delMemberView.hidden = true;
+      if (delRankView) delRankView.hidden = false;
+      if (starBtnReset) starBtnReset.hidden = true;
+      if (!silent) PX.audio.blip(720, 0.04, 0.03);
+    }
+
+    if (sdClose) sdClose.addEventListener("click", () => clearSelectedStar(false));
+    if (starBtnReset) starBtnReset.addEventListener("click", () => clearSelectedStar(false));
+    if (sdOpenPass) {
+      sdOpenPass.addEventListener("click", () => {
+        if (!selectedStar) return;
+        const serial = selectedStar.member.serial;
+        if (serial && typeof PX.verifyPassBySerial === "function") {
+          PX.verifyPassBySerial(serial);
+        } else if (typeof PX.openPassModal === "function") {
+          PX.openPassModal();
+        }
+      });
+    }
+
+    /* ---------- Search & Quick Jump Controls ---------- */
+    function filterStars(query) {
+      const q = String(query || "").trim().replace(/^@+/, "").toLowerCase();
+      if (!q) return [];
+      return memberStars
+        .filter((st) => {
+          const m = st.member;
+          return (
+            String(m.callsign || "").toLowerCase().includes(q) ||
+            String(m.handle || "").toLowerCase().includes(q) ||
+            String(m.rank || "").toLowerCase().includes(q) ||
+            String(m.playing || "").toLowerCase().includes(q)
+          );
+        })
+        .slice(0, 6);
+    }
+
+    function renderStarSearchResults(matches) {
+      if (!starResults) return;
+      starResults.innerHTML = "";
+      if (!matches.length) {
+        starResults.hidden = true;
+        return;
+      }
+      matches.forEach((st) => {
+        const m = st.member;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-hit";
+
+        if (m.avatarProxy) {
+          const img = document.createElement("img");
+          img.src = m.avatarProxy;
+          img.alt = "";
+          img.loading = "lazy";
+          btn.appendChild(img);
+        } else {
+          const fb = document.createElement("span");
+          fb.className = "star-hit__fb mono";
+          fb.textContent = String(m.callsign || "PX").slice(0, 2).toUpperCase();
+          btn.appendChild(fb);
+        }
+
+        const info = document.createElement("span");
+        info.className = "star-hit__info";
+        const nameB = document.createElement("b");
+        nameB.textContent = `#${m.rankPos} ${m.callsign}`;
+        const subSm = document.createElement("small");
+        subSm.className = "mono";
+        subSm.textContent = `${m.rank}` + (m.inVoice ? " · IN VOICE" : (m.online ? " · ONLINE" : ""));
+        info.appendChild(nameB);
+        info.appendChild(subSm);
+        btn.appendChild(info);
+
+        const hrs = document.createElement("span");
+        hrs.className = "star-hit__hrs mono";
+        hrs.textContent = m.voiceTime || "0m";
+        btn.appendChild(hrs);
+
+        btn.addEventListener("click", () => {
+          if (starSearch) starSearch.value = m.callsign || "";
+          selectMemberStar(st, true, false);
+        });
+        starResults.appendChild(btn);
+      });
+      starResults.hidden = false;
+    }
+
+    if (starSearch) {
+      starSearch.addEventListener("input", () => {
+        const hits = filterStars(starSearch.value);
+        renderStarSearchResults(hits);
+      });
+      starSearch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const hits = filterStars(starSearch.value);
+          if (hits.length) selectMemberStar(hits[0], true, false);
+        } else if (e.key === "Escape") {
+          starSearch.value = "";
+          renderStarSearchResults([]);
+          starSearch.blur();
+        }
+      });
+    }
+
+    if (starBtnTop) {
+      starBtnTop.addEventListener("click", () => {
+        if (!memberStars.length) return;
+        const cap = Math.min(3, memberStars.length);
+        const target = memberStars[topCycleIdx % cap];
+        topCycleIdx = (topCycleIdx + 1) % cap;
+        selectMemberStar(target, true, false);
+      });
+    }
+
+    if (starBtnLive) {
+      starBtnLive.addEventListener("click", () => {
+        if (!memberStars.length) return;
+        const inVc = memberStars.filter((st) => st.member.inVoice);
+        const pool = inVc.length ? inVc : memberStars.filter((st) => st.member.online);
+        const list = pool.length ? pool : memberStars;
+        const target = list[liveCycleIdx % list.length];
+        liveCycleIdx = (liveCycleIdx + 1) % list.length;
+        selectMemberStar(target, true, false);
+      });
+    }
+
+    /* ---------- Canvas Hover & Click Targeting ---------- */
+    canvas.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointerX = e.clientX - r.left;
+      pointerY = e.clientY - r.top;
+      pointerIn = true;
+    });
+    canvas.addEventListener("pointerleave", () => {
+      pointerIn = false;
+      hoveredStar = null;
+      canvas.style.cursor = "default";
+    });
+    canvas.addEventListener("click", (e) => {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.clientX - r.left;
+      const cy = e.clientY - r.top;
+      // Hit-test nearest projected real member star (generous 30px radius for touch/mouse comfort)
+      let best = null;
+      let bestDist = 30;
+      for (let i = 0; i < memberStars.length; i++) {
+        const st = memberStars[i];
+        if (!st.visible) continue;
+        const dist = Math.hypot(st.sx - cx, st.sy - cy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = st;
+        }
+      }
+      if (best) {
+        selectMemberStar(best, false, false);
+      } else if (selectedStar) {
+        clearSelectedStar(false);
+      }
+    });
+
+    /* ---------- Fetch Live Constellation from Prox Morgan ---------- */
+    async function loadConstellation() {
+      const url = cfg.constellationEndpoint || "/api/constellation";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok || !Array.isArray(data.members)) {
+          if (starLiveStat && !constellationMeta.loaded) {
+            starLiveStat.textContent = "RANK MAP · SYNCING BOT";
+          }
+          return;
+        }
+        constellationMeta = {
+          starCount: data.starCount || data.members.length,
+          onlineCount: data.onlineCount || 0,
+          inVoiceCount: data.inVoiceCount || 0,
+          totalHours: data.totalHours || 0,
+          loaded: true
+        };
+        buildMemberStars(data.members);
+        if (starLiveStat) {
+          const vcBit = constellationMeta.inVoiceCount > 0
+            ? `${constellationMeta.inVoiceCount} IN VOICE`
+            : `${constellationMeta.onlineCount} ONLINE`;
+          starLiveStat.textContent = `${constellationMeta.starCount} SQUAD STARS · ${vcBit}`;
+        }
+      } catch (_) {
+        if (starLiveStat && !constellationMeta.loaded) {
+          starLiveStat.textContent = "PROX MORGAN · 3D RANK MAP";
+        }
+      }
+    }
+    loadConstellation();
+    setInterval(() => {
+      if (!document.hidden && PX.inView(section)) loadConstellation();
+    }, 60000);
 
     let activeTier = -1;
     function setTier(idx, silent) {
@@ -592,7 +992,7 @@
       if (delText) delText.textContent = tr.deliverable;
       if (delPerks) delPerks.innerHTML = tr.perks.map((p) => `<span>${p}</span>`).join("");
       tierBtns.forEach((o, i) => o.btn.classList.toggle("is-active", i === idx));
-      if (!silent) PX.audio.blip(860 + idx * 90, 0.045, 0.03);
+      if (!silent && !selectedStar) PX.audio.blip(860 + idx * 90, 0.045, 0.03);
     }
     setTier(0, true);
 
@@ -624,20 +1024,15 @@
       const mx = PX.state.mouse.sx;
       const my = PX.state.mouse.sy;
 
-      // Interpolate active target point along the 3D spline
-      const segIdx = Math.min(waypoints3D.length - 2, Math.floor(segFloat));
-      const segT = clamp(segFloat - segIdx);
-      const focusX = lerp(waypoints3D[segIdx].x, waypoints3D[segIdx + 1].x, segT);
-      const focusY = lerp(waypoints3D[segIdx].y, waypoints3D[segIdx + 1].y, segT);
-      const focusZ = lerp(waypoints3D[segIdx].z, waypoints3D[segIdx + 1].z, segT);
+      const focus = splineAt(smoothP);
 
-      // True 3D fly-through camera trailing cleanly behind the active rank waypoint!
-      const camX = lerp(-0.5, 1.3, smoothP) + mx * 0.65;
-      const camY = lerp(-0.2, 0.6, smoothP) - my * 0.42;
-      const camZ = focusZ - (mobile ? 4.4 : 3.7);
+      // True 3D fly-through camera trailing smoothly behind active rank depth
+      const camX = lerp(-0.5, 1.3, smoothP) + mx * 0.62;
+      const camY = lerp(-0.2, 0.6, smoothP) - my * 0.40;
+      const camZ = focus.z - (mobile ? 4.4 : 3.7);
       const fov = Math.min(cw, ch) * (mobile ? 0.88 : 0.98);
-      const vpX = mobile ? cw * 0.5 : cw * 0.40;
-      const vpY = mobile ? ch * 0.43 : ch * 0.55;
+      const vpX = mobile ? cw * 0.5 : cw * 0.39;
+      const vpY = mobile ? ch * 0.40 : ch * 0.55;
 
       function proj3D(wx, wy, wz) {
         const dz = wz - camZ;
@@ -656,7 +1051,7 @@
       ctx.fillStyle = C.stars;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Subtle deep-space radial nebula glow around vanishing focus
+      // Subtle deep-space radial nebula glow
       const neb = ctx.createRadialGradient(vpX, vpY, 20, vpX, vpY, Math.max(cw, ch) * 0.65);
       neb.addColorStop(0, "rgba(253, 68, 73, 0.085)");
       neb.addColorStop(0.45, "rgba(253, 68, 73, 0.02)");
@@ -664,26 +1059,20 @@
       ctx.fillStyle = neb;
       ctx.fillRect(0, 0, cw, ch);
 
-      // 1. 3D Perspective Floor Grid & Depth Tunnel Gates (creates true "flying inside the graph" depth!)
+      // 1. 3D Perspective Floor Grid & Architectural Depth Tunnel Gates
       const zMin = Math.floor(camZ) + 1;
       const zMax = zMin + 15;
 
-      // Longitudinal 3D floor & ceiling vanishing rails
       ctx.lineWidth = 1;
       for (let gx = -6; gx <= 6; gx += 2) {
         const pNear = proj3D(gx * 1.15, FLOOR_Y, camZ + 0.6);
         const pFar = proj3D(gx * 1.15, FLOOR_Y, camZ + 16.5);
         if (pNear && pFar) {
-          const isAxis = gx === 0;
-          ctx.strokeStyle = isAxis ? "rgba(253,68,73,0.22)" : "rgba(255,255,255,0.065)";
-          ctx.beginPath();
-          ctx.moveTo(pNear.x, pNear.y);
-          ctx.lineTo(pFar.x, pFar.y);
-          ctx.stroke();
+          ctx.strokeStyle = gx === 0 ? "rgba(253,68,73,0.2)" : "rgba(255,255,255,0.055)";
+          ctx.beginPath(); ctx.moveTo(pNear.x, pNear.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
         }
       }
 
-      // Cross-depth 3D floor rungs & subtle architectural tunnel gates rushing past camera
       for (let gz = zMin; gz <= zMax; gz += 1) {
         const relZ = gz - camZ;
         const fade = clamp(1 - relZ / 16.0) * clamp(relZ / 1.4);
@@ -692,53 +1081,46 @@
         const fl = proj3D(-7.2, FLOOR_Y, gz);
         const fr = proj3D(7.2, FLOOR_Y, gz);
         if (fl && fr) {
-          ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.11).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.095).toFixed(3)})`;
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(fr.x, fr.y); ctx.stroke();
         }
-
-        // Every 2.0 depth units: full 3D architectural tunnel gate frame rushing past viewer
         if (gz % 2 === 0) {
           const tl = proj3D(-5.8, 3.2, gz);
           const tr = proj3D(5.8, 3.2, gz);
           const bl = proj3D(-5.8, FLOOR_Y, gz);
           const br = proj3D(5.8, FLOOR_Y, gz);
           if (tl && tr && bl && br) {
-            ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.085).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255,255,255,${(fade * 0.072).toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
             ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
             ctx.closePath();
             ctx.stroke();
-
-            // Corner red tick pip on gate frames
-            ctx.fillStyle = `rgba(253,68,73,${(fade * 0.42).toFixed(3)})`;
+            ctx.fillStyle = `rgba(253,68,73,${(fade * 0.36).toFixed(3)})`;
             ctx.fillRect(tl.x - 1.5, tl.y - 1.5, 3, 3);
             ctx.fillRect(tr.x - 1.5, tr.y - 1.5, 3, 3);
           }
         }
       }
 
-      // 2. Volumetric 3D Warp Starfield rushing forward along Z as you scroll
-      const travelZ = smoothP * 14.5 + time * 0.22;
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        let wz = ((s.z - travelZ) % Z_SPAN + Z_SPAN) % Z_SPAN + camZ + 0.35;
+      // 2. Ambient Background Starfield with scroll warp streaks
+      const travelZ = smoothP * 14.5 + time * 0.20;
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        const wz = ((s.z - travelZ) % Z_SPAN + Z_SPAN) % Z_SPAN + camZ + 0.35;
         const p = proj3D(s.x, s.y, wz);
-        if (!p || p.x < -40 || p.x > cw + 40 || p.y < -40 || p.y > ch + 40) continue;
-
+        if (!p || p.x < -30 || p.x > cw + 30 || p.y < -30 || p.y > ch + 30) continue;
         const depthFade = clamp(1 - p.dz / Z_SPAN) * clamp(p.dz / 1.2);
-        const tw = 0.72 + 0.28 * Math.sin(time * 2.1 + s.phase);
+        const tw = 0.72 + 0.28 * Math.sin(time * 2.0 + s.phase);
         const a = s.alpha * depthFade * tw;
-        const rad = clamp(s.size * (3.2 / Math.max(0.8, p.dz)), 0.7, 3.4);
-
-        // Motion-blur warp streak when scrolling rapidly into the 3D graph
-        if (smoothVel > 0.08 && p.dz < 14) {
-          const pPrev = proj3D(s.x, s.y, wz + 0.35 + smoothVel * 0.75);
+        const rad = clamp(s.size * (3.0 / Math.max(0.8, p.dz)), 0.6, 2.8);
+        if (smoothVel > 0.1 && p.dz < 14) {
+          const pPrev = proj3D(s.x, s.y, wz + 0.32 + smoothVel * 0.65);
           if (pPrev) {
-            ctx.strokeStyle = s.red ? `rgba(253,68,73,${(a * 0.85).toFixed(3)})` : `rgba(255,255,255,${(a * 0.65).toFixed(3)})`;
-            ctx.lineWidth = Math.max(0.8, rad * 0.75);
+            ctx.strokeStyle = s.red ? `rgba(253,68,73,${(a * 0.7).toFixed(3)})` : `rgba(255,255,255,${(a * 0.52).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.7, rad * 0.7);
             ctx.beginPath(); ctx.moveTo(pPrev.x, pPrev.y); ctx.lineTo(p.x, p.y); ctx.stroke();
             continue;
           }
@@ -747,28 +1129,23 @@
         ctx.fillRect(p.x - rad * 0.5, p.y - rad * 0.5, rad, rad);
       }
 
-      // 3. Project 3D Rank Waypoint Constellation & Altitude Drop-Lines
+      // 3. Project 3D Rank Waypoint Spine
       const projNodes = waypoints3D.map((wp) => ({
         pt: proj3D(wp.x, wp.y, wp.z),
         floor: proj3D(wp.x, FLOOR_Y, wp.z),
         wp
       }));
 
-      // Unvisited dashed 3D trajectory spline (sampled finely for true perspective curve)
+      // Unvisited dashed trajectory
       ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.26)";
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.3;
       ctx.setLineDash([7, 7]);
       ctx.beginPath();
       let started = false;
       for (let step = 0; step <= 60; step++) {
-        const f = (step / 60) * (waypoints3D.length - 1);
-        const i0 = Math.min(waypoints3D.length - 2, Math.floor(f));
-        const t0 = f - i0;
-        const wx = lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0);
-        const wy = lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0);
-        const wz = lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0);
-        const p = proj3D(wx, wy, wz);
+        const pt = splineAt(step / 60);
+        const p = proj3D(pt.x, pt.y, pt.z);
         if (!p) continue;
         if (!started) { ctx.moveTo(p.x, p.y); started = true; }
         else ctx.lineTo(p.x, p.y);
@@ -776,20 +1153,15 @@
       ctx.stroke();
       ctx.restore();
 
-      // Illuminated passed 3D red trajectory + animated data pulse packets
+      // Illuminated passed crimson trajectory
       ctx.save();
       ctx.strokeStyle = C.accent;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       let pStart = false;
       for (let step = 0; step <= 48; step++) {
-        const f = (step / 48) * segFloat;
-        const i0 = Math.min(waypoints3D.length - 2, Math.floor(f));
-        const t0 = f - i0;
-        const wx = lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0);
-        const wy = lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0);
-        const wz = lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0);
-        const p = proj3D(wx, wy, wz);
+        const pt = splineAt((step / 48) * smoothP);
+        const p = proj3D(pt.x, pt.y, pt.z);
         if (!p) continue;
         if (!pStart) { ctx.moveTo(p.x, p.y); pStart = true; }
         else ctx.lineTo(p.x, p.y);
@@ -797,140 +1169,321 @@
       ctx.stroke();
       ctx.restore();
 
-      // Animated energy pulses racing along the 3D path into the future waypoints
+      // Animated energy packets racing down the spine
       for (let k = 0; k < 3; k++) {
-        const pf = ((time * 0.42 + k * 0.33) % 1) * (waypoints3D.length - 1);
-        const i0 = Math.min(waypoints3D.length - 2, Math.floor(pf));
-        const t0 = pf - i0;
-        const p = proj3D(
-          lerp(waypoints3D[i0].x, waypoints3D[i0 + 1].x, t0),
-          lerp(waypoints3D[i0].y, waypoints3D[i0 + 1].y, t0),
-          lerp(waypoints3D[i0].z, waypoints3D[i0 + 1].z, t0)
-        );
+        const pt = splineAt((time * 0.38 + k * 0.33) % 1);
+        const p = proj3D(pt.x, pt.y, pt.z);
         if (p) {
           ctx.fillStyle = C.accent;
-          const ps = clamp(4.5 * (4.0 / p.dz), 2, 7);
+          const ps = clamp(4.2 * (4.0 / p.dz), 2, 6.5);
           ctx.fillRect(p.x - ps * 0.5, p.y - ps * 0.5, ps, ps);
         }
       }
 
-      // Draw each 3D Waypoint Node: vertical altitude stem to floor, 3D orbital ring, '+' crosshair & depth-scaled label
+      // Draw the 4 Rank Milestone Waypoints
       projNodes.forEach((n, i) => {
         if (!n.pt) return;
         const p = n.pt;
         const passed = segFloat >= i - 0.05;
-        const isCurrent = i === idx;
-        const depthScale = clamp(4.2 / p.dz, 0.42, 1.55);
+        const isCurrent = i === idx && !selectedStar;
+        const depthScale = clamp(4.2 / p.dz, 0.42, 1.5);
 
-        // Vertical altitude drop-line to 3D floor grid (anchors depth visually!)
         if (n.floor) {
           ctx.save();
-          ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.48)" : "rgba(255,255,255,0.14)";
+          ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.44)" : "rgba(255,255,255,0.12)";
           ctx.lineWidth = 1;
           ctx.setLineDash([3, 4]);
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(n.floor.x, n.floor.y); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = isCurrent ? C.accent : "rgba(255,255,255,0.28)";
-          ctx.fillRect(n.floor.x - 2.5, n.floor.y - 2.5, 5, 5);
+          ctx.fillStyle = isCurrent ? C.accent : "rgba(255,255,255,0.24)";
+          ctx.fillRect(n.floor.x - 2, n.floor.y - 2, 4, 4);
           ctx.restore();
         }
 
-        // Perspective orbital halo ring around each milestone
-        const ringR = (isCurrent ? 20 : 12) * depthScale;
-        ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.65)" : (passed ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.14)");
-        ctx.lineWidth = isCurrent ? 1.4 : 1;
+        const ringR = (isCurrent ? 19 : 11) * depthScale;
+        ctx.strokeStyle = isCurrent ? "rgba(253,68,73,0.62)" : (passed ? "rgba(255,255,255,0.24)" : "rgba(255,255,255,0.12)");
+        ctx.lineWidth = isCurrent ? 1.3 : 1;
         ctx.beginPath();
         ctx.ellipse(p.x, p.y, ringR, ringR * 0.55, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Waypoint '+' marker
-        const sz = (passed ? 8 : 6) * depthScale;
-        ctx.strokeStyle = passed ? "#FFFFFF" : "rgba(255,255,255,0.45)";
-        ctx.lineWidth = passed ? 1.5 : 1;
+        const sz = (passed ? 7.5 : 5.5) * depthScale;
+        ctx.strokeStyle = passed ? "#FFFFFF" : "rgba(255,255,255,0.42)";
+        ctx.lineWidth = passed ? 1.4 : 1;
         ctx.beginPath();
         ctx.moveTo(p.x - sz, p.y); ctx.lineTo(p.x + sz, p.y);
         ctx.moveTo(p.x, p.y - sz); ctx.lineTo(p.x, p.y + sz);
         ctx.stroke();
 
-        // Depth-scaled label (e.g. R-02 · 10H+ · TRAIL HAND)
-        const fontPx = Math.round(clamp(10.5 * depthScale, 9, 13));
+        const fontPx = Math.round(clamp(10 * depthScale, 8.5, 12.5));
         ctx.font = `600 ${fontPx}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = isCurrent ? C.accent : (passed ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.42)");
-        const lbl = `${tiers[i].code} · ${tiers[i].hours || ""}`;
-        ctx.fillText(lbl, p.x + 12 * depthScale, p.y + 18 * depthScale);
+        ctx.fillStyle = isCurrent ? C.accent : (passed ? "rgba(255,255,255,0.70)" : "rgba(255,255,255,0.38)");
+        ctx.fillText(`${tiers[i].code} · ${tiers[i].hours || ""}`, p.x + 12 * depthScale, p.y + 17 * depthScale);
       });
 
-      // 4. Active 3D Focus Reticle & Horizontal Leader to Floating Rank Info Card
-      const activePt = proj3D(focusX, focusY, focusZ);
+      // 4. REAL PROXIMA SQUAD MEMBER STARS (3D Orbiting Constellation!)
+      let nextHovered = null;
+      let bestHoverDist = 26;
+      const visibleMembers = [];
+
+      for (let i = 0; i < memberStars.length; i++) {
+        const st = memberStars[i];
+        const center = splineAt(st.baseP);
+        const ang = st.baseAngle + time * st.orbitSpeed;
+        const wx = center.x + Math.cos(ang) * st.orbitR;
+        const wy = clamp(center.y + Math.sin(ang) * st.orbitR * st.yTilt, FLOOR_Y + 0.35, 2.75);
+        const wz = center.z + Math.sin(ang * 0.7 + st.phase) * 0.32;
+
+        const p = proj3D(wx, wy, wz);
+        if (!p || p.dz > 16.5 || p.x < -30 || p.x > cw + 30 || p.y < -30 || p.y > ch + 30) {
+          st.visible = false;
+          continue;
+        }
+        st.sx = p.x;
+        st.sy = p.y;
+        st.dz = p.dz;
+        st.visible = true;
+        visibleMembers.push(st);
+
+        if (pointerIn) {
+          const dist = Math.hypot(p.x - pointerX, p.y - pointerY);
+          if (dist < bestHoverDist) {
+            bestHoverDist = dist;
+            nextHovered = st;
+          }
+        }
+      }
+
+      if (nextHovered !== hoveredStar) {
+        hoveredStar = nextHovered;
+        canvas.style.cursor = hoveredStar ? "pointer" : "default";
+        if (hoveredStar) PX.audio.blip(1240, 0.025, 0.015);
+      }
+
+      // Sort back-to-front by depth so foreground stars paint cleanly over distant ones
+      visibleMembers.sort((a, b) => b.dz - a.dz);
+
+      // Draw subtle 3D constellation tether filaments to nearest Rank Waypoint
+      for (let i = 0; i < visibleMembers.length; i++) {
+        const st = visibleMembers[i];
+        const wpNode = projNodes[st.tierIdx];
+        if (!wpNode || !wpNode.pt) continue;
+        const isFocus = st === selectedStar || st === hoveredStar;
+        const fade = clamp(1 - st.dz / 15.5) * clamp(st.dz / 1.1);
+        if (fade <= 0.02 && !isFocus) continue;
+
+        ctx.strokeStyle = isFocus
+          ? "rgba(253,68,73,0.58)"
+          : st.member.inVoice
+            ? `rgba(46,229,139,${(fade * 0.24).toFixed(3)})`
+            : `rgba(255,255,255,${(fade * 0.075).toFixed(3)})`;
+        ctx.lineWidth = isFocus ? 1.25 : 0.75;
+        ctx.beginPath();
+        ctx.moveTo(st.sx, st.sy);
+        ctx.lineTo(wpNode.pt.x, wpNode.pt.y);
+        ctx.stroke();
+      }
+
+      // Draw each Real Squad Member Star Beacon + Clean Anti-Overlap Micro Labels
+      const labeledPts = [];
+      function canLabel(lx, ly) {
+        for (let k = 0; k < labeledPts.length; k++) {
+          if (Math.abs(labeledPts[k][0] - lx) < 108 && Math.abs(labeledPts[k][1] - ly) < 22) return false;
+        }
+        labeledPts.push([lx, ly]);
+        return true;
+      }
+
+      for (let i = 0; i < visibleMembers.length; i++) {
+        const st = visibleMembers[i];
+        const m = st.member;
+        const isSel = st === selectedStar;
+        const isHov = st === hoveredStar;
+        const isTop3 = (m.rankPos || 99) <= 3;
+        const ds = clamp(4.2 / st.dz, 0.38, 1.85);
+        const fade = isSel || isHov ? 1.0 : clamp(1 - st.dz / 16.0) * clamp(st.dz / 0.85);
+        const pulse = 0.78 + 0.22 * Math.sin(time * 3.1 + st.phase);
+
+        const coreColor = m.inVoice
+          ? "#2EE58B"
+          : (isTop3 || isSel)
+            ? C.accent
+            : m.online
+              ? "#B8FFE0"
+              : "#ECECE8";
+        const glowColor = m.inVoice
+          ? "rgba(46,229,139,"
+          : (isTop3 || isSel || isHov)
+            ? "rgba(253,68,73,"
+            : m.online
+              ? "rgba(46,229,139,"
+              : "rgba(236,236,232,";
+
+        // Soft volumetric star aura
+        const auraR = (isSel ? 28 : isHov ? 22 : m.inVoice ? 20 : isTop3 ? 17 : 10) * ds;
+        const g = ctx.createRadialGradient(st.sx, st.sy, 0.5, st.sx, st.sy, auraR);
+        g.addColorStop(0, `${glowColor}${(fade * (isSel || isHov ? 0.65 : 0.42) * pulse).toFixed(3)})`);
+        g.addColorStop(1, `${glowColor}0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(st.sx, st.sy, auraR, 0, Math.PI * 2); ctx.fill();
+
+        // Expanding sonar ring for members LIVE IN VOICE RIGHT NOW!
+        if (m.inVoice) {
+          const ringT = (time * 0.65 + st.phase) % 1;
+          const sr = (5 + ringT * 19) * ds;
+          ctx.strokeStyle = `rgba(46,229,139,${((1 - ringT) * fade * 0.68).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(st.sx, st.sy, sr, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Crisp 4-point star flare for Top 3 / In-Voice / Selected
+        if (isTop3 || isSel || isHov || m.inVoice) {
+          const flare = (isSel ? 11 : isTop3 ? 8.5 : 7) * ds;
+          ctx.strokeStyle = `${glowColor}${(fade * 0.82).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(st.sx - flare, st.sy); ctx.lineTo(st.sx + flare, st.sy);
+          ctx.moveTo(st.sx, st.sy - flare); ctx.lineTo(st.sx, st.sy + flare);
+          ctx.stroke();
+        }
+
+        // Crisp star core
+        const cr = clamp((isSel ? 4.4 : isHov ? 4.0 : isTop3 ? 3.5 : m.inVoice ? 3.4 : m.online ? 2.8 : 2.2) * ds, 1.8, 6.2);
+        ctx.fillStyle = coreColor;
+        ctx.beginPath(); ctx.arc(st.sx, st.sy, cr, 0, Math.PI * 2); ctx.fill();
+        if (isTop3 || isSel || m.inVoice) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(st.sx, st.sy, cr * 0.48, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Hover square lock-on bracket
+        if (isHov && !isSel) {
+          const bsz = 12 * ds;
+          ctx.strokeStyle = C.accent;
+          ctx.lineWidth = 1.3;
+          ctx.strokeRect(st.sx - bsz, st.sy - bsz, bsz * 2, bsz * 2);
+        }
+
+        // Clean anti-overlap callsign label for priority or near foreground stars
+        const wantLabel = isSel || isHov || m.inVoice || isTop3 || (!mobile && st.dz < 5.6);
+        if (wantLabel && (isSel || isHov || canLabel(st.sx, st.sy))) {
+          const tagText = isHov || isSel
+            ? `#${m.rankPos} ${String(m.callsign || "").toUpperCase()} · ${String(m.voiceTime || "0m").toUpperCase()}`
+            : m.inVoice
+              ? `● ${String(m.callsign || "").toUpperCase()}`
+              : isTop3
+                ? `#${m.rankPos} ${String(m.callsign || "").toUpperCase()}`
+                : String(m.callsign || "").toUpperCase();
+          const fpx = Math.round(clamp((isSel || isHov ? 11 : 9.5) * Math.min(1.18, ds), 8.5, 11.5));
+          ctx.font = `600 ${fpx}px "JetBrains Mono", monospace`;
+          const tw = ctx.measureText(tagText).width;
+          const lx = st.sx + cr + 7;
+          const ly = st.sy + 3.5;
+
+          if (isHov || isSel) {
+            ctx.fillStyle = "rgba(11,11,16,0.88)";
+            ctx.fillRect(lx - 5, ly - fpx - 2, tw + 10, fpx + 7);
+            ctx.strokeStyle = isSel ? C.accent : "rgba(255,255,255,0.4)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(lx - 5, ly - fpx - 2, tw + 10, fpx + 7);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillText(tagText, lx, ly);
+          } else {
+            ctx.fillStyle = m.inVoice
+              ? `rgba(46,229,139,${(fade * 0.92).toFixed(3)})`
+              : isTop3
+                ? `rgba(255,255,255,${(fade * 0.88).toFixed(3)})`
+                : `rgba(236,236,232,${(fade * 0.62).toFixed(3)})`;
+            ctx.fillText(tagText, lx, ly);
+          }
+        }
+      }
+
+      // 5. Active Focus Reticle & 3D Leader Line -> Snaps to Selected Member Star OR Active Rank Waypoint!
+      const useMemberAnchor = !!(selectedStar && selectedStar.visible);
+      const activePt = useMemberAnchor
+        ? { x: selectedStar.sx, y: selectedStar.sy }
+        : proj3D(focus.x, focus.y, focus.z);
       const rx = activePt ? activePt.x : vpX;
       const ry = activePt ? activePt.y : vpY;
 
       if (delEl) {
-        const cardH = delEl.offsetHeight || 250;
-        const minY = mobile ? ch * 0.48 : Math.max(170, ch * 0.28);
-        const maxY = Math.max(minY, ch - cardH - (mobile ? 95 : 115));
-        const targetY = mobile ? minY : clamp(ry - cardH * 0.45, minY, maxY);
+        const cardH = delEl.offsetHeight || 280;
+        const hudClear = (!mobile && starHud) ? (starHud.offsetTop + starHud.offsetHeight + 14) : 176;
+        const minY = mobile ? Math.max(175, ch * 0.34) : Math.max(hudClear, ch * 0.25);
+        const maxY = Math.max(minY, ch - cardH - (mobile ? 150 : 108));
+        const targetY = mobile ? minY : clamp(ry - cardH * 0.44, minY, maxY);
         delEl.style.transform = `translate3d(0, ${targetY.toFixed(1)}px, 0)`;
 
         if (!mobile && activePt) {
           const delRect = delEl.getBoundingClientRect();
           const secRect = canvas.getBoundingClientRect();
           const targetX = delRect.left - secRect.left;
-          const anchorY = targetY + cardH * 0.45;
+          const anchorY = targetY + cardH * 0.44;
+          const leadColor = (useMemberAnchor && selectedStar.member.inVoice)
+            ? "rgba(46,229,139,0.88)"
+            : "rgba(253,68,73,0.84)";
           ctx.save();
-          ctx.strokeStyle = "rgba(253,68,73,0.82)";
+          ctx.strokeStyle = leadColor;
           ctx.lineWidth = 1.3;
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
-          ctx.moveTo(rx + 28, ry);
-          ctx.lineTo(targetX - 36, ry);
+          ctx.moveTo(rx + (rx < targetX - 36 ? 26 : -26), ry);
+          ctx.lineTo(targetX - 32, ry);
           ctx.lineTo(targetX, anchorY);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = C.accent;
+          ctx.fillStyle = (useMemberAnchor && selectedStar.member.inVoice) ? "#2EE58B" : C.accent;
           ctx.fillRect(targetX - 3.5, anchorY - 3.5, 7, 7);
           ctx.restore();
         }
       }
 
-      // Glowing rotating 3D target reticle around active waypoint
+      // Rotating dual-ring 3D targeting reticle on active anchor
       if (activePt) {
-        const grad = ctx.createRadialGradient(rx, ry, 2, rx, ry, 58);
-        grad.addColorStop(0, "rgba(253, 68, 73, 0.56)");
-        grad.addColorStop(0.5, "rgba(253, 68, 73, 0.16)");
-        grad.addColorStop(1, "rgba(253, 68, 73, 0)");
+        const retAccent = (useMemberAnchor && selectedStar.member.inVoice) ? "#2EE58B" : C.accent;
+        const retGlow = (useMemberAnchor && selectedStar.member.inVoice) ? "rgba(46,229,139," : "rgba(253,68,73,";
+        const grad = ctx.createRadialGradient(rx, ry, 2, rx, ry, 54);
+        grad.addColorStop(0, `${retGlow}0.52)`);
+        grad.addColorStop(0.5, `${retGlow}0.14)`);
+        grad.addColorStop(1, `${retGlow}0)`);
         ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(rx, ry, 58, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(rx, ry, 54, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
         ctx.translate(rx, ry);
         ctx.rotate(time * 0.9 + smoothP * Math.PI * 3);
-        ctx.strokeStyle = C.accent;
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = retAccent;
+        ctx.lineWidth = 1.7;
         ctx.setLineDash([9, 6]);
-        ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
 
         ctx.rotate(-time * 1.55);
         ctx.strokeStyle = "#FFFFFF";
         ctx.lineWidth = 1.1;
         ctx.setLineDash([3, 5]);
-        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 13, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(rx - 3, ry - 3, 6, 6);
+        if (!useMemberAnchor) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(rx - 3, ry - 3, 6, 6);
+        }
       }
 
       ctx.restore();
 
-      // Clear, real Proxima Squad Rank Telemetry readout (no confusing astronomy jargon)
+      // Live Proxima Squad Constellation Telemetry readout
       if (telemetryEl) {
         const cur = tiers[idx];
         const depthM = (smoothP * 200).toFixed(0).padStart(3, "0");
+        const metaLine = constellationMeta.loaded
+          ? `STARS <b>${constellationMeta.starCount}</b> · TRACKED <b>${constellationMeta.totalHours}H</b>`
+          : `REQUIREMENT <b>${cur.ra}</b> · <b>${cur.dec}</b>`;
         telemetryEl.innerHTML = `
-          <span>TRACKED BY <b>PROX MORGAN · 24/7</b></span>
-          <span>REQUIREMENT <b>${cur.ra}</b> · <b>${cur.dec}</b></span>
-          <span>PROGRESS <b>${depthM} / 200H</b> · CMD <b>/PROX STATS</b></span>
+          <span>LIVE CONSTELLATION · <b>PROX MORGAN 24/7</b></span>
+          <span>${metaLine}</span>
+          <span>DEPTH <b>${depthM} / 200H</b> · CLICK ANY STAR</span>
         `;
       }
     }
