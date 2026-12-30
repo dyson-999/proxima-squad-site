@@ -19,10 +19,10 @@
   ];
 
   const AUDIO_FILES = {
-    standoff: "assets/audio/duel-standoff.mp3",
-    draw:     "assets/audio/duel-draw.mp3",
-    win:      "assets/audio/duel-win.mp3",
-    foul:     "assets/audio/duel-foul.mp3"
+    standoff: "assets/audio/duel-standoff.mp3?v=2",
+    draw:     "assets/audio/duel-draw.mp3?v=2",
+    win:      "assets/audio/duel-win.mp3?v=2",
+    foul:     "assets/audio/duel-foul.mp3?v=2"
   };
 
   const SFX_FILES = {
@@ -99,9 +99,11 @@
     }
     updateBestHud();
 
-    /* ---------- Audio Engine (Real Western BGM + Zero-Latency Revolver SFX + Arthur Morgan Voice) ---------- */
+    /* ---------- Audio Engine (Real Western BGM + Zero-Latency Revolver SFX & Arthur Morgan Voice) ---------- */
     const voiceBank = {};
+    const voiceBuffers = {};
     let activeVoice = null;
+    let activeVoiceSrc = null;
     Object.keys(AUDIO_FILES).forEach((k) => {
       const a = new Audio(AUDIO_FILES[k]);
       a.preload = "auto";
@@ -159,6 +161,10 @@
 
     function stopVoice() {
       if (voiceDuckTimer) { clearTimeout(voiceDuckTimer); voiceDuckTimer = null; }
+      if (activeVoiceSrc) {
+        try { activeVoiceSrc.onended = null; activeVoiceSrc.stop(); } catch (_) {}
+        activeVoiceSrc = null;
+      }
       if (activeVoice) {
         try { activeVoice.pause(); activeVoice.currentTime = 0; } catch (_) {}
         activeVoice.onended = null;
@@ -169,14 +175,35 @@
     function playVoice(key) {
       if (!soundEnabled) return;
       stopVoice();
+      if (!bgmAudio.paused) rampBgmTo(0.14);
+      const restoreVol = phase === "standoff" ? 0.34 : 0.26;
+
+      // Zero-latency Web Audio playback (frame-locked with DRAW! visual flash & hammer click)
+      const ac = getSfxCtx();
+      const vBuf = voiceBuffers[key];
+      if (ac && vBuf) {
+        const src = ac.createBufferSource();
+        src.buffer = vBuf;
+        const gain = ac.createGain();
+        gain.gain.value = 0.98;
+        src.connect(gain);
+        gain.connect(ac.destination);
+        activeVoiceSrc = src;
+        src.onended = () => {
+          if (activeVoiceSrc === src) activeVoiceSrc = null;
+          if (soundEnabled && modal.classList.contains("is-open")) rampBgmTo(restoreVol);
+        };
+        const startOffset = key === "draw" ? 0.02 : 0;
+        src.start(ac.currentTime, startOffset);
+        return;
+      }
+
+      // Fallback to preloaded HTMLAudio element if buffer is still decoding
       const clip = voiceBank[key];
       if (!clip) return;
       activeVoice = clip;
       clip.currentTime = 0;
       clip.volume = 0.96;
-      // Duck BGM cleanly while Prox Morgan speaks, then swell back up
-      if (!bgmAudio.paused) rampBgmTo(0.14);
-      const restoreVol = phase === "standoff" ? 0.34 : 0.26;
       clip.onended = () => {
         if (activeVoice === clip && soundEnabled && modal.classList.contains("is-open")) {
           rampBgmTo(restoreVol);
@@ -212,6 +239,13 @@
           .then((r) => (r.ok ? r.arrayBuffer() : null))
           .then((buf) => (buf ? ac.decodeAudioData(buf.slice(0)) : null))
           .then((decoded) => { if (decoded) sfxBuffers[key] = decoded; })
+          .catch(() => {});
+      });
+      Object.keys(AUDIO_FILES).forEach((key) => {
+        fetch(AUDIO_FILES[key])
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((buf) => (buf ? ac.decodeAudioData(buf.slice(0)) : null))
+          .then((decoded) => { if (decoded) voiceBuffers[key] = decoded; })
           .catch(() => {});
       });
     }
