@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
@@ -254,7 +254,7 @@
       <div class="founders__grid" id="foundersGrid"></div>
     </section>
 
-    <!-- ============ 07C MERCH CONCEPT — 3D STUDIO (TEE 01 & WRISTBAND 01) ============ -->
+    <!-- ============ 07C MERCH CONCEPT — 3D STUDIO (PROXIMA TEE 01) ============ -->
     <section class="s-merch" id="merch" data-theme="dark">
       <div class="merch__wrap">
         <div class="merch__stage-col">
@@ -264,7 +264,8 @@
               <span id="merchViewLabel">[ 3D // PROXIMA TEE 01 ]</span>
               <span class="merch__swatch" id="merchSwatch"><i></i><b>#1A1A1A</b></span>
             </div>
-            <canvas class="merch__gl" id="merchGL" aria-label="Interactive 3D merch studio — drag 360 degrees to inspect"></canvas>
+            <canvas class="merch__gl" id="merchGL" aria-label="Interactive 3D T-shirt studio — drag 360 degrees to inspect"></canvas>
+            <div class="merch__loading mono" id="merchLoading">LOADING 3D GARMENT...</div>
             <div class="merch__hud-bot mono">
               <span>DRAG 360° TO ORBIT</span>
               <div class="merch__cam-tools">
@@ -283,15 +284,8 @@
             <span class="merch__concept-pill"><i class="dot"></i><span id="merchStatus"></span></span>
           </div>
 
-          <div class="merch__items mono" id="merchItems" role="tablist" aria-label="Select merch concept"></div>
-
           <h2 class="merch__title" id="merchTitle"></h2>
           <p class="merch__desc" id="merchDesc"></p>
-
-          <div class="merch__control" id="merchColorWrap" hidden>
-            <span class="mono merch__label">Select color</span>
-            <div class="merch__colors" id="merchColors"></div>
-          </div>
 
           <div class="merch__control">
             <span class="mono merch__label">Camera angle</span>
@@ -304,16 +298,16 @@
 
           <div class="merch__control">
             <div class="merch__size-head mono">
-              <span class="merch__label" id="merchSizeLabel">Select size (Sri Lanka)</span>
+              <span class="merch__label">Select size (Sri Lanka)</span>
               <span id="merchFitNote">SL UNISEX · 5'5"–5'8"</span>
             </div>
             <div class="merch__sizes mono" id="merchSizes"></div>
           </div>
 
           <div class="merch__specs mono" id="merchSpecs">
-            <div><span id="msLbl1">CHEST (FULL)</span><b id="msVal1">40" (102 CM)</b></div>
-            <div><span id="msLbl2">LENGTH</span><b id="msVal2">27.5" (70 CM)</b></div>
-            <div><span id="msLbl3">SHOULDER</span><b id="msVal3">18.5" (47 CM)</b></div>
+            <div><span>CHEST (FULL)</span><b id="msChest">40" (102 CM)</b></div>
+            <div><span>LENGTH</span><b id="msLength">27.5" (70 CM)</b></div>
+            <div><span>SHOULDER</span><b id="msShoulder">18.5" (47 CM)</b></div>
           </div>
 
           <div class="tags tags--dark" id="merchTags"></div>
@@ -409,6 +403,8 @@
   </div>
 
   <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/GLTFLoader.js"></script>
+  <script src="js/vendor/DecalGeometry.js"></script>
   <script src="js/brand-geometry.js"></script>
   <script src="js/config.js"></script>
   <script src="js/core.js"></script>
