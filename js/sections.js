@@ -102,6 +102,11 @@
               <div class="tags" data-bot-badges>
                 ${(b.badges || []).map((t) => `<span>${t}</span>`).join("")}
               </div>
+              ${b.id === "prox-morgan" ? `
+                <button type="button" class="btn btn--rail btn--solid-red bot-card__duel" data-open-duel>
+                  <span>Play High Noon Duel</span><b class="btn__arrow">→</b>
+                </button>
+              ` : ""}
             </article>
           `).join("")}
         </div>
@@ -256,6 +261,14 @@
             activeAudio.currentTime = frac * activeAudio.duration;
           });
         }
+      });
+
+      PX.stopAudioPreview = () => stopPreview(true);
+      PX.$$("[data-open-duel]", appsEl).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopPreview(true);
+          if (PX.openDuelModal) PX.openDuelModal();
+        });
       });
     }
 

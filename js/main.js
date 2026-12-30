@@ -174,10 +174,13 @@
     const passBtn = PX.el("button", "btn btn--rail", `<span>Mint squad pass</span><b class="btn__arrow">→</b>`);
     passBtn.type = "button";
     passBtn.addEventListener("click", () => { closeMenu(); setTimeout(() => PX.openPassModal && PX.openPassModal(), 340); });
+    const duelBtn = PX.el("button", "btn btn--rail", `<span>High Noon Duel</span><b class="btn__arrow">→</b>`);
+    duelBtn.type = "button";
+    duelBtn.addEventListener("click", () => { closeMenu(); setTimeout(() => PX.openDuelModal && PX.openDuelModal(), 340); });
     const sndBtn = PX.el("button", "btn btn--rail", `<span>Toggle audio</span><b class="btn__arrow">♪</b>`);
     sndBtn.type = "button";
     sndBtn.addEventListener("click", () => soundBtn && soundBtn.click());
-    menuUtilsEl.append(joinBtn, passBtn, sndBtn);
+    menuUtilsEl.append(joinBtn, duelBtn, passBtn, sndBtn);
   }
 
   let isMenuOpen = false;
@@ -256,6 +259,9 @@
   PX.closeModal = function (modalEl) {
     const m = modalEl || activeModal;
     if (!m) return;
+    if (m.id === "duelModal" && typeof PX.cleanupDuel === "function") {
+      PX.cleanupDuel();
+    }
     m.classList.remove("is-open");
     m.setAttribute("aria-hidden", "true");
     if (activeModal === m) activeModal = null;
@@ -286,6 +292,7 @@
   if (PX.initMerch) PX.initMerch();
   PX.initCTA();
   PX.initFooter();
+  if (PX.initDuel) PX.initDuel();
   if (PX.initMotion) PX.initMotion();
   if (PX.initLive) PX.initLive();
 
@@ -309,9 +316,21 @@
     }
   })();
 
+  const urlDuelChallenge = (function () {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const ms = parseInt(sp.get("duel") || "", 10);
+      if (!isFinite(ms) || ms < 80 || ms > 2500) return null;
+      const by = (sp.get("by") || "SQUADMATE").trim().replace(/[^\w\s.\-]/g, "").slice(0, 20) || "SQUADMATE";
+      return { challengeMs: ms, challengeBy: by };
+    } catch (_) {
+      return null;
+    }
+  })();
+
   const lines = CFG.preloader.lines;
   const bootStart = performance.now();
-  const bootDur = (PX.reduced || urlPassSerial) ? 220 : 1250;
+  const bootDur = (PX.reduced || urlPassSerial || urlDuelChallenge) ? 220 : 1250;
 
   function tickBoot(now) {
     const t = PX.m.clamp((now - bootStart) / bootDur);
@@ -335,6 +354,8 @@
       }
       if (urlPassSerial && typeof PX.verifyPassBySerial === "function") {
         PX.verifyPassBySerial(urlPassSerial);
+      } else if (urlDuelChallenge && typeof PX.openDuelModal === "function") {
+        PX.openDuelModal(urlDuelChallenge);
       }
     }
   }

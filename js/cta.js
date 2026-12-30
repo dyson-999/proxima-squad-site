@@ -36,6 +36,9 @@
         if (b.action === "pass") {
           el.type = "button";
           el.addEventListener("click", () => PX.openPassModal && PX.openPassModal());
+        } else if (b.action === "duel") {
+          el.type = "button";
+          el.addEventListener("click", () => PX.openDuelModal && PX.openDuelModal());
         } else {
           el.href = b.href || "#";
           if (b.primary) { el.target = "_blank"; el.rel = "noopener"; }
@@ -185,10 +188,15 @@
         div.innerHTML = `<h4 class="mono">[ ${col.title} ]</h4><ul>${linksHtml}</ul>`;
         colsEl.appendChild(div);
       });
-      // Smooth scroll for internal footer links
+      // Smooth scroll (or modal trigger) for internal footer links
       PX.$$("a[href^='#']", colsEl).forEach((a) => {
         a.addEventListener("click", (e) => {
           const id = a.getAttribute("href").slice(1);
+          if (id === "duel") {
+            e.preventDefault();
+            if (PX.openDuelModal) PX.openDuelModal();
+            return;
+          }
           if (id && document.getElementById(id)) {
             e.preventDefault();
             PX.scrollToId(id);

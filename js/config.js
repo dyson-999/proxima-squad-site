@@ -405,6 +405,7 @@ window.PROXIMA_CONFIG = {
     body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, squad up across 51+ games, or chill for a late-night watch party.",
     buttons: [
       { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf", primary: true },
+      { label: "High Noon Duel", action: "duel" },
       { label: "Generate pass", action: "pass" },
       { label: "Back to top", href: "#intro" }
     ]
@@ -414,10 +415,14 @@ window.PROXIMA_CONFIG = {
     columns: [
       { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
-      { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" }, { label: "Live Voice Feed", href: "#network" } ] }
+      { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "High Noon Duel", href: "#duel" }, { label: "Campfire Ranks", href: "#path" } ] }
     ],
     legal: "© 2026 Proxima Squad · Est. Jun 2022 · Built by Dyson. Community project, not affiliated with any game publisher.",
     passCard: { kicker: "[ PASS · GENERATOR ]", title: "Mint your PROX pass", cta: "Open generator" }
+  },
+
+  duel: {
+    endpoint: "/api/duels"
   },
 
   pass: {
