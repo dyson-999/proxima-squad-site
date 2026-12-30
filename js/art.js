@@ -749,10 +749,8 @@
         const y = y0 + Math.sin(t * 7.2 + i * 0.42 + (seedNum % 97) * 0.13) * 26 * Math.sin(t * Math.PI);
         if (x === rx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = i === 9
-        ? (verified ? "rgba(253,68,73,0.78)" : "rgba(255,255,255,0.22)")
-        : "rgba(255,255,255,0.08)";
-      ctx.lineWidth = i === 9 ? 2 : 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
     // Giant official emblem centered inside right panel
@@ -901,11 +899,14 @@
     }
 
     // Live Bot Telemetry Strip (4 crisp cells)
+    const vibeList = (PX.cfg.pass && PX.cfg.pass.nonGames) || [];
+    const chosenGame = String(data.game || "Valorant");
+    const isNonGamer = vibeList.some((v) => v.toLowerCase() === chosenGame.toLowerCase());
     const cells = [
       ["VOICE TIME", verified ? String(data.voiceTime || "0m").toUpperCase() : "--", false],
       ["BOUNTY", verified ? ("$" + Number(data.bounty || 100).toLocaleString("en-US")) : "$0", verified],
       ["BEST STREAK", verified ? `${Number(data.streak || 0)} DAYS` : "--", false],
-      ["MAIN GAME", String(data.game || "Valorant").toUpperCase(), false]
+      [isNonGamer ? "SQUAD VIBE" : "MAIN GAME", chosenGame.toUpperCase(), false]
     ];
     const cy = 408, ch = 104, cw = rW / 4;
     cells.forEach(([k, v, accentVal], i) => {

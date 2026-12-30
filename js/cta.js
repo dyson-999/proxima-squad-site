@@ -320,7 +320,33 @@
       if (!sel) return;
       sel.innerHTML = (opts || []).map((o) => `<option value="${o}">${o}</option>`).join("");
     }
-    populateSelect(pfGame, PX.cfg.pass.games);
+    function populateGameSelect(sel, games, nonGames) {
+      if (!sel) return;
+      sel.innerHTML = "";
+      if (Array.isArray(games) && games.length) {
+        const g1 = document.createElement("optgroup");
+        g1.label = "Games";
+        games.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          g1.appendChild(opt);
+        });
+        sel.appendChild(g1);
+      }
+      if (Array.isArray(nonGames) && nonGames.length) {
+        const g2 = document.createElement("optgroup");
+        g2.label = "Non-Gaming / Hangout";
+        nonGames.forEach((name) => {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.textContent = name;
+          g2.appendChild(opt);
+        });
+        sel.appendChild(g2);
+      }
+    }
+    populateGameSelect(pfGame, PX.cfg.pass.games, PX.cfg.pass.nonGames);
     populateSelect(pfRegion, PX.cfg.pass.regions);
 
     let verifiedMember = null;
@@ -483,7 +509,7 @@
       avatarLoadToken++;
       if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
       if (pfLookup) { pfLookup.value = ""; pfLookup.focus(); }
-      setStatus("Prox Morgan locks your real Callsign, Bot Rank & stats.", "");
+      setStatus("Already in Proxima Squad Discord? Enter your username or server nickname to verify & lock your real Callsign, Bot Rank & stats.", "");
       syncLockedUi();
       redrawPass();
     }
