@@ -663,14 +663,14 @@
         const h1 = hashSerial(m.serial || m.handle || String(i));
         const h2 = hashSerial((m.serial || String(i)) + ":r");
         const rawP = hoursToProgress(m.hours);
-        // Subtle deterministic longitudinal spread so 0h drifters form a 3D helical cloud instead of stacking
-        const spread = (h1 - 0.5) * (m.hours < 1 ? 0.14 : 0.055);
-        const baseP = clamp(rawP + spread, 0.025, 0.992);
+        // Smooth helical galactic spread across all 200+ members so outer drifters form a rich 3D star cloud
+        const spread = (h1 - 0.5) * (m.hours < 0.5 ? 0.24 : (m.hours < 2 ? 0.14 : 0.055));
+        const baseP = clamp(rawP + spread, 0.02, 0.994);
         const tierIdx = clamp(Math.round(baseP * (waypoints3D.length - 1)), 0, waypoints3D.length - 1);
         const isTop3 = (m.rankPos || 99) <= 3;
         // Higher ranked members orbit closer to the luminous crimson spline core!
-        const minR = isTop3 ? 0.55 : (m.hours >= 50 ? 0.72 : 1.08);
-        const maxR = isTop3 ? 1.15 : (m.hours >= 50 ? 1.65 : 2.55);
+        const minR = isTop3 ? 0.52 : (m.hours >= 50 ? 0.72 : (m.hours >= 2 ? 1.0 : 1.25));
+        const maxR = isTop3 ? 1.12 : (m.hours >= 50 ? 1.65 : (m.hours >= 2 ? 2.4 : 3.25));
         const orbitR = lerp(minR, maxR, h2);
         const baseAngle = i * 2.399963 + h1 * Math.PI * 2; // Golden-angle spiral distribution
         const orbitSpeed = (0.045 + h2 * 0.065) * (i % 2 === 0 ? 1 : -1);
@@ -1263,20 +1263,24 @@
       // Sort back-to-front by depth so foreground stars paint cleanly over distant ones
       visibleMembers.sort((a, b) => b.dz - a.dz);
 
-      // Draw subtle 3D constellation tether filaments to nearest Rank Waypoint
-      for (let i = 0; i < visibleMembers.length; i++) {
+      // Draw clean 3D constellation tether filaments (priority/near stars only so 200+ stars stay uncluttered!)
+      let tetherCount = 0;
+      for (let i = visibleMembers.length - 1; i >= 0; i--) {
         const st = visibleMembers[i];
         const wpNode = projNodes[st.tierIdx];
         if (!wpNode || !wpNode.pt) continue;
         const isFocus = st === selectedStar || st === hoveredStar;
+        const isPriority = isFocus || st.member.inVoice || (st.member.rankPos || 999) <= 12;
+        if (!isPriority && (st.dz > 6.8 || tetherCount >= 18)) continue;
         const fade = clamp(1 - st.dz / 15.5) * clamp(st.dz / 1.1);
         if (fade <= 0.02 && !isFocus) continue;
+        if (!isPriority) tetherCount++;
 
         ctx.strokeStyle = isFocus
           ? "rgba(253,68,73,0.58)"
           : st.member.inVoice
             ? `rgba(46,229,139,${(fade * 0.24).toFixed(3)})`
-            : `rgba(255,255,255,${(fade * 0.075).toFixed(3)})`;
+            : `rgba(255,255,255,${(fade * 0.07).toFixed(3)})`;
         ctx.lineWidth = isFocus ? 1.25 : 0.75;
         ctx.beginPath();
         ctx.moveTo(st.sx, st.sy);
