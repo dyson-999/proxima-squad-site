@@ -383,7 +383,7 @@ window.PROXIMA_CONFIG = {
     status: "CONCEPT · IN DEVELOPMENT",
     title: "Proxima Tee 01",
     desc: "Drag 360° to inspect our first official squad T-shirt concept in real 3D — sculpted heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography across the back.",
-    model: "assets/merch/tshirt-3d.glb",
+    model: "assets/merch/tshirt-oversized.glb",
     frontDecal: "assets/merch/prox-mark-red.png",
     backDecal: "assets/merch/proxima-squad-2line.png",
     defaultSize: "M",
