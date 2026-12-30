@@ -382,20 +382,19 @@ window.PROXIMA_CONFIG = {
     tag: "[ MERCH — CONCEPT 01 ]",
     status: "CONCEPT · IN DEVELOPMENT",
     title: "Proxima Tee 01",
-    desc: "Drag 360° to inspect our first official squad T-shirt concept in real 3D — sculpted heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography across the back.",
-    model: "assets/merch/tshirt-oversized.glb",
-    frontDecal: "assets/merch/prox-mark-red.png",
-    backDecal: "assets/merch/proxima-squad-2line.png",
+    desc: "Our first official squad T-shirt concept — regular-fit heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography across the back.",
+    frontImage: "assets/merch/tshirt-front.jpg?v=2",
+    backImage: "assets/merch/tshirt-back.jpg",
     defaultSize: "M",
-    tags: ["Sri Lanka Unisex Fit", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
-    hint: "Drag anywhere on the 3D T-shirt to orbit 360° · Sri Lanka unisex sizing (size up +1 for baggy oversized fit).",
+    tags: ["Sri Lanka Regular Unisex", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
+    hint: "Drag left or right to turn smoothly · Click the Loupe (⊕) to inspect the cotton weave & print up close.",
     sizes: [
-      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.92 },
-      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.95 },
-      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"–5'8\"", scale: 0.99 },
-      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.02 },
-      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.05 },
-      { id: "XXL", chest: "46\" (117 CM)", length: "30.5\" (77 CM)", shoulder: "21.5\" (55 CM)", fit: "SL UNISEX · 5'11\"+",     scale: 1.08 }
+      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.94 },
+      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.97 },
+      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"–5'8\"", scale: 1.00 },
+      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.03 },
+      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.06 },
+      { id: "XXL", chest: "46\" (117 CM)", length: "30.5\" (77 CM)", shoulder: "21.5\" (55 CM)", fit: "SL UNISEX · 5'11\"+",     scale: 1.09 }
     ]
   },
 
