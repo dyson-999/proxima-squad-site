@@ -315,6 +315,15 @@
     const pfDownload = PX.$("#pfDownload");
     const pfActionAlt = PX.$("#pfActionAlt");
     const pmSerial = PX.$("#pmSerial");
+    const pfQrBtns = PX.$$("#pfQrModes button");
+    const pfScanBanner = PX.$("#pfScanBanner");
+    const pfScanTitle = PX.$("#pfScanTitle");
+    const pfScanSub = PX.$("#pfScanSub");
+    const pfScanJoin = PX.$("#pfScanJoin");
+
+    if (pfScanJoin && PX.cfg.links && PX.cfg.links.discord) {
+      pfScanJoin.href = PX.cfg.links.discord;
+    }
 
     function populateSelect(sel, opts) {
       if (!sel) return;
@@ -352,6 +361,7 @@
     let verifiedMember = null;
     let loadedAvatarImg = null;
     let avatarLoadToken = 0;
+    let qrMode = "verify"; // "verify" (live check + Discord join) | "discord" (direct invite)
 
     function setStatus(text, tone) {
       if (!pfStatus) return;
@@ -406,11 +416,21 @@
         joined: verifiedMember ? verifiedMember.joined : "",
         online: verifiedMember ? !!verifiedMember.online : false,
         avatarImg: verifiedMember ? loadedAvatarImg : null,
+        qrMode,
         game: pfGame ? pfGame.value : "Valorant",
         region: pfRegion ? pfRegion.value : "Sri Lanka",
         serial
       });
     }
+
+    pfQrBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        qrMode = b.dataset.qr === "discord" ? "discord" : "verify";
+        pfQrBtns.forEach((el) => el.classList.toggle("is-active", el.dataset.qr === qrMode));
+        redrawPass();
+        PX.audio.blip(qrMode === "verify" ? 1020 : 840, 0.04, 0.03);
+      });
+    });
 
     function applyVerifiedMember(member) {
       verifiedMember = member;
@@ -508,6 +528,7 @@
       loadedAvatarImg = null;
       avatarLoadToken++;
       if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
+      if (pfScanBanner) pfScanBanner.hidden = true;
       if (pfLookup) { pfLookup.value = ""; pfLookup.focus(); }
       setStatus("Already in Proxima Squad Discord? Enter your username or server nickname to verify & lock your real Callsign, Bot Rank & stats.", "");
       syncLockedUi();
@@ -521,6 +542,7 @@
         return;
       }
       if (pfVerifyBtn) pfVerifyBtn.disabled = true;
+      if (pfScanBanner) pfScanBanner.hidden = true;
       setStatus("Checking Proxima Squad Discord via Prox Morgan...", "");
       if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
 
@@ -599,6 +621,57 @@
       if (PX.openModal && passModal) PX.openModal(passModal);
       if (pfLookup && !verifiedMember) setTimeout(() => pfLookup.focus(), 120);
       PX.audio.blip(1040, 0.05, 0.04);
+    };
+
+    /* ---------- Auto-Verify Scanned QR Serial (?pass=PRX-XXXX-XXXX) ---------- */
+    PX.verifyPassBySerial = async function (rawSerial) {
+      const serial = String(rawSerial || "").trim().toUpperCase();
+      if (!serial) return;
+
+      if (pfScanBanner) {
+        pfScanBanner.hidden = false;
+        pfScanBanner.classList.remove("is-invalid");
+      }
+      if (pfScanTitle) pfScanTitle.textContent = `● VERIFYING SERIAL ${serial}...`;
+      if (pfScanSub) pfScanSub.textContent = "Checking live with Prox Morgan on Proxima Squad Discord...";
+      if (PX.openModal && passModal) PX.openModal(passModal);
+      redrawPass();
+
+      try {
+        const endpoint = (PX.cfg.pass && PX.cfg.pass.memberEndpoint) || "/api/member";
+        const r = await fetch(`${endpoint}?serial=${encodeURIComponent(serial)}`, { cache: "no-store" });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || !data.ok) {
+          if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
+          if (pfScanTitle) pfScanTitle.textContent = "✕ VERIFICATION UNAVAILABLE";
+          if (pfScanSub) pfScanSub.textContent = (data && data.error) || "Prox Morgan could not be reached right now.";
+          return;
+        }
+        if (!data.found || !data.member) {
+          verifiedMember = null;
+          loadedAvatarImg = null;
+          syncLockedUi();
+          redrawPass();
+          if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
+          if (pfScanTitle) pfScanTitle.textContent = `✕ PASS NOT RECOGNIZED (${serial})`;
+          if (pfScanSub) pfScanSub.textContent = "This serial does not match an active Proxima Squad member — or they have left the server.";
+          return;
+        }
+
+        applyVerifiedMember(data.member);
+        if (pfLookup) pfLookup.value = data.member.callsign || "";
+        if (pfScanBanner) pfScanBanner.classList.remove("is-invalid");
+        if (pfScanTitle) pfScanTitle.textContent = "✓ AUTHENTIC PROXIMA SQUAD PASS · VERIFIED LIVE";
+        if (pfScanSub) {
+          const liveNote = data.member.online ? "Currently online in Discord" : "Verified active server member";
+          pfScanSub.textContent = `${data.member.callsign} (${data.member.handle}) · ${data.member.rank} · ${data.member.voiceTime} in VC · ${liveNote}.`;
+        }
+        setStatus(`✓ QR Serial ${serial} verified live via Prox Morgan.`, "ok");
+      } catch (_) {
+        if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
+        if (pfScanTitle) pfScanTitle.textContent = "✕ VERIFICATION OFFLINE";
+        if (pfScanSub) pfScanSub.textContent = "Could not reach Prox Morgan right now. You can still join Proxima Squad Discord below.";
+      }
     };
   };
 })();

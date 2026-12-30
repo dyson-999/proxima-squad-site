@@ -753,9 +753,9 @@
       ctx.lineWidth = 1;
       ctx.stroke();
     }
-    // Giant official emblem centered inside right panel
-    const emH = 266, emW = emH * PX.MARK_RATIO;
-    PX.drawMark(ctx, rx + (w - rx - emW) * 0.5, h * 0.41 - emH * 0.5, emH, verified ? C.accent : "rgba(253,68,73,0.45)");
+    // Giant official emblem centered inside upper right panel
+    const emH = 224, emW = emH * PX.MARK_RATIO;
+    PX.drawMark(ctx, rx + (w - rx - emW) * 0.5, 206 - emH * 0.5, emH, verified ? C.accent : "rgba(253,68,73,0.45)");
     ctx.restore();
 
     // Top-left official wordmark
@@ -941,20 +941,70 @@
     ctx.fillText(`REGION  ${String(data.region || "Sri Lanka").toUpperCase()}  //  ${PX.cfg.brand.coords}`, 52, 592);
     ctx.fillText(`ISSUED  ${issuedDate} (SL TIME)  ·  PROXIMA SQUAD`, 52, 622);
 
-    // Right panel footer: Procedural barcode seeded from permanent serial
-    const bx = rx + 36, by = h - 122, bw = w - rx - 72, bh = 52;
-    const rng = PX.rng(seedNum);
-    let cur = bx;
-    while (cur < bx + bw - 4) {
-      const barW = 2 + Math.floor(rng() * 6);
-      const gap = 2 + Math.floor(rng() * 5);
-      ctx.fillStyle = (verified && rng() > 0.85) ? C.accent : "#ECECE8";
-      ctx.fillRect(cur, by, Math.min(barW, bx + bw - cur), bh);
-      cur += barW + gap;
+    // Right panel footer: Real scannable ISO/IEC 18004 QR Verification + Discord Invite dock
+    const divY = 392;
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx + 32, divY); ctx.lineTo(w - 32, divY); ctx.stroke();
+
+    const discordUrl = (PX.cfg && PX.cfg.links && PX.cfg.links.discord) || "https://discord.gg/kb7uDbZepf";
+    const siteBase = "https://proximasquad.vercel.app";
+    const qrMode = (verified && data.qrMode !== "discord") ? "verify" : "discord";
+    const qrPayload = qrMode === "verify"
+      ? `${siteBase}/?pass=${encodeURIComponent(serialStr)}`
+      : discordUrl;
+
+    const qrX = rx + 36, qrY = 424, qrS = 172;
+    // Left crimson accent rail beside (outside) the pure-white QR quiet zone
+    ctx.fillStyle = verified ? C.accent : "rgba(253,68,73,0.55)";
+    ctx.fillRect(qrX - 6, qrY, 4, qrS);
+
+    if (typeof PX.drawQR === "function") {
+      PX.drawQR(ctx, qrPayload, qrX, qrY, qrS, { bg: "#FFFFFF", fg: "#09090C", quiet: 3 });
+    } else {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(qrX, qrY, qrS, qrS);
     }
-    ctx.fillStyle = verified ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.42)";
-    ctx.font = '500 12px "JetBrains Mono", monospace';
-    ctx.fillText(verified ? "VERIFIED · PROXIMA SQUAD DISCORD" : "UNVERIFIED · JOIN DISCORD TO MINT", bx, h - 42);
+
+    // Crisp scan metadata column beside QR code
+    const qtx = qrX + qrS + 18;
+    ctx.fillStyle = C.accent;
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.fillText("[ SCAN QR ]", qtx, qrY + 22);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+    if (qrMode === "verify") {
+      ctx.fillText("LIVE VERIFY", qtx, qrY + 56);
+      ctx.fillText("+ DISCORD", qtx, qrY + 82);
+    } else {
+      ctx.fillText("JOIN SQUAD", qtx, qrY + 56);
+      ctx.fillText("DISCORD", qtx, qrY + 82);
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.56)";
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    if (qrMode === "verify") {
+      ctx.fillText("CHECK LIVE RANK,", qtx, qrY + 114);
+      ctx.fillText("STATS & JOIN", qtx, qrY + 131);
+      ctx.fillText("PROXIMA SQUAD", qtx, qrY + 148);
+    } else {
+      ctx.fillText("POINT CAMERA TO", qtx, qrY + 114);
+      ctx.fillText("OPEN OFFICIAL", qtx, qrY + 131);
+      ctx.fillText("SERVER INVITE", qtx, qrY + 148);
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,0.34)";
+    ctx.font = '500 10px "JetBrains Mono", monospace';
+    ctx.fillText("ISO 18004 // EC-M", qtx, qrY + qrS - 3);
+
+    // Bottom verification URL stamp
+    ctx.fillStyle = verified ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.44)";
+    ctx.font = '500 11.5px "JetBrains Mono", monospace';
+    const footLabel = qrMode === "verify"
+      ? "PROXIMASQUAD.VERCEL.APP // VERIFY + JOIN"
+      : "DISCORD.GG/KB7UDBZEPF // OFFICIAL INVITE";
+    ctx.fillText(footLabel, rx + 32, h - 46);
 
     // Registration crosshairs & outer frame
     drawCrosshair(ctx, rx, cy, 10, C.accent);

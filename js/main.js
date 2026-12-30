@@ -299,9 +299,19 @@
   const preCoords = PX.$("#preCoords");
   if (preCoords) preCoords.textContent = CFG.brand.coords;
 
+  const urlPassSerial = (function () {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const val = (sp.get("pass") || "").trim().toUpperCase();
+      return /^PRX-[A-F0-9]{4}-[A-F0-9]{4}$/.test(val) ? val : "";
+    } catch (_) {
+      return "";
+    }
+  })();
+
   const lines = CFG.preloader.lines;
   const bootStart = performance.now();
-  const bootDur = PX.reduced ? 250 : 1250;
+  const bootDur = (PX.reduced || urlPassSerial) ? 220 : 1250;
 
   function tickBoot(now) {
     const t = PX.m.clamp((now - bootStart) / bootDur);
@@ -322,6 +332,9 @@
       if (pre) {
         pre.classList.add("is-done");
         setTimeout(() => pre.remove(), 1100);
+      }
+      if (urlPassSerial && typeof PX.verifyPassBySerial === "function") {
+        PX.verifyPassBySerial(urlPassSerial);
       }
     }
   }
