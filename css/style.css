@@ -935,6 +935,30 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .pass-locked__grid > div:last-child { grid-column: 1 / -1; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .09); }
 .pass-locked__grid span { display: block; font-size: 9px; color: rgba(236, 236, 232, .45); margin-bottom: 2px; }
 .pass-locked__grid b { display: block; font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pass-qr-modes { display: grid; grid-template-columns: 1fr 1fr; }
+.pass-qr-modes button {
+  height: 36px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, .2); margin-right: -1px;
+  font-size: 9.5px; color: rgba(236, 236, 232, .62); transition: background .2s, color .2s, border-color .2s;
+}
+.pass-qr-modes button:hover { color: #fff; background: rgba(255, 255, 255, .05); }
+.pass-qr-modes button.is-active {
+  color: #fff; background: rgba(253, 68, 73, .16); border-color: var(--accent);
+  border-left: 3px solid var(--accent); position: relative; z-index: 1;
+}
+.pass-scan-banner {
+  border: 1px solid rgba(46, 229, 139, .45); border-left: 3px solid #2EE58B;
+  background: rgba(46, 229, 139, .08); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.pass-scan-banner[hidden] { display: none; }
+.pass-scan-banner.is-invalid {
+  border-color: rgba(253, 68, 73, .55); border-left-color: var(--accent);
+  background: rgba(253, 68, 73, .1);
+}
+.pass-scan-banner__meta { font-size: 10px; font-weight: 600; color: #2EE58B; letter-spacing: .06em; }
+.pass-scan-banner.is-invalid .pass-scan-banner__meta { color: var(--accent); }
+.pass-scan-banner__sub { margin: 0; font-size: 12.5px; line-height: 1.4; color: rgba(236, 236, 232, .85); }
+.pass-scan-banner__cta { margin-top: 4px; height: 38px; font-size: 10.5px; justify-content: center; }
 .pass-preview { padding: 26px; display: flex; align-items: center; justify-content: center; background: #0C0C10; }
 .pass-preview canvas { width: 100%; height: auto; background: transparent; border: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
 
