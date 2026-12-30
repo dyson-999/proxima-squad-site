@@ -709,11 +709,6 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
   width: 100%; height: 100%; object-fit: contain; display: block;
   pointer-events: none; user-select: none;
 }
-.merch__sheen {
-  position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  opacity: 0; transition: opacity .35s ease; mix-blend-mode: screen;
-}
-.merch__stage:hover .merch__sheen { opacity: 1; }
 .merch__loupe {
   position: absolute; left: 0; top: 0; width: 186px; height: 186px; z-index: 4;
   border: 1px solid var(--accent); background-color: #111015; background-repeat: no-repeat;
