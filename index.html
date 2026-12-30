@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
 
@@ -264,9 +264,9 @@
               <span id="merchViewLabel">[ VIEW // FRONT ]</span>
               <span class="merch__swatch" id="merchSwatch"><i></i><b>#1A1A1A</b></span>
             </div>
-            <div class="merch__viewport" id="merchViewport" aria-label="Interactive T-shirt studio — drag left or right to rotate">
+            <div class="merch__viewport" id="merchViewport" aria-label="Proxima Squad Concept T-Shirt Studio Preview">
               <div class="merch__rotor" id="merchRotor">
-                <div class="merch__face merch__face--front" id="merchFaceFront">
+                <div class="merch__face merch__face--front is-active" id="merchFaceFront">
                   <img id="merchFrontImg" src="" alt="Proxima Squad Concept T-Shirt — Front" draggable="false">
                 </div>
                 <div class="merch__face merch__face--back" id="merchFaceBack">
@@ -279,7 +279,7 @@
               </div>
             </div>
             <div class="merch__hud-bot mono">
-              <span id="merchDragHint">DRAG TO TURN</span>
+              <span id="merchDragHint">STUDIO PREVIEW</span>
               <div class="merch__cam-tools">
                 <button type="button" id="merchLoupeBtn" aria-pressed="false" title="Toggle fabric macro zoom loupe">⊕</button>
                 <button type="button" id="merchZoomOut" aria-label="Zoom out" title="Zoom out">−</button>
@@ -326,7 +326,7 @@
 
           <div class="btn-row merch__actions">
             <button type="button" class="btn btn--rail btn--solid-red" id="merchVoteBtn"><span>Vote Tee Size M in Discord</span><b class="btn__arrow">↗</b></button>
-            <button type="button" class="btn btn--rail" id="merchFlipBtn"><span>Turn 180°</span><b class="btn__arrow">↻</b></button>
+            <button type="button" class="btn btn--rail" id="merchFlipBtn"><span>View Back</span><b class="btn__arrow">→</b></button>
           </div>
           <p class="mono merch__hint" id="merchHint"></p>
         </div>
