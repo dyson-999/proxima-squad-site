@@ -379,22 +379,56 @@ window.PROXIMA_CONFIG = {
   },
 
   merch: {
-    tag: "[ MERCH — CONCEPT 01 ]",
+    tag: "[ MERCH — 3D CONCEPTS ]",
     status: "CONCEPT · IN DEVELOPMENT",
-    title: "Proxima Tee 01",
-    desc: "Our first official squad T-shirt concept — cut in heavyweight matte #1A1A1A charcoal matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the front and bold Proxima Squad typography across the back.",
-    frontImage: "assets/merch/tshirt-front.jpg?v=2",
-    backImage: "assets/merch/tshirt-back.jpg",
-    defaultSize: "M",
-    tags: ["Sri Lanka Unisex Fit", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
-    hint: "Sri Lanka standard unisex sizing (size up +1 if you want a baggy oversized look). Pick your size & vote in Discord.",
-    sizes: [
-      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.91 },
-      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.94 },
-      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"–5'8\"", scale: 0.98 },
-      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.01 },
-      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.04 },
-      { id: "XXL", chest: "46\" (117 CM)", length: "30.5\" (77 CM)", shoulder: "21.5\" (55 CM)", fit: "SL UNISEX · 5'11\"+",     scale: 1.07 }
+    decals: {
+      mark: "assets/merch/prox-mark-red.png",
+      back2Line: "assets/merch/proxima-squad-2line.png",
+      band1Line: "assets/merch/proxima-squad-1line.png"
+    },
+    items: [
+      {
+        id: "tee",
+        shortTitle: "Proxima Tee 01",
+        title: "Proxima Tee 01",
+        desc: "Drag 360° to inspect our first squad T-shirt concept in real 3D — heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography on the back.",
+        defaultSize: "M",
+        sizeLabel: "Select size (Sri Lanka)",
+        sizeHudTag: "SL UNISEX",
+        specLabels: ["CHEST (FULL)", "LENGTH", "SHOULDER"],
+        tags: ["Sri Lanka Unisex Fit", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
+        hint: "Drag anywhere on the 3D shirt to spin 360° · Sri Lanka unisex sizing (size up +1 for baggy oversized fit).",
+        sizes: [
+          { id: "XS",  specs: ["36\" (91 CM)",  "25.5\" (65 CM)", "16.5\" (42 CM)"], fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.91 },
+          { id: "S",   specs: ["38\" (97 CM)",  "26.5\" (67 CM)", "17.5\" (44 CM)"], fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.94 },
+          { id: "M",   specs: ["40\" (102 CM)", "27.5\" (70 CM)", "18.5\" (47 CM)"], fit: "SL UNISEX · 5'5\"–5'8\"", scale: 0.98 },
+          { id: "L",   specs: ["42\" (107 CM)", "28.5\" (72 CM)", "19.5\" (50 CM)"], fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.01 },
+          { id: "XL",  specs: ["44\" (112 CM)", "29.5\" (75 CM)", "20.5\" (52 CM)"], fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.04 },
+          { id: "XXL", specs: ["46\" (117 CM)", "30.5\" (77 CM)", "21.5\" (55 CM)"], fit: "SL UNISEX · 5'11\"+",     scale: 1.07 }
+        ]
+      },
+      {
+        id: "band",
+        shortTitle: "Wristband 01",
+        title: "Proxima Band 01",
+        desc: "Matching squad wristband concept built in the exact same Proxima Squad theme — thick soft-touch silicone with real debossed #FD4449 PROX emblem on the front and official PROXIMA SQUAD server lettering across the opposite side. Switch between Matte Black and Matte White below.",
+        defaultColor: "black",
+        defaultSize: "M/L",
+        sizeLabel: "Select wrist size (Sri Lanka)",
+        sizeHudTag: "SILICONE BAND",
+        specLabels: ["CIRCUMFERENCE", "BAND WIDTH", "THICKNESS"],
+        tags: ["100% Soft Silicone", "Debossed #FD4449 Inlay", "Black & White Editions", "Waterproof"],
+        hint: "Drag 360° & tilt the wristband to inspect the debossed PROX mark and PROXIMA SQUAD lettering.",
+        colors: [
+          { id: "black", name: "Matte Black", short: "Black", hex: "#1A1A1A" },
+          { id: "white", name: "Matte White", short: "White", hex: "#ECECE6" }
+        ],
+        sizes: [
+          { id: "S/M",  specs: ["180 MM (7.1\")", "18 MM", "2.4 MM"], fit: "SLIM WRIST · YOUTH / PETITE", scale: 0.93 },
+          { id: "M/L",  specs: ["202 MM (8.0\")", "18 MM", "2.4 MM"], fit: "STANDARD ADULT · MOST COMMON", scale: 1.00 },
+          { id: "L/XL", specs: ["210 MM (8.3\")", "18 MM", "2.4 MM"], fit: "RELAXED FIT · BROAD WRIST",    scale: 1.06 }
+        ]
+      }
     ]
   },
 
