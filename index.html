@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
 </head>
 <body>
 
@@ -506,6 +506,68 @@
     </div>
   </div>
 
+  <div class="modal duel-modal" id="duelModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="duelPrompt">
+    <div class="modal__backdrop" data-close></div>
+    <div class="duel-panel">
+      <div class="duel-bar mono">
+        <span>[ HIGH NOON · QUICK-DRAW ARENA ]</span>
+        <span class="duel-bar__rec" id="duelServerRec">PROX MORGAN LIVE</span>
+        <span class="duel-bar__best" id="duelBest">YOUR BEST: --</span>
+        <button type="button" class="duel-bar__btn mono" id="duelSoundBtn">VOICE: ON</button>
+        <button type="button" class="modal__close mono" data-close>Close ✕</button>
+      </div>
+
+      <div class="duel-top">
+        <div class="duel-modes mono" id="duelModes">
+          <button type="button" class="is-active" data-duel-mode="boss">VS Prox Morgan</button>
+          <button type="button" data-duel-mode="ghost">VS Squad Ghost</button>
+          <button type="button" data-duel-mode="challenge">Challenge / 2P</button>
+        </div>
+        <div class="duel-player-tag">
+          <span class="mono">YOUR CALLSIGN</span>
+          <input id="duelPlayerName" maxlength="18" placeholder="OUTLAW" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="duel-subbar" id="duelSubControls"></div>
+
+      <div class="duel-stage" id="duelStage">
+        <canvas class="duel-canvas" id="duelCanvas" aria-hidden="true"></canvas>
+        <i class="duel-letterbox duel-letterbox--top" aria-hidden="true"></i>
+        <i class="duel-letterbox duel-letterbox--bot" aria-hidden="true"></i>
+
+        <div class="duel-fighters">
+          <div class="duel-fighter duel-fighter--p1">
+            <span class="mono duel-fighter__role">CHALLENGER</span>
+            <b class="duel-fighter__name" id="duelP1Name">OUTLAW</b>
+            <small class="mono duel-fighter__sub" id="duelP1Sub">CLICK / TAP / SPACE</small>
+            <div class="duel-fighter__time mono" id="duelP1Time">READY</div>
+          </div>
+
+          <div class="duel-center">
+            <span class="mono duel-center__kicker" id="duelKicker">[ HIGH NOON SHOWDOWN ]</span>
+            <h2 class="duel-center__prompt" id="duelPrompt">STEP UP TO THE LINE</h2>
+            <p class="duel-center__sub" id="duelSubPrompt">Wait for Prox Morgan's signal. Firing early is an instant foul.</p>
+            <button type="button" class="btn btn--rail btn--solid-red duel-start-btn" id="duelStartBtn"><span>Start Duel (Space)</span><b class="btn__arrow">→</b></button>
+            <div class="duel-result-bar" id="duelResultBar" hidden>
+              <button type="button" class="btn btn--rail btn--solid-red" id="duelRetryBtn"><span>Rematch</span><b class="btn__arrow">↻</b></button>
+              <button type="button" class="btn btn--rail" id="duelCopyLinkBtn"><span>Copy Challenge Link</span><b class="btn__arrow">↗</b></button>
+              <button type="button" class="btn btn--rail" id="duelCardBtn"><span>Download Card PNG</span><b class="btn__arrow">↓</b></button>
+            </div>
+          </div>
+
+          <div class="duel-fighter duel-fighter--p2">
+            <img class="duel-fighter__av" id="duelP2Av" src="assets/bots/prox-morgan.jpg" alt="">
+            <span class="mono duel-fighter__role">OPPONENT</span>
+            <b class="duel-fighter__name" id="duelP2Name">PROX MORGAN</b>
+            <small class="mono duel-fighter__sub" id="duelP2Sub">CAMP OUTLAW · ~255 MS</small>
+            <div class="duel-fighter__time mono" id="duelP2Time">READY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/vendor/three.min.js"></script>
   <script src="js/brand-geometry.js"></script>
   <script src="js/config.js"></script>
@@ -518,6 +580,7 @@
   <script src="js/merch3d.js"></script>
   <script src="js/globe.js"></script>
   <script src="js/cta.js"></script>
+  <script src="js/duel.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/live.js"></script>
   <script src="js/main.js"></script>
