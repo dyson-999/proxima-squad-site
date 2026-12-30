@@ -57,7 +57,7 @@
     if (appsEl && Array.isArray(cfg.bots) && cfg.bots.length) {
       appsEl.innerHTML = `
         <div class="prox-apps__head">
-          <span class="mono tag">[ PROX APPS — ${PX.pad(cfg.bots.length)} ]</span>
+          <span class="mono tag">[ PROX APPS · ${PX.pad(cfg.bots.length)} ]</span>
           <span class="mono prox-apps__sync" id="proxAppsSync"><i class="dot"></i> SYNCING LIVE BOT STATUS</span>
         </div>
         <div class="prox-apps__grid">
@@ -205,7 +205,7 @@
         };
         audioEl.onerror = () => {
           if (activeAudio === audioEl) {
-            if (d.captionEl) d.captionEl.textContent = "Preview unavailable — join Discord to hear it live!";
+            if (d.captionEl) d.captionEl.textContent = "Preview unavailable. Join Discord to hear it live!";
             stopPreview(false);
           }
         };

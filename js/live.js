@@ -271,7 +271,7 @@
       } else {
         const gameSummary = cleanTopGames.length
           ? `NOW PLAYING: ${cleanTopGames.slice(0, 2).map((g) => `${g.name.toUpperCase()} (${g.players})`).join(" · ")}`
-          : "ALL VOICE CHANNELS OPEN — HOP IN TO START A LOBBY";
+          : "ALL VOICE CHANNELS OPEN · HOP IN TO START A LOBBY";
         bodyHtml = `<div class="voice-feed__empty mono">${gameSummary}</div>`;
       }
 

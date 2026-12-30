@@ -56,18 +56,18 @@ window.PROXIMA_CONFIG = {
   preloader: { lines: ["Mounting lobby", "Linking Prox Morgan", "Tuning Frontier Radio", "Syncing live comms", "Ready"] },
 
   hero: {
-    tag: "[ 01 — INTRO ]",
+    tag: "[ 01 · INTRO ]",
     headlineBefore: "",                                  // text before inline wordmark
     headlineAfter: "is a Discord squad built for the late lobby.",
-    statement: "Est. Jun 2022 — Multi-game lobbies, movie nights, chill hangouts, and 2 custom 24/7 bots.",
+    statement: "Est. Jun 2022. Multi-game lobbies, movie nights, chill hangouts, and 2 custom 24/7 bots.",
     scrollCue: "Scroll to enter",
     portalImage: "assets/brand/lead-proxima-squad.jpg",
-    stage2Tag: "[ EMBLEM — PROX ]",
+    stage2Tag: "[ EMBLEM · PROX ]",
     stage2Caption: "Sculpted from the official PROX mark. Every chamfer follows the original 4 × 5 unit grid.",
     events: [
-      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 8 PM–5 AM",       art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
+      { title: "Nightly Campfire Ambience",       meta: "HANGOUT VC · 8 PM-5 AM",       art: "wave",   logo: "assets/bots/prox-morgan.jpg",       fit: "contain", seed: 3 },
       { title: "The Proxima Gazette",             meta: "#GENERAL · NIGHTLY 11:59 PM",  art: "bars",   logo: "assets/gallery/proxima-gazette.jpg", fit: "contain", seed: 7 },
-      { title: "Frontier Radio — 4 Stations",     meta: "/PLAY · 49 WILD WEST TRACKS",  art: "rings",  logo: "assets/bots/frontier-radio.jpg",    fit: "contain", seed: 11 },
+      { title: "Frontier Radio (4 Stations)",     meta: "/PLAY · 49 WILD WEST TRACKS",  art: "rings",  logo: "assets/bots/frontier-radio.jpg",    fit: "contain", seed: 11 },
       { title: "Multi-Game Squad Lobbies",        meta: "51+ GAMES · OPEN VOICE ROOMS", art: "target", logo: "assets/gallery/rdo-valentine.jpg",  fit: "cover",   seed: 5 }
     ]
   },
@@ -172,36 +172,36 @@ window.PROXIMA_CONFIG = {
     { code: "RDO",  label: "Red Dead Online",      image: "assets/wall/w96.jpg", fit: "cover" }
   ],
 
-  /* Reel posters — 100% real HD Proxima Squad screenshots (Reel 01 docks directly into NODE 96 on the 3D wall) */
+  /* Reel posters: 100% real HD Proxima Squad screenshots (Reel 01 docks directly into NODE 96 on the 3D wall) */
   reel: [
-    { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg", kicker: "RED DEAD ONLINE — POSSE",      line: "Lead Proxima Squad." },
-    { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg",    kicker: "RED DEAD 2 — LATE NIGHT",      line: "Under the frontier stars." },
-    { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA — CINEMA",   line: "Game. Chill. Vibe." },
-    { type: "heroPhoto", image: "assets/reel/reel-04-bf6-squad.jpg",   kicker: "BATTLEFIELD 6 — 4-MAN DROP",   line: "Drop in with the squad." },
-    { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg", kicker: "PROX MORGAN — OUTLAW TRIBUTE", line: "Always by the campfire." }
+    { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg", kicker: "RED DEAD ONLINE · POSSE",      line: "Lead Proxima Squad." },
+    { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg",    kicker: "RED DEAD 2 · LATE NIGHT",      line: "Under the frontier stars." },
+    { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA · CINEMA",   line: "Game. Chill. Vibe." },
+    { type: "heroPhoto", image: "assets/reel/reel-04-bf6-squad.jpg",   kicker: "BATTLEFIELD 6 · 4-MAN DROP",   line: "Drop in with the squad." },
+    { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg", kicker: "PROX MORGAN · OUTLAW TRIBUTE", line: "Always by the campfire." }
   ],
 
-  /* 3D helical spiral — 10 authentic Proxima Squad top games & custom bots (100% real imagery) */
+  /* 3D helical spiral: 10 authentic Proxima Squad top games & custom bots (100% real imagery) */
   squads: {
-    tag: "[ 03 — SQUADS ]",
+    tag: "[ 03 · SQUADS ]",
     kicker: "Top Games & Bots",
     items: [
       { code: "VAL", game: "Valorant",               title: "#1 · Where it began", summary: "Our #1 most-played game (18 active squad players). Proxima Squad started in June 2022 when two friends ditched Telegram for better Valorant voice comms.", tags: ["#1 Popular", "18 Players", "5-Stack"], art: "target", logo: "assets/gallery/valorant-ace.jpg",      fit: "cover",   seed: 1 },
-      { code: "RBR", game: "ROB RUN",                title: "#2 · Heist chaos",    summary: "Currently #2 in the server (7 active players) — chaotic co-op heists, frantic getaway runs, and packed late-night voice rooms.", tags: ["#2 Popular", "7 Players", "Co-op"], art: "grid",   logo: "assets/gallery/rob-run.jpg",           fit: "cover",   seed: 2 },
-      { code: "RBL", game: "ROBLOX",                 title: "#3 · Party nights",   summary: "Holding the #3 spot (5 active players) — unfiltered party chaos, obbies, horror modes, and chill multiplayer laughs with the crew.", tags: ["#3 Popular", "5 Players", "Party"], art: "dots",   logo: "assets/gallery/roblox.jpg",            fit: "contain", seed: 3 },
-      { code: "CS2", game: "Counter-Strike 2",       title: "#4 · Five-stack",     summary: "Our #4 most-played game (4 active players) — crisp five-stack premier queues, clutch rounds, and high-stakes voice comms.", tags: ["#4 Popular", "4 Players", "5v5"], art: "stairs", logo: "assets/gallery/cs2-squad.jpg",         fit: "cover",   seed: 4 },
-      { code: "PRX", game: "Prox Morgan",            title: "Campfire AI host",    summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout — 795 RVC v2 AI clips, live voice reactions, 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark",   logo: "assets/bots/prox-morgan.jpg",          fit: "contain", seed: 5 },
-      { code: "FTR", game: "Frontier Radio",         title: "Wild West radio",     summary: "Our second custom Oracle-hosted bot — 49 curated Red Dead & Spaghetti Western tracks streaming across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave",   logo: "assets/bots/frontier-radio.jpg",       fit: "contain", seed: 6 },
-      { code: "RDO", game: "Red Dead Online",        title: "Lead Proxima Squad",  summary: "Frontier posse rides through snowy Valentine, Tall Trees moonshine saloons, and nightly 8 PM–5 AM (Sri Lanka time) crackling campfire vibes in Hangout.", tags: ["Posse", "Hangout VC", "8PM–5AM SL"], art: "rings",  logo: "assets/gallery/rdo-saloon.jpg",        fit: "cover",   seed: 7 },
+      { code: "RBR", game: "ROB RUN",                title: "#2 · Heist chaos",    summary: "Currently #2 in the server (7 active players), full of chaotic co-op heists, frantic getaway runs, and packed late-night voice rooms.", tags: ["#2 Popular", "7 Players", "Co-op"], art: "grid",   logo: "assets/gallery/rob-run.jpg",           fit: "cover",   seed: 2 },
+      { code: "RBL", game: "ROBLOX",                 title: "#3 · Party nights",   summary: "Holding the #3 spot (5 active players) with unfiltered party chaos, obbies, horror modes, and chill multiplayer laughs with the crew.", tags: ["#3 Popular", "5 Players", "Party"], art: "dots",   logo: "assets/gallery/roblox.jpg",            fit: "contain", seed: 3 },
+      { code: "CS2", game: "Counter-Strike 2",       title: "#4 · Five-stack",     summary: "Our #4 most-played game (4 active players) for crisp five-stack premier queues, clutch rounds, and high-stakes voice comms.", tags: ["#4 Popular", "4 Players", "5v5"], art: "stairs", logo: "assets/gallery/cs2-squad.jpg",         fit: "cover",   seed: 4 },
+      { code: "PRX", game: "Prox Morgan",            title: "Campfire AI host",    summary: "Our custom 24/7 Arthur Morgan voice bot in Hangout, packing 795 RVC v2 AI clips, live voice reactions, a 12-quote soundboard, High Noon duels, WANTED posters & nightly Proxima Gazette.", tags: ["Prox App", "/prox", "795 Clips"], art: "mark",   logo: "assets/bots/prox-morgan.jpg",          fit: "contain", seed: 5 },
+      { code: "FTR", game: "Frontier Radio",         title: "Wild West radio",     summary: "Our second custom Oracle-hosted bot streaming 49 curated Red Dead & Spaghetti Western tracks across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics.", tags: ["Prox App", "/play", "4 Stations"], art: "wave",   logo: "assets/bots/frontier-radio.jpg",       fit: "contain", seed: 6 },
+      { code: "RDO", game: "Red Dead Online",        title: "Lead Proxima Squad",  summary: "Frontier posse rides through snowy Valentine, Tall Trees moonshine saloons, and nightly 8 PM-5 AM (Sri Lanka time) crackling campfire vibes in Hangout.", tags: ["Posse", "Hangout VC", "8PM-5AM SL"], art: "rings",  logo: "assets/gallery/rdo-saloon.jpg",        fit: "cover",   seed: 7 },
       { code: "MCB", game: "Minecraft",              title: "Proxima worlds",      summary: "Custom multiplayer survival worlds, late-night builds, and classic squad group shots in front of our glowing red PROXIMA sign.", tags: ["SMP", "Co-op", "Builds"], art: "bars",   logo: "assets/gallery/minecraft-proxima.jpg", fit: "cover",   seed: 8 },
-      { code: "BF6", game: "Battlefield & Tactical", title: "All-out warfare",     summary: "Battlefield 6, Battlefield V, Arma Reforger, Squad, and PUBG — full-squad tactical convoys, night sieges, and coordinated firefights.", tags: ["BF6", "Arma", "PUBG"], art: "target", logo: "assets/gallery/battlefield-6.jpg",     fit: "cover",   seed: 9 },
-      { code: "GTA", game: "GTA V & 51+ Games",      title: "51 games a week",     summary: "32 active members played 51 different games in the last 7 days — from GTA V tunnel runs and Sea of Thieves to Where Winds Meet and movie nights.", tags: ["51 Games/Wk", "32 Gamers", "Open VC"], art: "wave",   logo: "assets/gallery/gta-v.jpg",             fit: "cover",   seed: 10 }
+      { code: "BF6", game: "Battlefield & Tactical", title: "All-out warfare",     summary: "Battlefield 6, Battlefield V, Arma Reforger, Squad, and PUBG for full-squad tactical convoys, night sieges, and coordinated firefights.", tags: ["BF6", "Arma", "PUBG"], art: "target", logo: "assets/gallery/battlefield-6.jpg",     fit: "cover",   seed: 9 },
+      { code: "GTA", game: "GTA V & 51+ Games",      title: "51 games a week",     summary: "32 active members played 51 different games in the last 7 days, from GTA V tunnel runs and Sea of Thieves to Where Winds Meet and movie nights.", tags: ["51 Games/Wk", "32 Gamers", "Open VC"], art: "wave",   logo: "assets/gallery/gta-v.jpg",             fit: "cover",   seed: 10 }
     ]
   },
 
   about: {
-    tag: "[ 02 — ABOUT ]",
-    statement: "Proxima Squad started in June 2022 as a simple solution for two friends who just wanted to play Valorant together with better voice chat instead of Telegram. Today we're 200+ friendly gamers who play, chill, and hang out together — powered 24/7 by our own Prox Morgan and Frontier Radio bots.",
+    tag: "[ 02 · ABOUT ]",
+    statement: "Proxima Squad started in June 2022 as a simple solution for two friends who just wanted to play Valorant together with better voice chat instead of Telegram. Today we're 200+ friendly gamers who play, chill, and hang out together, powered 24/7 by our own Prox Morgan and Frontier Radio bots.",
     primary: "Join Discord",
     secondary: "Explore ranks",
     secondaryHref: "#path",
@@ -212,7 +212,7 @@ window.PROXIMA_CONFIG = {
         command: "/prox",
         tag: "VOICE & CAMPFIRE AI",
         logo: "assets/bots/prox-morgan.jpg",
-        summary: "24/7 Arthur Morgan (RVC v2, 795 clips) campfire companion in Hangout — live voice reactions, 12-clip soundboard, High Noon quick-draw duels, Old West WANTED posters, Outlaw ranks, 8 PM–5 AM (Sri Lanka time) campfire ambience & 11:59 PM Proxima Gazette.",
+        summary: "24/7 Arthur Morgan (RVC v2, 795 clips) campfire companion in Hangout with live voice reactions, 12-clip soundboard, High Noon quick-draw duels, Old West WANTED posters, Outlaw ranks, 8 PM-5 AM (Sri Lanka time) campfire ambience & 11:59 PM Proxima Gazette.",
         badges: ["795 AI Voice Clips", "High Noon Duels", "Proxima Gazette", "Live Telemetry"],
         audioPreview: {
           deckLabel: "HEAR PROX MORGAN · RVC V2 VOICE",
@@ -231,16 +231,16 @@ window.PROXIMA_CONFIG = {
         command: "/play",
         tag: "WILD WEST RADIO",
         logo: "assets/bots/frontier-radio.jpg",
-        summary: "24/7 local-audio Red Dead & Wild West music bot co-hosted on Oracle Cloud — 49 curated tracks across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics with interactive playback controls and Prox-Bot-aware auto-leave.",
+        summary: "24/7 local-audio Red Dead & Wild West music bot co-hosted on Oracle Cloud, streaming 49 curated tracks across Calm & Campfire, Saloon & Bar, Iconic Themes, and Wild West Classics with interactive playback controls and Prox-Bot-aware auto-leave.",
         badges: ["49 Curated Tracks", "4 Frontier Stations", "Interactive Player", "Zero Lag Audio"],
         audioPreview: {
           deckLabel: "TUNE FRONTIER RADIO · 4 STATIONS",
           idleText: "Tap any station for a 14-second stereo preview from our 49-track library.",
           tracks: [
             { label: "Calm & Campfire", file: "assets/audio/radio-calm.mp3",     caption: "STATION 01 · Lonely Cowboy Under 1899 Desert Stars" },
-            { label: "Saloon & Bar",    file: "assets/audio/radio-saloon.mp3",   caption: "STATION 02 · RDR2 Piano — A Quiet Time" },
-            { label: "Iconic Themes",   file: "assets/audio/radio-themes.mp3?v=2", caption: "STATION 03 · American Venom — Red Dead OST" },
-            { label: "Wild West",       file: "assets/audio/radio-wildwest.mp3", caption: "STATION 04 · For a Few Dollars More — Ennio Morricone" }
+            { label: "Saloon & Bar",    file: "assets/audio/radio-saloon.mp3",   caption: "STATION 02 · RDR2 Piano: A Quiet Time" },
+            { label: "Iconic Themes",   file: "assets/audio/radio-themes.mp3?v=2", caption: "STATION 03 · American Venom (Red Dead OST)" },
+            { label: "Wild West",       file: "assets/audio/radio-wildwest.mp3", caption: "STATION 04 · For a Few Dollars More (Ennio Morricone)" }
           ]
         }
       }
@@ -254,41 +254,41 @@ window.PROXIMA_CONFIG = {
   },
 
   archive: {
-    tag: "[ 04 — ARCHIVE ]",
+    tag: "[ 04 · ARCHIVE ]",
     title: "The archive",
     intro: "From two friends leaving Telegram for Valorant comms to a 200+ member hangout with two custom bots.",
     items: [
-      { id: "A-01", year: "2022",     cat: "Origin",     title: "Ditching Telegram",     desc: "June 2022: two friends — Dyson and Vix — spin up a private Discord server just to play Valorant together with better voice chat than Telegram.", stat: "2 friends · Est. Jun 2022", art: "mark",   logo: "assets/gallery/archive-origin.jpg?v=2",   fit: "contain", seed: 21 },
-      { id: "A-02", year: "2023",     cat: "Community",  title: "Beyond one game",       desc: "What began as a Valorant duo lobby expanded into multi-game squad nights — today 32 active members play 51+ different games in a single week.", stat: "51+ games weekly", art: "target", logo: "assets/gallery/archive-games-stats.jpg",  fit: "contain", seed: 22 },
+      { id: "A-01", year: "2022",     cat: "Origin",     title: "Ditching Telegram",     desc: "June 2022: two friends, Dyson and Vix, spin up a private Discord server just to play Valorant together with better voice chat than Telegram.", stat: "2 friends · Est. Jun 2022", art: "mark",   logo: "assets/gallery/archive-origin.jpg?v=2",   fit: "contain", seed: 21 },
+      { id: "A-02", year: "2023",     cat: "Community",  title: "Beyond one game",       desc: "What began as a Valorant duo lobby expanded into multi-game squad nights. Today 32 active members play 51+ different games in a single week.", stat: "51+ games weekly", art: "target", logo: "assets/gallery/archive-games-stats.jpg",  fit: "contain", seed: 22 },
       { id: "A-03", year: "2024",     cat: "Growth",     title: "200+ members strong",   desc: "Friendly zero-drama vibes, active voice channels, and late-night hangouts turned a private voice room into a 206-member Discord community.", stat: "150+ → 206 members", art: "dots",   logo: "assets/gallery/archive-server-card.jpg",  fit: "contain", seed: 23 },
-      { id: "A-04", year: "JAN 2025", cat: "Legend",     title: "Proxima in ink",        desc: "January 2025: Moderator Batta became the first member in Proxima Squad history to permanently ink 'Proxima' on his arm — turning a late-night gaming hangout into lifelong loyalty.", stat: "1st Squad Tattoo · Batta (Mod)", art: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain", seed: 29 },
+      { id: "A-04", year: "JAN 2025", cat: "Legend",     title: "Proxima in ink",        desc: "January 2025: Moderator Batta became the first member in Proxima Squad history to permanently ink 'Proxima' on his arm, turning a late-night gaming hangout into lifelong loyalty.", stat: "1st Squad Tattoo · Batta (Mod)", art: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain", seed: 29 },
       { id: "A-05", year: "2025",     cat: "Identity",   title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", logo: "assets/brand/prox-banner.png",            fit: "contain", seed: 24 },
-      { id: "A-06", year: "2026",     cat: "Prox App 1", title: "Prox Morgan awakens",   desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout — upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars",   logo: "assets/bots/prox-morgan.jpg",             fit: "contain", seed: 25 },
-      { id: "A-07", year: "2026",     cat: "System",     title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM (Sri Lanka time) recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM–5 AM crackling campfire audio.", stat: "Daily 11:59 PM SL", art: "grid",   logo: "assets/gallery/proxima-gazette.jpg",      fit: "contain", seed: 26 },
-      { id: "A-08", year: "2026",     cat: "Prox App 2", title: "Frontier Radio live",   desc: "Co-hosted our second custom bot on Oracle Cloud — 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave",   logo: "assets/bots/frontier-radio.jpg",          fit: "contain", seed: 27 },
+      { id: "A-06", year: "2026",     cat: "Prox App 1", title: "Prox Morgan awakens",   desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout, upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars",   logo: "assets/bots/prox-morgan.jpg",             fit: "contain", seed: 25 },
+      { id: "A-07", year: "2026",     cat: "System",     title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM (Sri Lanka time) recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM-5 AM crackling campfire audio.", stat: "Daily 11:59 PM SL", art: "grid",   logo: "assets/gallery/proxima-gazette.jpg",      fit: "contain", seed: 26 },
+      { id: "A-08", year: "2026",     cat: "Prox App 2", title: "Frontier Radio live",   desc: "Co-hosted our second custom bot on Oracle Cloud with 49 Red Dead & Western tracks streaming across 4 Frontier stations via /play.", stat: "49 tracks · 4 stations", art: "wave",   logo: "assets/bots/frontier-radio.jpg",          fit: "contain", seed: 27 },
       { id: "A-09", year: "2026",     cat: "Outlaw Lore", title: "Wanted & live signal", desc: "Old West WANTED posters (/prox wanted) and real-time Discord voice, game, and bot status wired live to proximasquad.vercel.app.", stat: "Live 24/7 uplink", art: "rings",  logo: "assets/gallery/wanted-pack-rat.jpg",      fit: "contain", seed: 28 }
     ]
   },
 
   path: {
-    tag: "[ 05 — SQUAD CONSTELLATION ]",
+    tag: "[ 05 · SQUAD CONSTELLATION ]",
     constellationEndpoint: "/api/constellation",
     headlineA: "Every star is a",
     glowWord: "Squadmate",
-    headlineB: "— ranked live around the fire.",
+    headlineB: "ranked live around the fire.",
     subtitle: "Live 3D constellation of real Proxima Squad members tracked 24/7 by Prox Morgan. Scroll to fly from Camp Drifter (0h+) to Campfire Legend (200h+), click any star to inspect their live stats, or search your own Discord name.",
     tiers: [
       { code: "R-01", hours: "0H+",   req: "0H+ VOICE · CAMP DRIFTER & RANCH HAND", name: "Camp Drifter",    ra: "00H+ VOICE",  dec: "$100 BASE BOUNTY",   deliverable: "Join Hangout or any Gaming voice channel in Discord. Prox Morgan greets you in Arthur Morgan's voice, opens your $100 starting bounty, and places your star at the outer rim of the constellation.", perks: ["Voice greeting", "$100 base bounty", "/prox stats"] },
       { code: "R-02", hours: "10H+",  req: "10H+ VOICE · TRAIL RIDER & GUNSLINGER", name: "Trail Rider",     ra: "10H+ VOICE",  dec: "+$75 DUEL / +$25 STREAK", deliverable: "Unlock the 12-clip Arthur Morgan soundboard (/prox board), challenge squadmates to High Noon Quick-Draw Duels (+$75 bounty), and stack daily campfire streaks (+$25/day) as your star moves inward.", perks: ["/prox board", "High Noon duels", "Daily streaks"] },
       { code: "R-03", hours: "50H+",  req: "50H+ VOICE · CAMP OUTLAW & DEPUTY",     name: "Camp Outlaw",     ra: "50H+ VOICE",  dec: "GAZETTE 11:59 PM SL", deliverable: "Climb the Live Campfire Board across Hangout and Gaming VCs, earn nightly highlights in The Proxima Gazette (#general at 11:59 PM Sri Lanka time), and generate custom Old West WANTED posters (/prox wanted).", perks: ["Proxima Gazette", "/prox wanted", "Live Camp Board"] },
-      { code: "R-04", hours: "200H+", req: "200H+ VOICE · TOP SERVER LEADERBOARD",  name: "Campfire Legend", ra: "200H+ VOICE", dec: "TOP OUTLAW CROWN",   deliverable: "The highest Proxima Squad Outlaw rank — forged across 200+ hours of Hangout campfires and gaming sessions, blazing permanently at the heart of the 3D constellation.", perks: ["200h+ Legend", "/prox leaderboard", "PROX guild tag"] }
+      { code: "R-04", hours: "200H+", req: "200H+ VOICE · TOP SERVER LEADERBOARD",  name: "Campfire Legend", ra: "200H+ VOICE", dec: "TOP OUTLAW CROWN",   deliverable: "The highest Proxima Squad Outlaw rank, forged across 200+ hours of Hangout campfires and gaming sessions, blazing permanently at the heart of the 3D constellation.", perks: ["200h+ Legend", "/prox leaderboard", "PROX guild tag"] }
     ]
   },
 
   network: {
-    tag: "[ 06 — NETWORK ]",
+    tag: "[ 06 · NETWORK ]",
     title: "How our squad connects.",
-    intro: "Born in Mawanella, Sri Lanka — click any pin below or drag the globe to see where our community, 24/7 Discord bots, voice channels, and game servers actually run.",
+    intro: "Born in Mawanella, Sri Lanka. Click any pin below or drag the globe to see where our community, 24/7 Discord bots, voice channels, and game servers actually run.",
     hubs: [
       {
         id: "HOME",
@@ -300,7 +300,7 @@ window.PROXIMA_CONFIG = {
         lon: 80.4454,
         labelOffset: [10, 8],
         statusLine: "HOME BASE · MAWANELLA, SRI LANKA (GMT+5:30)",
-        desc: "Where Founder Dyson started Proxima Squad in June 2022 — our hometown roots and the main Sri Lanka community behind our late-night lobbies."
+        desc: "Where Founder Dyson started Proxima Squad in June 2022. Our hometown roots and the main Sri Lanka community behind our late-night lobbies."
       },
       {
         id: "BOTS",
@@ -325,7 +325,7 @@ window.PROXIMA_CONFIG = {
         labelOffset: [-10, -4],
         alignRight: true,
         statusLine: "DISCORD VOICE SERVER · MUMBAI, INDIA · LOW PING",
-        desc: "Discord's nearest South Asia voice server — handling our Hangout campfire channel, Frontier Radio audio, and squad comms with low ping from Sri Lanka."
+        desc: "Discord's nearest South Asia voice server, handling our Hangout campfire channel, Frontier Radio audio, and squad comms with low ping from Sri Lanka."
       },
       {
         id: "GAMES",
@@ -343,20 +343,20 @@ window.PROXIMA_CONFIG = {
   },
 
   logs: {
-    tag: "[ 07 — LOGS ]",
+    tag: "[ 07 · LOGS ]",
     title: "Server dispatch",
     quotes: [
-      { text: "Started in June 2022 as two friends ditching Telegram for better Valorant voice chat — now a friendly 200+ member home to game, chill, and vibe together.", who: "PROXIMA SQUAD", role: "EST. JUN 2022 · BUILT BY DYSON" },
-      { text: "Prox Morgan holds down Hangout 24/7 in Arthur Morgan's voice — 795 RVC v2 voice clips, live reactions, High Noon duels, WANTED posters, and nightly campfire ambience.", who: "PROX MORGAN", role: "PROX APP #1 · /PROX · VOICE AI" },
+      { text: "Started in June 2022 as two friends ditching Telegram for better Valorant voice chat. Now a friendly 200+ member home to game, chill, and vibe together.", who: "PROXIMA SQUAD", role: "EST. JUN 2022 · BUILT BY DYSON" },
+      { text: "Prox Morgan holds down Hangout 24/7 in Arthur Morgan's voice with 795 RVC v2 voice clips, live reactions, High Noon duels, WANTED posters, and nightly campfire ambience.", who: "PROX MORGAN", role: "PROX APP #1 · /PROX · VOICE AI" },
       { text: "Need atmosphere while hanging out or riding across the frontier? Type /play to spin up 49 curated Red Dead and Wild West tracks across four custom stations.", who: "FRONTIER RADIO", role: "PROX APP #2 · /PLAY · WILD WEST RADIO" },
       { text: "Every night at 11:59 PM Sri Lanka Time, The Proxima Gazette hits #general with the day's top voices across both Hangout and Gaming channels.", who: "THE PROXIMA GAZETTE", role: "DAILY RECAP · 11:59 PM SRI LANKA TIME" },
-      { text: "From Valorant, THE FINALS, and League of Legends to Assetto Corsa, Fall Guys, and Rob Run — hop into any open voice room and squad up.", who: "GAMING LOBBIES", role: "19+ GAMES · LIVE VOICE TRACKING" },
-      { text: "In January 2025, Moderator Batta became the first member of Proxima Squad to permanently ink 'Proxima' on his arm — proof that this crew is way more than just a voice lobby.", who: "BATTA · PROXIMA IN INK", role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025" }
+      { text: "From Valorant, THE FINALS, and League of Legends to Assetto Corsa, Fall Guys, and Rob Run, hop into any open voice room and squad up.", who: "GAMING LOBBIES", role: "19+ GAMES · LIVE VOICE TRACKING" },
+      { text: "In January 2025, Moderator Batta became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.", who: "BATTA · PROXIMA IN INK", role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025" }
     ]
   },
 
   founders: {
-    tag: "[ ORIGIN — JUN 2022 ]",
+    tag: "[ ORIGIN · JUN 2022 ]",
     title: "The two friends who started it all.",
     intro: "Back in June 2022, two friends got tired of Telegram voice calls while playing Valorant and created a small Discord server. That simple late-night lobby grew into the 200+ member Proxima Squad community we call home today.",
     items: [
@@ -366,7 +366,7 @@ window.PROXIMA_CONFIG = {
         callsign: "Dyson",
         name: "Dilshan Udara",
         photo: "assets/founders/dyson.png",
-        bio: "Founder of Proxima Squad. Created the server in June 2022 so the squad could play Valorant with proper comms — and built the community, Prox Morgan, Frontier Radio, and this live website."
+        bio: "Founder of Proxima Squad. Created the server in June 2022 so the squad could play Valorant with proper comms, and built the community, Prox Morgan, Frontier Radio, and this live website."
       },
       {
         code: "ORIGIN // 02",
@@ -374,33 +374,33 @@ window.PROXIMA_CONFIG = {
         callsign: "Vix",
         name: "Sahan Vishwajith",
         photo: "assets/founders/vix.png",
-        bio: "Co-founder and the other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant — helping spark the friendly, zero-drama hangout that grew into 200+ members."
+        bio: "Co-founder and the other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant, helping spark the friendly, zero-drama hangout that grew into 200+ members."
       }
     ]
   },
 
   merch: {
-    tag: "[ MERCH — CONCEPT 01 ]",
+    tag: "[ MERCH · CONCEPT 01 ]",
     status: "CONCEPT · IN DEVELOPMENT",
     title: "Proxima Tee 01",
-    desc: "Our first official squad T-shirt concept — regular-fit heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography across the back.",
+    desc: "Our first official squad T-shirt concept: regular-fit heavyweight matte #1A1A1A charcoal cotton matching the exact background of our emblem, featuring the official #FD4449 interlocking PROX mark on the chest and stacked Proxima Squad typography across the back.",
     frontImage: "assets/merch/tshirt-front.jpg?v=4",
     backImage: "assets/merch/tshirt-back.jpg?v=6",
     defaultSize: "M",
     tags: ["Sri Lanka Regular Unisex", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
     hint: "Switch between Front & Back studio views · Click the Loupe (⊕) to inspect the cotton weave & print up close.",
     sizes: [
-      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.94 },
-      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.97 },
-      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"–5'8\"", scale: 1.00 },
-      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"–5'10\"", scale: 1.03 },
-      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"–6'0\"", scale: 1.06 },
+      { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"-5'4\"", scale: 0.94 },
+      { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"-5'6\"", scale: 0.97 },
+      { id: "M",   chest: "40\" (102 CM)", length: "27.5\" (70 CM)", shoulder: "18.5\" (47 CM)", fit: "SL UNISEX · 5'5\"-5'8\"", scale: 1.00 },
+      { id: "L",   chest: "42\" (107 CM)", length: "28.5\" (72 CM)", shoulder: "19.5\" (50 CM)", fit: "SL UNISEX · 5'7\"-5'10\"", scale: 1.03 },
+      { id: "XL",  chest: "44\" (112 CM)", length: "29.5\" (75 CM)", shoulder: "20.5\" (52 CM)", fit: "SL UNISEX · 5'9\"-6'0\"", scale: 1.06 },
       { id: "XXL", chest: "46\" (117 CM)", length: "30.5\" (77 CM)", shoulder: "21.5\" (55 CM)", fit: "SL UNISEX · 5'11\"+",     scale: 1.09 }
     ]
   },
 
   cta: {
-    tag: "[ 08 — JOIN ]",
+    tag: "[ 08 · JOIN ]",
     title: "Pull up a seat by the fire.",
     body: "Free to join. Hop into Hangout to meet Prox Morgan, spin up Frontier Radio, squad up across 51+ games, or chill for a late-night watch party.",
     buttons: [
@@ -416,8 +416,8 @@ window.PROXIMA_CONFIG = {
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
       { title: "Prox Apps", links: [ { label: "Prox Morgan (/prox)", href: "#proxApps" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" }, { label: "Live Voice Feed", href: "#network" } ] }
     ],
-    legal: "© 2026 Proxima Squad · Est. Jun 2022 · Built by Dyson. Community project — not affiliated with any game publisher.",
-    passCard: { kicker: "[ PASS — GENERATOR ]", title: "Mint your PROX pass", cta: "Open generator" }
+    legal: "© 2026 Proxima Squad · Est. Jun 2022 · Built by Dyson. Community project, not affiliated with any game publisher.",
+    passCard: { kicker: "[ PASS · GENERATOR ]", title: "Mint your PROX pass", cta: "Open generator" }
   },
 
   pass: {

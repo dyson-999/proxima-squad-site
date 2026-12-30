@@ -60,7 +60,7 @@
       const item = items[idx];
 
       if (sectorEl) sectorEl.textContent = PX.pad(idx + 1);
-      if (gameEl) gameEl.textContent = item.code + " — " + item.game;
+      if (gameEl) gameEl.textContent = item.code + " · " + item.game;
       if (summaryEl) summaryEl.textContent = item.summary;
       if (tagsEl) {
         tagsEl.innerHTML = item.tags.map((t) => `<span>${t}</span>`).join("");

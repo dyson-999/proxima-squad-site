@@ -551,7 +551,7 @@
         const r = await fetch(`${endpoint}?q=${encodeURIComponent(q)}`, { cache: "no-store" });
         const data = await r.json().catch(() => null);
         if (!r.ok || !data || !data.ok) {
-          setStatus((data && data.error) || "Could not verify right now — make sure Prox Morgan is online.", "err");
+          setStatus((data && data.error) || "Could not verify right now. Make sure Prox Morgan is online.", "err");
           return;
         }
         if (!data.found || !data.member) {
@@ -566,11 +566,11 @@
 
         applyVerifiedMember(data.member);
         renderMatches(data.matches || []);
-        const extra = (data.matches && data.matches.length > 1) ? ` (${data.matches.length} matches — pick yours below)` : "";
+        const extra = (data.matches && data.matches.length > 1) ? ` (${data.matches.length} matches, pick yours below)` : "";
         setStatus(`✓ Verified ${data.member.callsign} (${data.member.handle})${extra}`, "ok");
         PX.audio.blip(1320, 0.07, 0.04);
       } catch (_) {
-        setStatus("Verification offline — check connection or try again shortly.", "err");
+        setStatus("Verification offline. Check your connection or try again shortly.", "err");
       } finally {
         if (pfVerifyBtn) pfVerifyBtn.disabled = false;
       }
@@ -654,7 +654,7 @@
           redrawPass();
           if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
           if (pfScanTitle) pfScanTitle.textContent = `✕ PASS NOT RECOGNIZED (${serial})`;
-          if (pfScanSub) pfScanSub.textContent = "This serial does not match an active Proxima Squad member — or they have left the server.";
+          if (pfScanSub) pfScanSub.textContent = "This serial does not match an active Proxima Squad member, or they have left the server.";
           return;
         }
 

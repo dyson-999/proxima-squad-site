@@ -217,7 +217,7 @@
       let resetTimer = null;
       voteBtn.addEventListener("click", () => {
         const szId = activeSize ? activeSize.id : "M";
-        const msg = `👕 Proxima Tee 01 Concept — Interested in Size: ${szId}`;
+        const msg = `👕 Proxima Tee 01 Concept | Interested in Size: ${szId}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(msg).catch(() => {});
         }
