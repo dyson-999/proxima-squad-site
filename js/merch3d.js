@@ -28,9 +28,9 @@
     const backImg = PX.$("#merchBackImg");
     const faceFront = PX.$("#merchFaceFront");
     const faceBack = PX.$("#merchFaceBack");
-    const sheenEl = PX.$("#merchSheen");
     const loupeEl = PX.$("#merchLoupe");
     const loupeBtn = PX.$("#merchLoupeBtn");
+    const quickFlipBtn = PX.$("#merchQuickFlip");
     const dragHintEl = PX.$("#merchDragHint");
     const viewLabel = PX.$("#merchViewLabel");
     const sizeHud = PX.$("#merchSizeHud");
@@ -80,6 +80,10 @@
         const sp = flipBtn.querySelector("span");
         if (sp) sp.textContent = showingBack ? "View Front" : "View Back";
       }
+      if (quickFlipBtn) {
+        quickFlipBtn.classList.toggle("is-active", showingBack);
+        quickFlipBtn.setAttribute("aria-pressed", String(showingBack));
+      }
       if (!silent) PX.audio.blip(showingBack ? 940 : 760, 0.045, 0.03);
     }
 
@@ -100,6 +104,12 @@
     });
     if (flipBtn) {
       flipBtn.addEventListener("click", () => setSide(!showingBack, false));
+    }
+    if (quickFlipBtn) {
+      quickFlipBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setSide(!showingBack, false);
+      });
     }
     if (loupeBtn) {
       loupeBtn.addEventListener("click", (e) => {
@@ -130,41 +140,34 @@
       });
     }
 
-    /* ---------- Subtle Studio Key-Light Sheen + 2.4× Macro Fabric Loupe ---------- */
+    /* ---------- 2.4× Macro Fabric Loupe ---------- */
     viewport.addEventListener("pointermove", (e) => {
+      if (!loupeOn || !loupeEl) return;
       const r = viewport.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const px = e.clientX - r.left;
       const py = e.clientY - r.top;
 
-      if (sheenEl) {
-        const lx = (px / r.width) * 100;
-        const ly = (py / r.height) * 100;
-        sheenEl.style.background = `radial-gradient(circle 280px at ${lx.toFixed(1)}% ${ly.toFixed(1)}%, rgba(255,248,244,0.10) 0%, rgba(253,68,73,0.035) 38%, rgba(0,0,0,0) 72%)`;
-      }
-
-      if (loupeOn && loupeEl) {
-        const activeImgEl = showingBack ? backImg : frontImg;
-        const imgRect = activeImgEl ? activeImgEl.getBoundingClientRect() : r;
-        const ix = (e.clientX - imgRect.left) / Math.max(1, imgRect.width);
-        const iy = (e.clientY - imgRect.top) / Math.max(1, imgRect.height);
-        if (ix >= 0.04 && ix <= 0.96 && iy >= 0.04 && iy <= 0.96) {
-          const mag = 2.4;
-          const lw = loupeEl.offsetWidth || 186;
-          const lh = loupeEl.offsetHeight || 186;
-          const bgW = imgRect.width * mag;
-          const bgH = imgRect.height * mag;
-          const bgX = -(ix * bgW - lw * 0.5);
-          const bgY = -(iy * bgH - lh * 0.5);
-          const srcUrl = showingBack ? cfg.backImage : cfg.frontImage;
-          loupeEl.style.backgroundImage = `url("${srcUrl}")`;
-          loupeEl.style.backgroundSize = `${bgW.toFixed(1)}px ${bgH.toFixed(1)}px`;
-          loupeEl.style.backgroundPosition = `${bgX.toFixed(1)}px ${bgY.toFixed(1)}px`;
-          loupeEl.style.transform = `translate3d(${(px - lw * 0.5).toFixed(1)}px, ${(py - lh * 0.5).toFixed(1)}px, 0) scale(1)`;
-          loupeEl.classList.add("is-visible");
-        } else {
-          loupeEl.classList.remove("is-visible");
-        }
+      const activeImgEl = showingBack ? backImg : frontImg;
+      const imgRect = activeImgEl ? activeImgEl.getBoundingClientRect() : r;
+      const ix = (e.clientX - imgRect.left) / Math.max(1, imgRect.width);
+      const iy = (e.clientY - imgRect.top) / Math.max(1, imgRect.height);
+      if (ix >= 0.04 && ix <= 0.96 && iy >= 0.04 && iy <= 0.96) {
+        const mag = 2.4;
+        const lw = loupeEl.offsetWidth || 186;
+        const lh = loupeEl.offsetHeight || 186;
+        const bgW = imgRect.width * mag;
+        const bgH = imgRect.height * mag;
+        const bgX = -(ix * bgW - lw * 0.5);
+        const bgY = -(iy * bgH - lh * 0.5);
+        const srcUrl = showingBack ? cfg.backImage : cfg.frontImage;
+        loupeEl.style.backgroundImage = `url("${srcUrl}")`;
+        loupeEl.style.backgroundSize = `${bgW.toFixed(1)}px ${bgH.toFixed(1)}px`;
+        loupeEl.style.backgroundPosition = `${bgX.toFixed(1)}px ${bgY.toFixed(1)}px`;
+        loupeEl.style.transform = `translate3d(${(px - lw * 0.5).toFixed(1)}px, ${(py - lh * 0.5).toFixed(1)}px, 0) scale(1)`;
+        loupeEl.classList.add("is-visible");
+      } else {
+        loupeEl.classList.remove("is-visible");
       }
     });
 
