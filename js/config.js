@@ -387,7 +387,7 @@ window.PROXIMA_CONFIG = {
     backImage: "assets/merch/tshirt-back.jpg",
     defaultSize: "M",
     tags: ["Sri Lanka Regular Unisex", "Exact #1A1A1A Charcoal", "Front: #FD4449 Mark", "Back: Proxima Squad"],
-    hint: "Drag left or right to turn smoothly · Click the Loupe (⊕) to inspect the cotton weave & print up close.",
+    hint: "Switch between Front & Back studio views · Click the Loupe (⊕) to inspect the cotton weave & print up close.",
     sizes: [
       { id: "XS",  chest: "36\" (91 CM)",  length: "25.5\" (65 CM)", shoulder: "16.5\" (42 CM)", fit: "SL UNISEX · 5'0\"–5'4\"", scale: 0.94 },
       { id: "S",   chest: "38\" (97 CM)",  length: "26.5\" (67 CM)", shoulder: "17.5\" (44 CM)", fit: "SL UNISEX · 5'3\"–5'6\"", scale: 0.97 },

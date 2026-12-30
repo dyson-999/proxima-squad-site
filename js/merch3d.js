@@ -1,11 +1,11 @@
 /* =====================================================================
-   PROXIMA SQUAD — Section 07C: Photorealistic Regular-Fit Studio Viewer
-   100% real-cotton heavyweight photography (tshirt-front.jpg & back) with:
-   - Continuous drag-to-turn rotation + inertia + soft shadow edge blend
-     (no abrupt 1-click 2D snap; settles cleanly to Front or Back on release)
-   - Dynamic moving studio key-light sheen across the real cotton folds
-   - Interactive 2.4× Fabric Macro Zoom Loupe (inspect real weave & print!)
-   - Studio zoom (+ / − / ↻) + Sri Lanka regular unisex sizing (XS–XXL)
+   PROXIMA SQUAD — Section 07C: Photorealistic Editorial Studio Viewer
+   100% real-cotton regular-fit photography (tshirt-front.jpg & back):
+   - Smooth photographic studio camera cross-dissolve between Front & Back
+     (zero card-flip gimmick!)
+   - Subtle studio key-light sheen moving across real cotton folds
+   - Interactive 2.4× Fabric Macro Loupe (⊕) + stage zoom (− / + / ↻)
+   - Sri Lanka Regular Unisex sizing (XS–XXL) + Discord size voting
    ===================================================================== */
 (function () {
   "use strict";
@@ -57,56 +57,30 @@
     if (hintEl) hintEl.textContent = cfg.hint;
     if (tagsEl) tagsEl.innerHTML = (cfg.tags || []).map((t) => `<span>${t}</span>`).join("");
 
-    /* ---------- State ---------- */
     let activeSize = (cfg.sizes || []).find((s) => s.id === cfg.defaultSize) || (cfg.sizes && cfg.sizes[0]);
-    let yawDeg = 0;         // continuous rotation in degrees (0 = front, 180 = back)
-    let targetYawDeg = 0;
-    let velYaw = 0;
-    let tiltX = 0, tiltY = 0;
-    let targetTiltX = 0, targetTiltY = 0;
+    let showingBack = false;
+    let loupeOn = false;
     let zoom = 1.0, targetZoom = 1.0;
     let curSizeScale = activeSize ? activeSize.scale : 1.0;
     let targetSizeScale = curSizeScale;
     let pulseScale = 1.0;
 
-    let dragging = false;
-    let snapToTarget = true;
-    let loupeOn = false;
-    let lastX = 0;
-    let showingBack = false;
+    function setSide(back, silent) {
+      showingBack = !!back;
+      if (faceFront) faceFront.classList.toggle("is-active", !showingBack);
+      if (faceBack)  faceBack.classList.toggle("is-active", showingBack);
+      viewBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.view === "back") === showingBack));
 
-    function normDeg(d) {
-      return ((d % 360) + 360) % 360;
-    }
-
-    function isBackSide(deg) {
-      const n = normDeg(deg);
-      return n > 90 && n < 270;
-    }
-
-    function syncSideHud(back, animate) {
-      if (back === showingBack && animate) return;
-      showingBack = back;
-      const lbl = back ? "[ VIEW // BACK ]" : "[ VIEW // FRONT ]";
+      const lbl = showingBack ? "[ VIEW // BACK ]" : "[ VIEW // FRONT ]";
       if (viewLabel) {
-        if (animate) PX.scramble(viewLabel, lbl, { duration: 360 });
-        else viewLabel.textContent = lbl;
+        if (silent) viewLabel.textContent = lbl;
+        else PX.scramble(viewLabel, lbl, { duration: 360 });
       }
-      viewBtns.forEach((b) => b.classList.toggle("is-active", (b.dataset.view === "back") === back));
-    }
-
-    function turnTo(back, silent) {
-      // Shortest smooth 180° glide to Front (0°) or Back (180°)
-      const curN = normDeg(yawDeg);
-      const goalN = back ? 180 : 0;
-      let delta = goalN - curN;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-      targetYawDeg = yawDeg + delta;
-      snapToTarget = true;
-      velYaw = 0;
-      syncSideHud(back, !silent);
-      if (!silent) PX.audio.blip(back ? 940 : 760, 0.05, 0.032);
+      if (flipBtn) {
+        const sp = flipBtn.querySelector("span");
+        if (sp) sp.textContent = showingBack ? "View Front" : "View Back";
+      }
+      if (!silent) PX.audio.blip(showingBack ? 940 : 760, 0.045, 0.03);
     }
 
     function setLoupe(on, silent) {
@@ -116,22 +90,16 @@
         loupeBtn.classList.toggle("is-active", loupeOn);
         loupeBtn.setAttribute("aria-pressed", String(loupeOn));
       }
-      if (dragHintEl) dragHintEl.textContent = loupeOn ? "MOVE TO INSPECT WEAVE" : "DRAG TO TURN";
+      if (dragHintEl) dragHintEl.textContent = loupeOn ? "MOVE TO INSPECT WEAVE" : "STUDIO PREVIEW";
       if (!loupeOn && loupeEl) loupeEl.classList.remove("is-visible");
-      if (loupeOn) {
-        // Settle garment flat to active side for razor-sharp macro weave inspection
-        turnTo(isBackSide(yawDeg), true);
-        targetTiltX = 0; targetTiltY = 0;
-      }
       if (!silent) PX.audio.blip(loupeOn ? 1120 : 660, 0.045, 0.03);
     }
 
-    /* ---------- Controls ---------- */
     viewBtns.forEach((b) => {
-      b.addEventListener("click", () => turnTo(b.dataset.view === "back", false));
+      b.addEventListener("click", () => setSide(b.dataset.view === "back", false));
     });
     if (flipBtn) {
-      flipBtn.addEventListener("click", () => turnTo(!isBackSide(yawDeg), false));
+      flipBtn.addEventListener("click", () => setSide(!showingBack, false));
     }
     if (loupeBtn) {
       loupeBtn.addEventListener("click", (e) => {
@@ -158,48 +126,25 @@
         e.stopPropagation();
         targetZoom = 1.0;
         if (loupeOn) setLoupe(false, true);
-        turnTo(false, false);
+        setSide(false, false);
       });
     }
 
-    /* ---------- Continuous Drag-to-Turn + Dynamic Light Sheen + Macro Loupe ---------- */
-    viewport.addEventListener("pointerdown", (e) => {
-      if (loupeOn) return;
-      dragging = true;
-      snapToTarget = false;
-      lastX = e.clientX;
-      velYaw = 0;
-      stage.classList.add("is-dragging");
-      try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
-    });
-
+    /* ---------- Subtle Studio Key-Light Sheen + 2.4× Macro Fabric Loupe ---------- */
     viewport.addEventListener("pointermove", (e) => {
       const r = viewport.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const px = e.clientX - r.left;
       const py = e.clientY - r.top;
-      const nx = (px / r.width) * 2 - 1;
-      const ny = (py / r.height) * 2 - 1;
 
-      // Dynamic studio key-light sheen gliding over real cotton folds
       if (sheenEl) {
         const lx = (px / r.width) * 100;
         const ly = (py / r.height) * 100;
-        sheenEl.style.background = `radial-gradient(circle 280px at ${lx.toFixed(1)}% ${ly.toFixed(1)}%, rgba(255,248,244,0.11) 0%, rgba(253,68,73,0.04) 38%, rgba(0,0,0,0) 72%)`;
-      }
-
-      if (dragging) {
-        const dx = e.clientX - lastX;
-        lastX = e.clientX;
-        velYaw = dx * 0.52;
-        yawDeg += velYaw;
-        syncSideHud(isBackSide(yawDeg), true);
-        return;
+        sheenEl.style.background = `radial-gradient(circle 280px at ${lx.toFixed(1)}% ${ly.toFixed(1)}%, rgba(255,248,244,0.10) 0%, rgba(253,68,73,0.035) 38%, rgba(0,0,0,0) 72%)`;
       }
 
       if (loupeOn && loupeEl) {
-        // 2.4× Macro Fabric Loupe tracking exact point on current Front/Back photo
-        const activeImgEl = isBackSide(yawDeg) ? backImg : frontImg;
+        const activeImgEl = showingBack ? backImg : frontImg;
         const imgRect = activeImgEl ? activeImgEl.getBoundingClientRect() : r;
         const ix = (e.clientX - imgRect.left) / Math.max(1, imgRect.width);
         const iy = (e.clientY - imgRect.top) / Math.max(1, imgRect.height);
@@ -211,7 +156,7 @@
           const bgH = imgRect.height * mag;
           const bgX = -(ix * bgW - lw * 0.5);
           const bgY = -(iy * bgH - lh * 0.5);
-          const srcUrl = isBackSide(yawDeg) ? cfg.backImage : cfg.frontImage;
+          const srcUrl = showingBack ? cfg.backImage : cfg.frontImage;
           loupeEl.style.backgroundImage = `url("${srcUrl}")`;
           loupeEl.style.backgroundSize = `${bgW.toFixed(1)}px ${bgH.toFixed(1)}px`;
           loupeEl.style.backgroundPosition = `${bgX.toFixed(1)}px ${bgY.toFixed(1)}px`;
@@ -220,39 +165,10 @@
         } else {
           loupeEl.classList.remove("is-visible");
         }
-        return;
-      }
-
-      // Subtle luxury studio perspective tilt following pointer
-      if (!PX.reduced) {
-        targetTiltY = nx * 9;
-        targetTiltX = -ny * 6;
       }
     });
 
-    function endDrag(e) {
-      if (!dragging) return;
-      dragging = false;
-      stage.classList.remove("is-dragging");
-      try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
-
-      // Project angular momentum & settle gracefully onto the nearest showcase side (Front or Back)
-      const projected = yawDeg + velYaw * 8.5;
-      const settleBack = isBackSide(projected);
-      const curN = normDeg(yawDeg);
-      const goalN = settleBack ? 180 : 0;
-      let delta = goalN - curN;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
-      targetYawDeg = yawDeg + delta;
-      snapToTarget = true;
-      syncSideHud(settleBack, true);
-    }
-
-    viewport.addEventListener("pointerup", endDrag);
-    viewport.addEventListener("pointercancel", endDrag);
     viewport.addEventListener("pointerleave", () => {
-      targetTiltX = 0; targetTiltY = 0;
       if (loupeEl) loupeEl.classList.remove("is-visible");
     });
 
@@ -277,7 +193,7 @@
         if (chestEl) PX.scramble(chestEl, sz.chest, { duration: 420 });
         if (lengthEl) PX.scramble(lengthEl, sz.length, { duration: 460 });
         if (shoulderEl) PX.scramble(shoulderEl, sz.shoulder, { duration: 500 });
-        pulseScale = 0.95;
+        pulseScale = 0.96;
         PX.audio.blip(720 + (cfg.sizes.indexOf(sz) * 70), 0.05, 0.034);
       }
     }
@@ -314,42 +230,14 @@
     }
 
     selectSize(activeSize, true);
-    syncSideHud(false, false);
+    setSide(false, true);
 
-    /* ---------- Smooth 60 FPS Studio Render Loop ---------- */
+    /* ---------- Smooth Zoom & Size Scale Loop ---------- */
     PX.addTicker(section, (_time, dt) => {
-      if (!dragging && snapToTarget) {
-        yawDeg = damp(yawDeg, targetYawDeg, 7.5, dt);
-        if (Math.abs(yawDeg - targetYawDeg) < 0.08) {
-          yawDeg = targetYawDeg;
-        }
-      }
-
-      tiltX = damp(tiltX, targetTiltX, 7.5, dt);
-      tiltY = damp(tiltY, targetTiltY, 7.5, dt);
       zoom = damp(zoom, targetZoom, 8, dt);
       curSizeScale = damp(curSizeScale, targetSizeScale, 8, dt);
       pulseScale = damp(pulseScale, 1.0, 9, dt);
-
-      const totalScale = curSizeScale * zoom * pulseScale;
-      const effYaw = yawDeg + (dragging || loupeOn ? 0 : tiltY);
-      const effPitch = loupeOn ? 0 : tiltX;
-
-      rotor.style.transform = `scale(${totalScale.toFixed(4)}) rotateX(${effPitch.toFixed(2)}deg) rotateY(${effYaw.toFixed(2)}deg)`;
-
-      // Realistic directional shadow dimming as the shirt turns past oblique 50°..90° angles
-      const rad = (effYaw * Math.PI) / 180;
-      const facing = Math.abs(Math.cos(rad)); // 1 straight on, 0 at 90° edge
-      const shade = 0.62 + 0.38 * Math.pow(facing, 0.65);
-      const edgeFade = clamp((facing - 0.04) / 0.14);
-      if (faceFront) {
-        faceFront.style.filter = `brightness(${shade.toFixed(3)})`;
-        faceFront.style.opacity = edgeFade.toFixed(3);
-      }
-      if (faceBack) {
-        faceBack.style.filter = `brightness(${shade.toFixed(3)})`;
-        faceBack.style.opacity = edgeFade.toFixed(3);
-      }
+      rotor.style.transform = `scale(${(curSizeScale * zoom * pulseScale).toFixed(4)})`;
     });
   };
 })();
