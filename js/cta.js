@@ -297,59 +297,267 @@
       });
     }
 
-    /* ---------- Squad Pass PNG Generator Modal ---------- */
+    /* ---------- Verified Squad Pass PNG Generator Modal (Live via Prox Morgan) ---------- */
     const passModal = PX.$("#passModal");
+    const passForm = PX.$("#passForm");
     const passCanvas = PX.$("#passCanvas");
-    const pfName = PX.$("#pfName");
+    const pfLookup = PX.$("#pfLookup");
+    const pfVerifyBtn = PX.$("#pfVerifyBtn");
+    const pfStatus = PX.$("#pfStatus");
+    const pfMatches = PX.$("#pfMatches");
+    const pfLockedCard = PX.$("#pfLockedCard");
+    const pfLockedBadge = PX.$("#pfLockedBadge");
+    const pfCallsignVal = PX.$("#pfCallsignVal");
+    const pfRankVal = PX.$("#pfRankVal");
+    const pfStatsVal = PX.$("#pfStatsVal");
     const pfGame = PX.$("#pfGame");
-    const pfRole = PX.$("#pfRole");
     const pfRegion = PX.$("#pfRegion");
     const pfDownload = PX.$("#pfDownload");
-    const pfShuffle = PX.$("#pfShuffle");
+    const pfActionAlt = PX.$("#pfActionAlt");
     const pmSerial = PX.$("#pmSerial");
 
     function populateSelect(sel, opts) {
       if (!sel) return;
-      sel.innerHTML = opts.map((o) => `<option value="${o}">${o}</option>`).join("");
+      sel.innerHTML = (opts || []).map((o) => `<option value="${o}">${o}</option>`).join("");
     }
     populateSelect(pfGame, PX.cfg.pass.games);
-    populateSelect(pfRole, PX.cfg.pass.roles);
     populateSelect(pfRegion, PX.cfg.pass.regions);
-    if (pfRole && PX.cfg.pass.roles[1]) pfRole.value = PX.cfg.pass.roles[1];
 
-    function genSerial() {
-      const hex = () => Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, "0");
-      return `PRX-${hex()}-${hex()}`;
+    let verifiedMember = null;
+    let loadedAvatarImg = null;
+    let avatarLoadToken = 0;
+
+    function setStatus(text, tone) {
+      if (!pfStatus) return;
+      pfStatus.textContent = text;
+      pfStatus.classList.remove("is-ok", "is-err");
+      if (tone === "ok") pfStatus.classList.add("is-ok");
+      if (tone === "err") pfStatus.classList.add("is-err");
     }
-    let serial = genSerial();
+
+    function syncLockedUi() {
+      const v = !!verifiedMember;
+      if (pfLockedCard) pfLockedCard.classList.toggle("is-verified", v);
+      if (pfLockedBadge) pfLockedBadge.textContent = v ? "● VERIFIED BY PROX MORGAN" : "○ UNVERIFIED GUEST";
+      if (pfCallsignVal) {
+        pfCallsignVal.textContent = v
+          ? `${verifiedMember.callsign} (${verifiedMember.handle})`
+          : "CAMP VISITOR";
+      }
+      if (pfRankVal) {
+        pfRankVal.textContent = v ? verifiedMember.rank : "UNRANKED";
+      }
+      if (pfStatsVal) {
+        pfStatsVal.textContent = v
+          ? `${verifiedMember.voiceTime} · $${Number(verifiedMember.bounty || 100).toLocaleString("en-US")} · ${verifiedMember.streak}d streak`
+          : "-- · $0";
+      }
+      if (pfDownload) {
+        const sp = pfDownload.querySelector("span") || pfDownload;
+        sp.textContent = v ? "Download Verified PNG" : "Download Guest PNG";
+      }
+      if (pfActionAlt) {
+        const sp = pfActionAlt.querySelector("span") || pfActionAlt;
+        sp.textContent = v ? "Switch Member" : "Join Discord ↗";
+      }
+    }
 
     function redrawPass() {
       if (!passCanvas) return;
+      const serial = verifiedMember ? verifiedMember.serial : "PRX-GUEST-0000";
       if (pmSerial) pmSerial.textContent = serial;
       PX.art.drawPass(passCanvas, {
-        name: (pfName && pfName.value.trim()) || "OUTLAW",
+        verified: !!verifiedMember,
+        callsign: verifiedMember ? verifiedMember.callsign : "CAMP VISITOR",
+        handle: verifiedMember ? verifiedMember.handle : "",
+        serverRole: verifiedMember ? verifiedMember.serverRole : "VISITOR PASS",
+        rank: verifiedMember ? verifiedMember.rank : "Camp Visitor",
+        nextRank: verifiedMember ? verifiedMember.nextRank : null,
+        rankProgress: verifiedMember ? verifiedMember.rankProgress : 0,
+        voiceTime: verifiedMember ? verifiedMember.voiceTime : "--",
+        bounty: verifiedMember ? verifiedMember.bounty : 0,
+        streak: verifiedMember ? verifiedMember.streak : 0,
+        joined: verifiedMember ? verifiedMember.joined : "",
+        online: verifiedMember ? !!verifiedMember.online : false,
+        avatarImg: verifiedMember ? loadedAvatarImg : null,
         game: pfGame ? pfGame.value : "Valorant",
-        role: pfRole ? pfRole.value : "Camp Drifter",
         region: pfRegion ? pfRegion.value : "Sri Lanka",
         serial
       });
     }
 
-    [pfName, pfGame, pfRole, pfRegion].forEach((el) => {
-      if (el) el.addEventListener("input", redrawPass);
-      if (el) el.addEventListener("change", redrawPass);
-    });
-    if (pfShuffle) {
-      pfShuffle.addEventListener("click", () => {
-        serial = genSerial();
-        redrawPass();
-        PX.audio.blip(1180, 0.05, 0.04);
+    function applyVerifiedMember(member) {
+      verifiedMember = member;
+      loadedAvatarImg = null;
+      const myToken = ++avatarLoadToken;
+
+      // Auto-select member's currently played Discord game if available
+      if (pfGame && member && member.playing) {
+        const playingClean = String(member.playing).trim();
+        const opts = Array.from(pfGame.options);
+        const hit = opts.find((o) => o.value.toLowerCase() === playingClean.toLowerCase());
+        if (hit) {
+          pfGame.value = hit.value;
+        } else if (playingClean.length >= 2 && playingClean.length <= 28) {
+          let customOpt = pfGame.querySelector("option[data-live-game]");
+          if (!customOpt) {
+            customOpt = document.createElement("option");
+            customOpt.setAttribute("data-live-game", "1");
+            pfGame.insertBefore(customOpt, pfGame.firstChild);
+          }
+          customOpt.value = playingClean;
+          customOpt.textContent = playingClean;
+          pfGame.value = playingClean;
+        }
+      }
+
+      syncLockedUi();
+      redrawPass();
+
+      const avatarSrc = member && (member.avatarProxy || "");
+      if (avatarSrc) {
+        const img = new Image();
+        img.onload = () => {
+          if (myToken !== avatarLoadToken) return;
+          loadedAvatarImg = img;
+          redrawPass();
+        };
+        img.src = avatarSrc;
+      }
+    }
+
+    function renderMatches(matches) {
+      if (!pfMatches) return;
+      if (!Array.isArray(matches) || matches.length <= 1) {
+        pfMatches.innerHTML = "";
+        pfMatches.hidden = true;
+        return;
+      }
+      pfMatches.innerHTML = "";
+      matches.forEach((m, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pass-match" + (idx === 0 ? " is-active" : "");
+
+        if (m.avatarProxy) {
+          const av = document.createElement("img");
+          av.src = m.avatarProxy;
+          av.alt = "";
+          av.loading = "lazy";
+          btn.appendChild(av);
+        } else {
+          btn.appendChild(document.createElement("span"));
+        }
+
+        const nameWrap = document.createElement("span");
+        nameWrap.className = "pass-match__name";
+        const bEl = document.createElement("b");
+        bEl.textContent = String(m.callsign || "Outlaw");
+        const smEl = document.createElement("small");
+        smEl.className = "mono";
+        smEl.textContent = String(m.handle || "");
+        nameWrap.appendChild(bEl);
+        nameWrap.appendChild(smEl);
+        btn.appendChild(nameWrap);
+
+        const rankEl = document.createElement("span");
+        rankEl.className = "pass-match__rank mono";
+        rankEl.textContent = String(m.rank || "Camp Drifter");
+        btn.appendChild(rankEl);
+
+        btn.addEventListener("click", () => {
+          PX.$$(".pass-match", pfMatches).forEach((el) => el.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          applyVerifiedMember(m);
+          setStatus(`Verified ${m.callsign} (${m.handle}) · Bot rank & stats locked.`, "ok");
+          PX.audio.blip(1180, 0.05, 0.035);
+        });
+        pfMatches.appendChild(btn);
+      });
+      pfMatches.hidden = false;
+    }
+
+    function clearMember() {
+      verifiedMember = null;
+      loadedAvatarImg = null;
+      avatarLoadToken++;
+      if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
+      if (pfLookup) { pfLookup.value = ""; pfLookup.focus(); }
+      setStatus("Prox Morgan locks your real Callsign, Bot Rank & stats.", "");
+      syncLockedUi();
+      redrawPass();
+    }
+
+    async function lookupMember() {
+      const q = ((pfLookup && pfLookup.value) || "").trim().replace(/^@+/, "").trim();
+      if (q.length < 2) {
+        setStatus("Enter at least 2 characters of your Discord username or server nickname.", "err");
+        return;
+      }
+      if (pfVerifyBtn) pfVerifyBtn.disabled = true;
+      setStatus("Checking Proxima Squad Discord via Prox Morgan...", "");
+      if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
+
+      try {
+        const endpoint = (PX.cfg.pass && PX.cfg.pass.memberEndpoint) || "/api/member";
+        const r = await fetch(`${endpoint}?q=${encodeURIComponent(q)}`, { cache: "no-store" });
+        const data = await r.json().catch(() => null);
+        if (!r.ok || !data || !data.ok) {
+          setStatus((data && data.error) || "Could not verify right now — make sure Prox Morgan is online.", "err");
+          return;
+        }
+        if (!data.found || !data.member) {
+          verifiedMember = null;
+          loadedAvatarImg = null;
+          syncLockedUi();
+          redrawPass();
+          setStatus(`No Discord member matching "${q}". Check spelling or join Discord first.`, "err");
+          PX.audio.blip(340, 0.06, 0.03);
+          return;
+        }
+
+        applyVerifiedMember(data.member);
+        renderMatches(data.matches || []);
+        const extra = (data.matches && data.matches.length > 1) ? ` (${data.matches.length} matches — pick yours below)` : "";
+        setStatus(`✓ Verified ${data.member.callsign} (${data.member.handle})${extra}`, "ok");
+        PX.audio.blip(1320, 0.07, 0.04);
+      } catch (_) {
+        setStatus("Verification offline — check connection or try again shortly.", "err");
+      } finally {
+        if (pfVerifyBtn) pfVerifyBtn.disabled = false;
+      }
+    }
+
+    if (passForm) {
+      passForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        lookupMember();
       });
     }
+
+    [pfGame, pfRegion].forEach((el) => {
+      if (el) el.addEventListener("change", redrawPass);
+    });
+
+    if (pfActionAlt) {
+      pfActionAlt.addEventListener("click", () => {
+        if (verifiedMember) {
+          clearMember();
+          PX.audio.blip(780, 0.045, 0.03);
+        } else {
+          window.open(PX.cfg.links.discord, "_blank", "noopener");
+          PX.audio.blip(1040, 0.05, 0.035);
+        }
+      });
+    }
+
     if (pfDownload && passCanvas) {
       pfDownload.addEventListener("click", () => {
         redrawPass();
-        const slug = ((pfName && pfName.value.trim()) || "member").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const slug = (verifiedMember ? verifiedMember.callsign : "guest")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "") || "member";
         const link = document.createElement("a");
         link.download = `proxima-squad-pass-${slug}.png`;
         link.href = passCanvas.toDataURL("image/png");
@@ -358,9 +566,12 @@
       });
     }
 
+    syncLockedUi();
+
     PX.openPassModal = function () {
       redrawPass();
       if (PX.openModal && passModal) PX.openModal(passModal);
+      if (pfLookup && !verifiedMember) setTimeout(() => pfLookup.focus(), 120);
       PX.audio.blip(1040, 0.05, 0.04);
     };
   };

@@ -711,111 +711,255 @@
     return c;
   };
 
-  /* ---------------- Downloadable Squad Pass PNG (1200×700) ---------------- */
+  /* ---------------- Downloadable Verified Squad Pass PNG (1200×700) ---------------- */
   art.drawPass = function (canvas, data) {
     const w = canvas.width, h = canvas.height;
     const ctx = canvas.getContext("2d");
+    const verified = !!data.verified;
+    const serialStr = String(data.serial || "PRX-GUEST-0000");
 
     // Deep architectural obsidian base
     ctx.fillStyle = C.stage;
     ctx.fillRect(0, 0, w, h);
 
-    // 8-col faint grid
-    drawGrid(ctx, w, h, 8, 5, "rgba(255,255,255,0.06)");
+    // 8-col faint drafting grid
+    drawGrid(ctx, w, h, 8, 5, "rgba(255,255,255,0.055)");
 
     // Top 8px official red bar + left 8px official red rail
-    ctx.fillStyle = C.accent;
+    ctx.fillStyle = verified ? C.accent : "rgba(253,68,73,0.55)";
     ctx.fillRect(0, 0, w, 8);
     ctx.fillRect(0, 0, 8, h);
 
-    // Right-side architectural panel with contour waves & giant emblem
-    const rx = w * 0.64;
+    // Right-side architectural panel with unique per-member contour waves & emblem
+    const rx = Math.round(w * 0.665); // 798px
     ctx.fillStyle = "#111116";
     ctx.fillRect(rx, 8, w - rx, h - 8);
-    ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx, h); ctx.stroke();
 
-    // Topographic wavy wireframe inside right panel
     ctx.save();
     ctx.beginPath(); ctx.rect(rx, 8, w - rx, h - 8); ctx.clip();
-    const seedNum = data.serial.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    const seedNum = serialStr.split("").reduce((a, ch, idx) => a + ch.charCodeAt(0) * (idx + 3), 17);
     for (let i = 0; i < 18; i++) {
-      const y0 = 60 + i * 36;
+      const y0 = 56 + i * 36;
       ctx.beginPath();
       for (let x = rx; x <= w; x += 8) {
         const t = (x - rx) / (w - rx);
-        const y = y0 + Math.sin(t * 7.5 + i * 0.4 + seedNum * 0.1) * 26 * Math.sin(t * Math.PI);
+        const y = y0 + Math.sin(t * 7.2 + i * 0.42 + (seedNum % 97) * 0.13) * 26 * Math.sin(t * Math.PI);
         if (x === rx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = i === 9 ? "rgba(253,68,73,0.75)" : "rgba(255,255,255,0.09)";
+      ctx.strokeStyle = i === 9
+        ? (verified ? "rgba(253,68,73,0.78)" : "rgba(255,255,255,0.22)")
+        : "rgba(255,255,255,0.08)";
       ctx.lineWidth = i === 9 ? 2 : 1;
       ctx.stroke();
     }
-    // Giant official emblem
-    const emH = 290, emW = emH * PX.MARK_RATIO;
-    PX.drawMark(ctx, rx + (w - rx - emW) * 0.5, h * 0.44 - emH * 0.5, emH, C.accent);
+    // Giant official emblem centered inside right panel
+    const emH = 266, emW = emH * PX.MARK_RATIO;
+    PX.drawMark(ctx, rx + (w - rx - emW) * 0.5, h * 0.41 - emH * 0.5, emH, verified ? C.accent : "rgba(253,68,73,0.45)");
     ctx.restore();
 
     // Top-left official wordmark
-    PX.drawWordmark(ctx, 56, 54, 240, "#FFFFFF");
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = '500 15px "JetBrains Mono", monospace';
-    ctx.fillText("OFFICIAL MEMBER CREDENTIAL // " + PX.cfg.brand.est, 56, 146);
+    PX.drawWordmark(ctx, 52, 46, 198, "#FFFFFF");
 
-    // Callsign
-    ctx.fillStyle = C.accent;
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText("[ CALLSIGN ]", 56, 224);
+    // Verification pill & Server Role tag (top right of left pane)
+    const pillText = verified ? "VERIFIED BY PROX MORGAN" : "UNVERIFIED · GUEST PREVIEW";
+    ctx.font = '600 12.5px "JetBrains Mono", monospace';
+    const pillW = ctx.measureText(pillText).width + 38;
+    const pillX = rx - 46 - pillW;
+    const pillY = 48;
+    ctx.fillStyle = verified ? "rgba(46,229,139,0.10)" : "rgba(255,255,255,0.06)";
+    ctx.fillRect(pillX, pillY, pillW, 30);
+    ctx.strokeStyle = verified ? "rgba(46,229,139,0.55)" : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(pillX, pillY, pillW, 30);
+    ctx.fillStyle = verified ? "#2EE58B" : "rgba(255,255,255,0.48)";
+    ctx.beginPath(); ctx.arc(pillX + 15, pillY + 15, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = verified ? "#E7FFF2" : "rgba(255,255,255,0.65)";
+    ctx.fillText(pillText, pillX + 27, pillY + 19.5);
+
+    // Server role micro-badge right under verification pill
+    const srvRole = verified ? String(data.serverRole || "SQUAD MEMBER").toUpperCase() : "VISITOR PASS";
+    ctx.fillStyle = verified ? C.accent : "rgba(255,255,255,0.4)";
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    const rRoleW = ctx.measureText("[ " + srvRole + " ]").width;
+    ctx.fillText("[ " + srvRole + " ]", rx - 46 - rRoleW, pillY + 52);
+
+    // Subtle divider under header
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(52, 120); ctx.lineTo(rx - 46, 120); ctx.stroke();
+
+    // Identity block: Real Discord Avatar (136×136) + Locked Callsign + Handle/Join Date
+    const avX = 52, avY = 144, avS = 136;
+    ctx.fillStyle = "#13131A";
+    ctx.fillRect(avX, avY, avS, avS);
+    if (verified && data.avatarImg && data.avatarImg.complete && data.avatarImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(avX, avY, avS, avS); ctx.clip();
+      const iw = data.avatarImg.naturalWidth, ih = data.avatarImg.naturalHeight;
+      const sc = Math.max(avS / iw, avS / ih);
+      const dw = iw * sc, dh = ih * sc;
+      ctx.drawImage(data.avatarImg, avX + (avS - dw) * 0.5, avY + (avS - dh) * 0.5, dw, dh);
+      // Subtle editorial dark vignette at bottom edge of portrait
+      const avVig = ctx.createLinearGradient(0, avY + avS * 0.65, 0, avY + avS);
+      avVig.addColorStop(0, "rgba(9,9,12,0)");
+      avVig.addColorStop(1, "rgba(9,9,12,0.52)");
+      ctx.fillStyle = avVig;
+      ctx.fillRect(avX, avY + avS * 0.65, avS, avS * 0.35);
+      ctx.restore();
+    } else {
+      const mH = 52, mW = mH * PX.MARK_RATIO;
+      PX.drawMark(ctx, avX + (avS - mW) * 0.5, avY + (avS - mH) * 0.5 - 8, mH, "rgba(253,68,73,0.45)");
+      ctx.fillStyle = "rgba(255,255,255,0.38)";
+      ctx.font = '500 10.5px "JetBrains Mono", monospace';
+      const lbl = verified ? "AVATAR SYNC" : "NO DISCORD";
+      const lw = ctx.measureText(lbl).width;
+      ctx.fillText(lbl, avX + (avS - lw) * 0.5, avY + avS - 14);
+    }
+    ctx.strokeStyle = verified ? "rgba(253,68,73,0.85)" : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(avX, avY, avS, avS);
+    if (verified && data.online) {
+      ctx.fillStyle = "#09090C";
+      ctx.fillRect(avX + avS - 20, avY + avS - 20, 20, 20);
+      ctx.fillStyle = "#2EE58B";
+      ctx.fillRect(avX + avS - 15, avY + avS - 15, 10, 10);
+    }
+
+    // Locked Callsign (auto-sized cleanly to fit left pane)
+    const idX = avX + avS + 28;
+    const idMaxW = rx - 46 - idX;
+    ctx.fillStyle = verified ? C.accent : "rgba(255,255,255,0.48)";
+    ctx.font = '600 13px "JetBrains Mono", monospace';
+    ctx.fillText(verified ? "[ CALLSIGN // LOCKED BY DISCORD ]" : "[ CALLSIGN // VISITOR PREVIEW ]", idX, avY + 20);
+
+    const rawCallsign = verified ? String(data.callsign || "OUTLAW").trim() : "CAMP VISITOR";
+    const callsign = rawCallsign.toUpperCase();
+    let csFont = 64;
+    ctx.font = `300 ${csFont}px "Plus Jakarta Sans", sans-serif`;
+    while (csFont > 30 && ctx.measureText(callsign).width > idMaxW) {
+      csFont -= 2;
+      ctx.font = `300 ${csFont}px "Plus Jakarta Sans", sans-serif`;
+    }
+    let csShown = callsign;
+    while (csShown.length > 3 && ctx.measureText(csShown).width > idMaxW) {
+      csShown = csShown.slice(0, -2) + "…";
+    }
     ctx.fillStyle = "#FFFFFF";
-    const callsign = (data.name || "OUTLAW").toUpperCase();
-    ctx.font = '300 84px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(callsign, 52, 314);
+    ctx.fillText(csShown, idX - 2, avY + 86);
 
-    // Metadata grid (3 cells)
-    const cells = [
-      ["MAIN DIVISION", (data.game || "Valorant").toUpperCase()],
-      ["OUTLAW RANK", (data.role || "Camp Drifter").toUpperCase()],
-      ["REGION HUB", (data.region || "Sri Lanka").toUpperCase()]
-    ];
-    const cy = 378, ch = 112, cw = (rx - 112) / 3;
-    cells.forEach(([k, v], i) => {
-      const x = 56 + i * cw;
-      ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1.2;
-      ctx.strokeRect(x, cy, cw, ch);
-      ctx.fillStyle = "rgba(255,255,255,0.48)";
-      ctx.font = '500 13px "JetBrains Mono", monospace';
-      ctx.fillText(k, x + 16, cy + 34);
+    // Handle + Joined Date line
+    ctx.fillStyle = "rgba(255,255,255,0.58)";
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    const subMeta = verified
+      ? `${String(data.handle || "").toUpperCase()}  ·  SINCE ${String(data.joined || "EST. 2022").toUpperCase()}`
+      : "VERIFY WITH YOUR DISCORD USERNAME TO LOCK STATS";
+    ctx.fillText(subMeta, idX, avY + 124);
+
+    // Bot-Assigned Outlaw Rank Strip + Live Progress Bar
+    const rY = 306, rH = 82, rW = rx - 98;
+    ctx.fillStyle = "#101016";
+    ctx.fillRect(52, rY, rW, rH);
+    ctx.fillStyle = verified ? C.accent : "rgba(255,255,255,0.28)";
+    ctx.fillRect(52, rY, 4, rH);
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(52, rY, rW, rH);
+
+    ctx.fillStyle = "rgba(255,255,255,0.48)";
+    ctx.font = '500 11.5px "JetBrains Mono", monospace';
+    ctx.fillText("OUTLAW RANK // BOT ASSIGNED", 70, rY + 24);
+
+    const rankTitle = verified ? String(data.rank || "Camp Drifter").toUpperCase() : "CAMP VISITOR (UNRANKED)";
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(rankTitle, 70, rY + 52);
+
+    const prog = verified ? Math.max(0, Math.min(1, Number(data.rankProgress) || 0)) : 0;
+    const rightHint = !verified
+      ? "JOIN DISCORD TO EARN RANKS"
+      : data.nextRank
+        ? `NEXT: ${String(data.nextRank).toUpperCase()} (${Math.round(prog * 100)}%)`
+        : "MAX OUTLAW RANK ACHIEVED";
+    ctx.fillStyle = verified ? "rgba(255,255,255,0.62)" : "rgba(255,255,255,0.42)";
+    ctx.font = '500 12px "JetBrains Mono", monospace';
+    const rhW = ctx.measureText(rightHint).width;
+    ctx.fillText(rightHint, 52 + rW - 18 - rhW, rY + 48);
+
+    // Rank progress rail
+    const barX = 70, barY = rY + 66, barW = rW - 36, barH = 5;
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    ctx.fillRect(barX, barY, barW, barH);
+    if (verified && prog > 0) {
+      const fw = Math.max(6, barW * prog);
+      ctx.fillStyle = C.accent;
+      ctx.fillRect(barX, barY, fw, barH);
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(v.length > 15 ? v.slice(0, 14) + "…" : v, x + 16, cy + 78);
+      ctx.fillRect(barX + fw - 3, barY - 1, 3, barH + 2);
+    }
+
+    // Live Bot Telemetry Strip (4 crisp cells)
+    const cells = [
+      ["VOICE TIME", verified ? String(data.voiceTime || "0m").toUpperCase() : "--", false],
+      ["BOUNTY", verified ? ("$" + Number(data.bounty || 100).toLocaleString("en-US")) : "$0", verified],
+      ["BEST STREAK", verified ? `${Number(data.streak || 0)} DAYS` : "--", false],
+      ["MAIN GAME", String(data.game || "Valorant").toUpperCase(), false]
+    ];
+    const cy = 408, ch = 104, cw = rW / 4;
+    cells.forEach(([k, v, accentVal], i) => {
+      const x = 52 + i * cw;
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(x, cy, cw, ch);
+      ctx.fillStyle = "rgba(255,255,255,0.46)";
+      ctx.font = '500 11.5px "JetBrains Mono", monospace';
+      ctx.fillText(k, x + 14, cy + 32);
+
+      let vf = 20;
+      ctx.font = `600 ${vf}px "Plus Jakarta Sans", sans-serif`;
+      const maxCellW = cw - 26;
+      while (vf > 13 && ctx.measureText(v).width > maxCellW) {
+        vf -= 1;
+        ctx.font = `600 ${vf}px "Plus Jakarta Sans", sans-serif`;
+      }
+      let vs = v;
+      while (vs.length > 3 && ctx.measureText(vs).width > maxCellW) {
+        vs = vs.slice(0, -2) + "…";
+      }
+      ctx.fillStyle = accentVal ? C.accent : "#FFFFFF";
+      ctx.fillText(vs, x + 14, cy + 72);
     });
 
-    // Bottom serial & procedural architectural barcode
-    ctx.fillStyle = "rgba(255,255,255,0.5)";
-    ctx.font = '500 14px "JetBrains Mono", monospace';
-    ctx.fillText("SERIAL  " + data.serial, 56, 566);
-    ctx.fillText("SIGNAL  " + PX.cfg.brand.coords, 56, 594);
-    ctx.fillText("ISSUED  " + new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) + " (SRI LANKA)", 56, 622);
+    // Bottom credential footer lines
+    const issuedDate = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.font = '500 13.5px "JetBrains Mono", monospace';
+    ctx.fillText(`SERIAL  ${serialStr}${verified ? "  ·  PERMANENT ID" : "  ·  PREVIEW ONLY"}`, 52, 562);
+    ctx.fillText(`REGION  ${String(data.region || "Sri Lanka").toUpperCase()}  //  ${PX.cfg.brand.coords}`, 52, 592);
+    ctx.fillText(`ISSUED  ${issuedDate} (SL TIME)  ·  PROXIMA SQUAD`, 52, 622);
 
-    // Barcode on right panel footer
-    const bx = rx + 42, by = h - 122, bw = w - rx - 84, bh = 54;
+    // Right panel footer: Procedural barcode seeded from permanent serial
+    const bx = rx + 36, by = h - 122, bw = w - rx - 72, bh = 52;
     const rng = PX.rng(seedNum);
     let cur = bx;
     while (cur < bx + bw - 4) {
-      const barW = 2 + Math.floor(rng() * 7);
-      const gap = 2 + Math.floor(rng() * 6);
-      ctx.fillStyle = rng() > 0.86 ? C.accent : "#ECECE8";
+      const barW = 2 + Math.floor(rng() * 6);
+      const gap = 2 + Math.floor(rng() * 5);
+      ctx.fillStyle = (verified && rng() > 0.85) ? C.accent : "#ECECE8";
       ctx.fillRect(cur, by, Math.min(barW, bx + bw - cur), bh);
       cur += barW + gap;
     }
-    ctx.fillStyle = "rgba(255,255,255,0.58)";
-    ctx.font = '500 13px "JetBrains Mono", monospace';
-    ctx.fillText("VERIFIED · PROXIMA SQUAD DISCORD", bx, h - 42);
+    ctx.fillStyle = verified ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.42)";
+    ctx.font = '500 12px "JetBrains Mono", monospace';
+    ctx.fillText(verified ? "VERIFIED · PROXIMA SQUAD DISCORD" : "UNVERIFIED · JOIN DISCORD TO MINT", bx, h - 42);
 
-    // Crosshairs & outer border
+    // Registration crosshairs & outer frame
     drawCrosshair(ctx, rx, cy, 10, C.accent);
-    drawCrosshair(ctx, 56, cy, 10, "#FFFFFF");
-    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2;
+    drawCrosshair(ctx, 52, cy, 10, "#FFFFFF");
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, w - 2, h - 2);
   };
 })();

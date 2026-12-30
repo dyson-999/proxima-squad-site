@@ -420,7 +420,8 @@ window.PROXIMA_CONFIG = {
   },
 
   pass: {
-    roles: ["Camp Drifter", "Trail Hand", "Posse Rider", "Campfire Legend"],
+    memberEndpoint: "/api/member",
+    roles: ["Camp Drifter", "Ranch Hand", "Trail Rider", "Gunslinger", "Camp Outlaw", "Squad Deputy", "Campfire Legend"],
     games: ["Valorant", "ROB RUN", "ROBLOX", "Counter-Strike 2", "Red Dead Online", "Minecraft", "Battlefield 6", "GTA V", "Sea of Thieves", "PUBG"],
     regions: ["Sri Lanka", "South Asia", "SEA / Singapore", "Middle East", "Europe", "Global"]
   }
