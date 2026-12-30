@@ -77,6 +77,7 @@
     let waitTimer = null;
     let oppTimer = null;
     let heartbeatTimer = null;
+    let tensionTimer = null;
     let winVoiceTimer = null;
     let drawAt = 0;
     let currentOppMs = 255;
@@ -367,6 +368,7 @@
       if (waitTimer) { clearTimeout(waitTimer); waitTimer = null; }
       if (oppTimer) { clearTimeout(oppTimer); oppTimer = null; }
       if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+      if (tensionTimer) { clearTimeout(tensionTimer); tensionTimer = null; }
       if (winVoiceTimer) { clearTimeout(winVoiceTimer); winVoiceTimer = null; }
     }
 
@@ -622,25 +624,46 @@
       playChamberSpin();
       playVoice("standoff");
 
-      // Rising heartbeat pulse during standoff
-      let beatCount = 0;
-      playHeartbeat(0.3);
+      // Let Arthur finish his full standoff cue (~4.1s), then hold an unpredictable
+      // 1.4s to 4.3s silent Western tension gap before DRAW! (fast 2.0-4.6s when muted)
+      const standoffMs = soundEnabled
+        ? (voiceBuffers.standoff ? Math.round(voiceBuffers.standoff.duration * 1000) : 4100)
+        : 0;
+      const suspenseGap = soundEnabled
+        ? (1400 + Math.random() * 2900)
+        : (2000 + Math.random() * 2600);
+      const delay = standoffMs + suspenseGap;
+
+      // Subtle rising heartbeat: steady while Arthur speaks, sharper during the silent standoff gap
+      const startedAt = performance.now();
+      playHeartbeat(0.22);
       heartbeatTimer = setInterval(() => {
         if (phase !== "standoff") { clearInterval(heartbeatTimer); heartbeatTimer = null; return; }
-        beatCount++;
-        tension = Math.min(1, 0.15 + beatCount * 0.22);
+        const elapsed = performance.now() - startedAt;
+        const frac = Math.min(1, elapsed / Math.max(1000, delay));
+        tension = Math.min(1, 0.12 + frac * 0.88);
         playHeartbeat(tension);
-      }, 780);
+      }, 760);
 
-      // Random unpredictable draw delay (2.4s to 4.9s) so timing cannot be memorized
-      const delay = 2400 + Math.random() * 2500;
+      if (standoffMs > 0) {
+        tensionTimer = setTimeout(() => {
+          if (phase !== "standoff") return;
+          if (kickerEl) kickerEl.textContent = "[ SILENCE ON THE TRAIL ]";
+          if (promptEl) promptEl.textContent = "HOLD...";
+        }, standoffMs + 120);
+      }
+
       waitTimer = setTimeout(() => {
         if (phase !== "standoff") return;
         if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+        if (tensionTimer) { clearTimeout(tensionTimer); tensionTimer = null; }
         phase = "draw";
         drawAt = performance.now();
         flashAlpha = 0.92;
         shakeAmt = 10;
+
+        playVoice("draw");
+        playHammerClick();
 
         if (stageEl) {
           stageEl.classList.remove("is-standoff");
@@ -649,9 +672,6 @@
         if (kickerEl) kickerEl.textContent = "[ FIRE NOW ]";
         if (promptEl) promptEl.textContent = "DRAW!";
         if (subPromptEl) subPromptEl.textContent = mode === "local2p" ? "P1 [A]  vs  P2 [L]" : "CLICK / TAP / SPACE!";
-
-        playHammerClick();
-        playVoice("draw");
 
         // In solo / ghost / challenge modes, opponent fires if player takes too long (> currentOppMs + 1200ms)
         if (mode !== "local2p") {
