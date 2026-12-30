@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=17">
+  <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 
@@ -396,17 +396,39 @@
     <div class="modal__backdrop" data-close></div>
     <div class="modal__panel modal__panel--pass">
       <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
-      <div class="modal__bar mono"><span>[ PASS — GENERATOR ]</span><span id="pmSerial"></span><button class="modal__close mono" data-close>Close ✕</button></div>
+      <div class="modal__bar mono"><span>[ PASS — VERIFIED CREDENTIAL ]</span><span id="pmSerial">PRX-GUEST-0000</span><button class="modal__close mono" data-close>Close ✕</button></div>
       <div class="modal__body modal__body--pass">
         <form class="pass-form" id="passForm" autocomplete="off">
-          <h3 id="pmTitle">Mint your squad pass</h3>
-          <label class="field"><span class="mono">Callsign</span><input id="pfName" maxlength="16" value="OUTLAW" spellcheck="false"></label>
+          <h3 id="pmTitle">Verify &amp; mint your pass</h3>
+
+          <div class="field">
+            <span class="mono">Discord username or server nickname</span>
+            <div class="pass-lookup">
+              <input id="pfLookup" maxlength="48" placeholder="e.g. Dyson, Vix, Batta..." spellcheck="false" autocomplete="off">
+              <button class="btn btn--rail btn--solid pass-lookup__btn" type="submit" id="pfVerifyBtn"><span>Verify</span></button>
+            </div>
+            <p class="pass-status mono" id="pfStatus">Prox Morgan locks your real Callsign, Bot Rank &amp; stats.</p>
+            <div class="pass-matches" id="pfMatches" hidden></div>
+          </div>
+
+          <div class="pass-locked" id="pfLockedCard">
+            <div class="pass-locked__head mono">
+              <span id="pfLockedBadge">○ UNVERIFIED GUEST</span>
+              <span>BOT LOCKED</span>
+            </div>
+            <div class="pass-locked__grid">
+              <div><span class="mono">CALLSIGN</span><b id="pfCallsignVal">CAMP VISITOR</b></div>
+              <div><span class="mono">OUTLAW RANK</span><b id="pfRankVal">UNRANKED</b></div>
+              <div><span class="mono">VOICE / BOUNTY</span><b id="pfStatsVal">-- · $0</b></div>
+            </div>
+          </div>
+
           <label class="field"><span class="mono">Main game</span><select id="pfGame"></select></label>
-          <label class="field"><span class="mono">Tier</span><select id="pfRole"></select></label>
           <label class="field"><span class="mono">Region</span><select id="pfRegion"></select></label>
+
           <div class="btn-row">
-            <button class="btn btn--rail btn--solid" type="button" id="pfDownload">Download PNG</button>
-            <button class="btn btn--rail" type="button" id="pfShuffle">Reroll serial</button>
+            <button class="btn btn--rail btn--solid" type="button" id="pfDownload"><span>Download Guest PNG</span></button>
+            <button class="btn btn--rail" type="button" id="pfActionAlt"><span>Join Discord ↗</span></button>
           </div>
         </form>
         <div class="pass-preview"><canvas id="passCanvas" width="1200" height="700"></canvas></div>
