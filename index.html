@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
 
@@ -186,23 +186,79 @@
       </div>
     </section>
 
-    <!-- ============ 05 STAR CHART ============ -->
+    <!-- ============ 05 STAR CHART — LIVE 3D SQUAD CONSTELLATION ============ -->
     <section class="s-stars" id="path" data-theme="dark">
       <div class="pin">
-        <canvas class="stars__canvas" id="starsCanvas" aria-hidden="true"></canvas>
+        <canvas class="stars__canvas" id="starsCanvas" aria-label="Interactive 3D Proxima Squad Member Constellation"></canvas>
         <div class="stars__head">
           <span class="mono tag" id="pathTag"></span>
           <h2 class="stars__title" id="pathTitle"></h2>
           <p class="stars__sub" id="pathSub"></p>
         </div>
+
+        <div class="star-hud" id="starHud">
+          <div class="star-hud__top mono">
+            <span class="star-hud__live"><i class="dot"></i><b id="starLiveStat">SYNCING SQUAD CONSTELLATION</b></span>
+            <span id="starHint">CLICK ANY STAR</span>
+          </div>
+          <div class="star-hud__bar">
+            <input id="starSearch" type="search" maxlength="36" placeholder="Find your star (Discord name)..." spellcheck="false" autocomplete="off">
+            <div class="star-hud__pills mono">
+              <button type="button" id="starBtnTop" title="Jump through Top 3 Squad Leaders">Top 3</button>
+              <button type="button" id="starBtnLive" title="Jump to a member online or in Voice right now">Live</button>
+              <button type="button" id="starBtnReset" title="Return to Rank Guide" hidden>Ranks</button>
+            </div>
+          </div>
+          <div class="star-hud__results" id="starResults" hidden></div>
+        </div>
+
         <div class="deliverable" id="deliverable">
           <span class="xh xh--tl"></span><span class="xh xh--br"></span>
-          <div class="deliverable__top mono"><span id="delCode">R-01</span><span id="delScope">PROX MORGAN · VOICE RANK</span></div>
-          <h3 class="deliverable__name" id="delName"></h3>
-          <div class="deliverable__req mono" id="delReq"></div>
-          <p class="deliverable__text" id="delText"></p>
-          <div class="tags tags--dark" id="delPerks"></div>
+          <div id="delRankView">
+            <div class="deliverable__top mono"><span id="delCode">R-01</span><span id="delScope">PROX MORGAN · VOICE RANK</span></div>
+            <h3 class="deliverable__name" id="delName"></h3>
+            <div class="deliverable__req mono" id="delReq"></div>
+            <p class="deliverable__text" id="delText"></p>
+            <div class="tags tags--dark" id="delPerks"></div>
+          </div>
+
+          <div class="star-dossier" id="delMemberView" hidden>
+            <div class="deliverable__top mono">
+              <span id="sdRankPos">#01 IN SQUAD</span>
+              <span id="sdRole">[ SQUAD MEMBER ]</span>
+              <button type="button" class="star-dossier__close mono" id="sdClose" aria-label="Back to rank guide">✕</button>
+            </div>
+            <div class="star-dossier__id">
+              <div class="star-dossier__av" id="sdAvatarWrap">
+                <img id="sdAvatar" src="" alt="" hidden>
+                <span class="star-dossier__av-fb mono" id="sdAvatarFb">PX</span>
+                <i class="star-dossier__dot" id="sdDot"></i>
+              </div>
+              <div class="star-dossier__meta">
+                <h3 class="star-dossier__name" id="sdName"></h3>
+                <div class="star-dossier__handle mono" id="sdHandle"></div>
+                <div class="star-dossier__live mono" id="sdLiveTag"></div>
+              </div>
+            </div>
+            <div class="star-dossier__rank">
+              <div class="star-dossier__rank-row mono">
+                <b id="sdBotRank">CAMP DRIFTER</b>
+                <span id="sdNextRank">0%</span>
+              </div>
+              <div class="star-dossier__bar"><i id="sdProgressFill"></i></div>
+            </div>
+            <div class="star-dossier__stats mono">
+              <div><span>VOICE TIME</span><b id="sdVoice">0m</b></div>
+              <div><span>BOUNTY</span><b id="sdBounty">$100</b></div>
+              <div><span>BEST STREAK</span><b id="sdStreak">0d</b></div>
+              <div><span>DUEL WINS</span><b id="sdDuels">0</b></div>
+            </div>
+            <div class="star-dossier__actions">
+              <button type="button" class="btn btn--rail btn--solid-red star-dossier__pass" id="sdOpenPass"><span>Open Verified Pass</span><b class="btn__arrow">↗</b></button>
+            </div>
+          </div>
         </div>
+
         <div class="tiers mono" id="tiers"></div>
         <div class="stars__telemetry mono" id="starsTelemetry"></div>
       </div>
