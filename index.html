@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
 </head>
 <body>
 
@@ -315,6 +315,33 @@
         <p class="founders__intro" id="foundersIntro"></p>
       </div>
       <div class="founders__grid" id="foundersGrid"></div>
+
+      <!-- Astrophile Origin Lore + Live Proxima Centauri Sri Lanka Sky Tracker -->
+      <div class="proxima-banner-wrap">
+        <article class="proxima-banner" id="proximaBanner">
+          <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+          <div class="proxima-banner__top mono">
+            <span class="proxima-banner__kicker">[ WHY "PROXIMA" · ASTROPHILE ORIGIN ]</span>
+            <span class="proxima-banner__sky" id="proxBannerSky"><i class="dot"></i> COMPUTING SRI LANKA SKY...</span>
+          </div>
+          <div class="proxima-banner__body">
+            <div class="proxima-banner__copy">
+              <h3 class="proxima-banner__title">Named after Proxima Centauri.</h3>
+              <p class="proxima-banner__desc">Founder Dyson is a lifelong astrophile who named the server after <strong>Proxima Centauri</strong>, the closest known star to our Sun at 4.2465 light-years away. Just like our crimson red mark, Proxima Centauri is a glowing red dwarf star lighting up the Alpha Centauri triple-star system.</p>
+            </div>
+            <div class="proxima-banner__cta">
+              <button type="button" class="btn btn--rail btn--solid-red" id="proxOpenBtn">
+                <span>Explore 3D Star System</span><b class="btn__arrow">→</b>
+              </button>
+            </div>
+          </div>
+          <div class="proxima-banner__telemetry mono">
+            <div><span>LIVE DISTANCE (APPROACHING -22.2 KM/S)</span><b id="proxBannerDist">40,174,000,000,000 KM</b></div>
+            <div><span>SRI LANKA SKY (7.25°N, 80.45°E)</span><b id="proxBannerAltAz">ALT -- · AZ --</b></div>
+            <div><span>STAR CLASS / LIGHT TIME</span><b>M5.5Ve RED DWARF · 4.2465 LY</b></div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- ============ 07C MERCH CONCEPT — STUDIO VIEWER (PROXIMA TEE 01) ============ -->
@@ -649,6 +676,63 @@
     </div>
   </div>
 
+  <!-- Proxima Centauri 3D Observatory & Live Sri Lanka Sky Tracker Modal -->
+  <div class="modal proxima-modal" id="proximaModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="proxModalTitle">
+    <div class="modal__backdrop" data-close></div>
+    <div class="proxima-panel">
+      <div class="proxima-bar mono">
+        <span>[ PROXIMA CENTAURI · 3D OBSERVATORY ]</span>
+        <span class="proxima-bar__sky" id="proxModalSky"><i class="dot"></i> SYNCING SKY</span>
+        <button type="button" class="modal__close mono" data-close>Close ✕</button>
+      </div>
+
+      <div class="proxima-grid">
+        <div class="proxima-viewport" id="proxViewport">
+          <canvas id="proxCanvas" aria-label="Interactive 3D Proxima Centauri Star System"></canvas>
+          <div class="proxima-hud-top mono">
+            <span>DRAG TO ORBIT · SCROLL TO ZOOM</span>
+            <span id="proxModalLst">LST --:--:--</span>
+          </div>
+          <div class="proxima-hud-bot">
+            <div class="proxima-bodies mono" id="proxBodies">
+              <button type="button" class="is-active" data-body="system">System View</button>
+              <button type="button" data-body="star">Proxima Centauri</button>
+              <button type="button" data-body="d">Proxima d</button>
+              <button type="button" data-body="b">Proxima b</button>
+            </div>
+            <button type="button" class="proxima-flare-btn mono" id="proxFlareBtn">✦ Trigger Solar Superflare</button>
+          </div>
+        </div>
+
+        <div class="proxima-info">
+          <span class="mono proxima-info__tag" id="proxBodyTag">[ M5.5Ve RED DWARF SYSTEM ]</span>
+          <h2 class="proxima-info__title" id="proxModalTitle">Proxima Centauri</h2>
+          <p class="proxima-info__desc" id="proxBodyDesc">Named by founder Dyson out of a deep love for astronomy. Proxima Centauri is the nearest star to our Solar System, a crimson red dwarf orbited by rocky worlds Proxima d and habitable-zone super-Earth Proxima b.</p>
+
+          <div class="proxima-specs mono" id="proxBodySpecs"></div>
+
+          <div class="proxima-live-box mono">
+            <div class="proxima-live-box__head">
+              <span>LIVE TELEMETRY FROM SRI LANKA</span>
+              <span id="proxHorizonBadge">TRACKING</span>
+            </div>
+            <div class="proxima-live-box__grid">
+              <div><span>CLOSING DISTANCE</span><b id="proxModalDist">-- KM</b></div>
+              <div><span>ALTITUDE / AZIMUTH</span><b id="proxModalAltAz">--</b></div>
+              <div><span>NEXT RISE / CULMINATION</span><b id="proxModalRise">--</b></div>
+              <div><span>RADIAL VELOCITY</span><b>-22.20 KM/S</b></div>
+            </div>
+          </div>
+
+          <p class="proxima-lore mono">ALPHA CENTAURI TRIPLE SYSTEM · RA 14h 29m 43s · DEC -62° 40' 46" · NASA EXOPLANET ARCHIVE</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Viewport Relativistic Warp Jump Overlay -->
+  <canvas class="warp-canvas" id="warpCanvas" aria-hidden="true"></canvas>
+
   <script src="js/vendor/three.min.js"></script>
   <script src="js/brand-geometry.js"></script>
   <script src="js/config.js"></script>
@@ -663,6 +747,7 @@
   <script src="js/cta.js"></script>
   <script src="js/duel.js"></script>
   <script src="js/ask.js"></script>
+  <script src="js/proxima.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/live.js"></script>
   <script src="js/main.js"></script>
