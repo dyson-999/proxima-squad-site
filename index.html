@@ -30,7 +30,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/brand/proxima-mark-brand.svg">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body>
 
@@ -291,11 +291,18 @@
       </div>
     </section>
 
-    <!-- ============ 07 QUOTES ============ -->
-    <section class="s-quotes light" id="logs" data-theme="light">
+    <!-- ============ 07 QUOTES (CAMPFIRE FLASHLIGHT REVEAL) ============ -->
+    <section class="s-quotes s-quotes--dark" id="logs" data-theme="dark">
+      <div class="logs__torch" id="logsTorch" aria-hidden="true"></div>
       <div class="quotes__head">
         <span class="mono tag" id="logsTag"></span>
-        <h2 class="quotes__title" id="logsTitle"></h2>
+        <div class="quotes__title-wrap">
+          <h2 class="quotes__title" id="logsTitle"></h2>
+          <div class="logs__controls mono">
+            <span class="logs__hint"><i class="dot"></i> SWEEP LIGHT OVER CARDS TO REVEAL HIDDEN CAMP NOTES</span>
+            <button type="button" class="logs__reveal-btn mono" id="logsRevealBtn" aria-pressed="false">Illuminate All</button>
+          </div>
+        </div>
       </div>
       <div class="quotes" id="quotes"></div>
     </section>
@@ -425,6 +432,13 @@
           <span class="btn btn--rail btn--dark-on"><span id="passCta"></span><b class="btn__arrow">→</b></span>
         </span>
       </button>
+    </div>
+    <div class="footer__particles" id="footerParticles">
+      <div class="footer__particles-bar mono">
+        <span>[ PROXIMA SQUAD · INTERACTIVE PARTICLE MARK ]</span>
+        <span>SWEEP CURSOR TO SCATTER · CLICK TO BURST</span>
+      </div>
+      <canvas id="particleWordmark" aria-label="Proxima Squad interactive particle wordmark"></canvas>
     </div>
     <div class="footer__legal mono"><span id="footerLegal"></span><span id="footerClock"></span></div>
   </footer>
