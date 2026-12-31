@@ -261,7 +261,7 @@
       if (stage2El) stage2El.style.opacity = "0";
       return;
     }
-    renderer.setPixelRatio(PX.dpr(1.5));
+    renderer.setPixelRatio(PX.glDpr ? PX.glDpr() : PX.dpr(1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.96;
@@ -275,9 +275,12 @@
     /* ---------- STAGE 1: GLSL Motion Showcase Reel ---------- */
     const reelScene = new THREE.Scene();
     const reelCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const reelMob = PX.isMobile && PX.isMobile();
+    const reelW = reelMob ? 960 : 1280;
+    const reelH = reelMob ? 540 : 720;
     const posters = PX.cfg.reel.map((spec) => {
       let tex = null;
-      const pc = PX.art.poster(spec, 1280, 720, () => {
+      const pc = PX.art.poster(spec, reelW, reelH, () => {
         if (tex) tex.needsUpdate = true;
       });
       tex = new THREE.CanvasTexture(pc);

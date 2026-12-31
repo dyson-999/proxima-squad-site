@@ -58,11 +58,12 @@
 
     if (!canvas || !window.THREE) return;
 
+    function mountCtaGL() {
     const renderer = PX.createWebGL
       ? PX.createWebGL(canvas, { antialias: false, powerPreference: "default" })
       : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "default" }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
     if (!renderer) return;
-    renderer.setPixelRatio(PX.dpr(1.5));
+    renderer.setPixelRatio(PX.glDpr ? PX.glDpr() : PX.dpr(1.5));
     const ctaGuard = PX.guardWebGL ? PX.guardWebGL(canvas, (lost) => {
       if (!lost && waveTex) waveTex.needsUpdate = true;
     }) : { isLost: () => false };
@@ -335,6 +336,10 @@
       uniforms.uPtrActive.value = ptr.active;
       if (!ctaGuard.isLost()) renderer.render(scene, camera);
     });
+    }
+
+    if (PX.lazyMount) PX.lazyMount(section, mountCtaGL, "700px 0px 700px 0px");
+    else mountCtaGL();
   };
 
   /* ===================================================================
@@ -397,16 +402,17 @@
       });
     }
 
-    /* ---------- Rising 3D Brand-Colored Emblem (#footerGL) ---------- */
+    /* ---------- Rising 3D Brand-Colored Emblem (#footerGL, Lazy-Mounted) ---------- */
     const fCanvas = PX.$("#footerGL");
-    const fRenderer = (fCanvas && window.THREE && PX.gl)
-      ? (PX.createWebGL
-        ? PX.createWebGL(fCanvas, { antialias: true, alpha: true, powerPreference: "default" })
-        : (() => { try { return new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "default" }); } catch (_) { fCanvas.classList.add("is-gl-lost"); return null; } })())
-      : null;
-    if (fRenderer) {
+    function mountFooterGL() {
+      const fRenderer = (fCanvas && window.THREE && PX.gl)
+        ? (PX.createWebGL
+          ? PX.createWebGL(fCanvas, { antialias: true, alpha: true, powerPreference: "default" })
+          : (() => { try { return new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "default" }); } catch (_) { fCanvas.classList.add("is-gl-lost"); return null; } })())
+        : null;
+      if (!fRenderer) return;
       const renderer = fRenderer;
-      renderer.setPixelRatio(PX.dpr(1.5));
+      renderer.setPixelRatio(PX.glDpr ? PX.glDpr() : PX.dpr(1.5));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.96;
@@ -447,6 +453,10 @@
         pivot.rotation.x = -0.14 - PX.state.mouse.sy * 0.18;
         if (!footGuard.isLost()) renderer.render(scene, camera);
       });
+    }
+    if (fCanvas && window.THREE && PX.gl) {
+      if (PX.lazyMount) PX.lazyMount(footer, mountFooterGL, "700px 0px 700px 0px");
+      else mountFooterGL();
     }
 
     /* ---------- Audio-Reactive Wavy-Contour Wireframe Card (#waveCanvas) ---------- */

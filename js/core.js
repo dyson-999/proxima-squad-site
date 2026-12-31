@@ -22,6 +22,8 @@
   PX.pad = (n, l = 2) => String(Math.floor(Math.abs(n))).padStart(l, "0");
   PX.isTouch = matchMedia("(hover: none)").matches;
   PX.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  PX.isMobile = () => (window.innerWidth <= 760 || (PX.isTouch && window.innerWidth <= 900));
+  PX.glDpr = () => PX.dpr(PX.isMobile() ? 1.0 : 1.5);
 
   /* seeded RNG */
   PX.rng = function (seed) {
@@ -54,10 +56,36 @@
     });
   }, { rootMargin: "15% 0px 15% 0px", threshold: 0 });
   PX.addTicker = function (el, fn, onVisibility) {
-    const t = { el, fn, visible: !el, onVisibility };
+    let initVis = !el;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const pad = window.innerHeight * 0.15;
+      initVis = r.bottom >= -pad && r.top <= window.innerHeight + pad;
+    }
+    const t = { el, fn, visible: initVis, onVisibility };
     tickers.push(t);
     if (el) io.observe(el);
     return t;
+  };
+  PX.lazyMount = function (el, fn, rootMargin) {
+    if (!el || typeof fn !== "function") return;
+    let done = false;
+    const run = () => {
+      if (done) return;
+      done = true;
+      try { fn(); } catch (err) { console.warn("[PX] lazyMount skipped:", err); }
+    };
+    if (!("IntersectionObserver" in window)) { run(); return; }
+    const obs = new IntersectionObserver((entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          obs.disconnect();
+          run();
+          break;
+        }
+      }
+    }, { rootMargin: rootMargin || "700px 0px 700px 0px", threshold: 0 });
+    obs.observe(el);
   };
   let last = performance.now();
   function frame(now) {

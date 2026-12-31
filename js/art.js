@@ -560,10 +560,11 @@
     return c;
   };
 
-  /* ---------------- Stage 2 orbiting 3D card textures (512×288 exact 16:9) ---------------- */
+  /* ---------------- Stage 2 orbiting 3D card textures (512×288 desktop / 256×144 mobile) ---------------- */
   art.orbitCard = function (idx, total, onUpdate) {
     const w = 512, h = 288;
-    const c = makeCanvas(w, h);
+    const sc = (PX.isMobile && PX.isMobile()) ? 0.5 : 1;
+    const c = makeCanvas(Math.round(w * sc), Math.round(h * sc));
     const ctx = c.getContext("2d");
     const motifs = ["target", "stairs", "grid", "rings", "bars", "wave", "dots", "mark"];
     const motif = motifs[idx % motifs.length];
@@ -573,6 +574,7 @@
     const footerLabel = (item.label || item.game || "PROXIMA").toUpperCase();
 
     function paint(logoImg) {
+      ctx.setTransform(sc, 0, 0, sc, 0, 0);
       // Dark obsidian architectural card
       ctx.fillStyle = "#0F0F14";
       ctx.fillRect(0, 0, w, h);
@@ -613,13 +615,15 @@
     return c;
   };
 
-  /* ---------------- Section 2 Helix 3D card textures (720×920) ---------------- */
+  /* ---------------- Section 2 Helix 3D card textures (720×920 desktop / 360×460 mobile) ---------------- */
   art.helixCard = function (item, idx, onUpdate) {
     const w = 720, h = 920;
-    const c = makeCanvas(w, h);
+    const sc = (PX.isMobile && PX.isMobile()) ? 0.5 : 1;
+    const c = makeCanvas(Math.round(w * sc), Math.round(h * sc));
     const ctx = c.getContext("2d");
 
     function paint(logoImg) {
+      ctx.setTransform(sc, 0, 0, sc, 0, 0);
       ctx.fillStyle = "#141419";
       ctx.fillRect(0, 0, w, h);
 

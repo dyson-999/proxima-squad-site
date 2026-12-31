@@ -85,19 +85,21 @@
       if (!immediate) PX.audio.blip(720 + idx * 55, 0.045, 0.03);
     }
 
-    /* ---------- Three.js Helix Scene ---------- */
+    activateCard(0, true);
+
+    /* ---------- Three.js Helix Scene (Lazy-Mounted Near Viewport) ---------- */
+    function mountHelixGL() {
     const renderer = PX.createWebGL
       ? PX.createWebGL(canvas, { antialias: true, powerPreference: "default" })
       : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
     if (!renderer) {
-      activateCard(0, true);
       PX.addTicker(section, () => {
         const nearest = clamp(Math.round(PX.progress(section) * (count - 1)), 0, count - 1);
         if (nearest !== activeIdx) activateCard(nearest, false);
       });
       return;
     }
-    renderer.setPixelRatio(PX.dpr(1.5));
+    renderer.setPixelRatio(PX.glDpr ? PX.glDpr() : PX.dpr(1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -251,5 +253,9 @@
         activateCard(nearest, true);
       }
     });
+    }
+
+    if (PX.lazyMount) PX.lazyMount(section, mountHelixGL, "700px 0px 700px 0px");
+    else mountHelixGL();
   };
 })();

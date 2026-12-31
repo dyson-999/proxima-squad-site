@@ -249,7 +249,7 @@
         : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
       if (!renderer) return;
       glReady = true;
-      renderer.setPixelRatio(PX.dpr(1.5));
+      renderer.setPixelRatio(PX.glDpr ? PX.glDpr() : PX.dpr(1.5));
       renderer.setClearColor(0x050508, 1);
       if (PX.guardWebGL) PX.guardWebGL(canvas);
 
