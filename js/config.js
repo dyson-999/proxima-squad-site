@@ -179,7 +179,8 @@ window.PROXIMA_CONFIG = {
     { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg?v=2",  kicker: "RED DEAD 2 · LATE NIGHT",      line: "Under the frontier stars." },
     { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA · CINEMA",   line: "Game. Chill. Vibe." },
     { type: "heroPhoto", image: "assets/reel/reel-04-bf6-squad.jpg",   kicker: "BATTLEFIELD 6 · 4-MAN DROP",   line: "Drop in with the squad." },
-    { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg", kicker: "PROX MORGAN · OUTLAW TRIBUTE", line: "Always by the campfire." }
+    { type: "heroPhoto", image: "assets/reel/reel-05-arthur-grave.jpg",    kicker: "PROX MORGAN · OUTLAW TRIBUTE",     line: "Always by the campfire." },
+    { type: "heroPhoto", image: "assets/reel/reel-07-arthur-sunrise.jpg",  kicker: "RED DEAD 2 · GOLDEN DAWN",         line: "Peace by the water." }
   ],
 
   /* 3D helical spiral: 10 authentic Proxima Squad top games & custom bots (100% real imagery) */
