@@ -499,7 +499,7 @@
       });
     }
 
-    /* ---------- Footer Interactive Black Hole Singularity Wordmark (Exact Back-of-Tee Font) ---------- */
+    /* ---------- Footer Interactive Relativistic Black Hole & Supernova Wordmark (Exact Back-of-Tee Font) ---------- */
     const pCanvas = PX.$("#particleWordmark");
     if (pCanvas) {
       const pCtx = pCanvas.getContext("2d");
@@ -509,13 +509,17 @@
       img2.src = "assets/merch/proxima-squad-2line.png";
 
       let particles = [];
-      let shockwaves = []; // { x, y, r, maxR, alpha }
+      let bgStars = [];
+      let shockwaves = []; // { x, y, r, maxR, alpha, flash, angle }
+      let ejecta = [];     // High-energy supernova plasma sparks
       let lastLayoutKey = "";
       const bh = {
         x: -9999, y: -9999, tx: -9999, ty: -9999,
         active: false, alpha: 0,
-        holding: false, charge: 0, // 0..1 supermassive collapse charge while holding click
-        spin: 0
+        holding: false, charge: 0,
+        novaCool: 0, // Disables black hole pull during supernova blast so explosion travels cleanly!
+        spin: 0,
+        tilt: -0.24  // Gargantua accretion disk inclination angle
       };
 
       function buildParticles(cw, ch) {
@@ -527,8 +531,18 @@
         if (key === lastLayoutKey && particles.length) return;
         lastLayoutKey = key;
 
+        // Deep-space background stars (physically bent by Einstein gravitational lensing!)
+        const starCount = cw < 680 ? 55 : 110;
+        bgStars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: 0.45 + Math.random() * 0.95,
+          a: 0.16 + Math.random() * 0.42,
+          ph: Math.random() * Math.PI * 2
+        }));
+
         const padX = Math.max(12, cw * 0.025);
-        const padY = Math.max(18, ch * 0.16);
+        const padY = Math.max(20, ch * 0.17);
         const availW = Math.max(40, cw - padX * 2);
         const availH = Math.max(30, ch - padY * 2);
         const aspect = srcImg.naturalWidth / srcImg.naturalHeight;
@@ -555,7 +569,7 @@
         for (let i = 3; i < data.length; i += 4) {
           if (data[i] > 110) opaqueCount++;
         }
-        const target = cw < 680 ? 1800 : 3100;
+        const target = cw < 680 ? 1850 : 3200;
         const step = Math.max(2, Math.round(Math.sqrt(Math.max(1, opaqueCount) / target)));
 
         const next = [];
@@ -567,12 +581,12 @@
               const hy = y + (Math.random() - 0.5) * step * 0.42;
               next.push({
                 hx, hy,
-                x: hx + (Math.random() - 0.5) * 24,
-                y: hy + (Math.random() - 0.5) * 24,
+                x: hx, y: hy,
                 vx: 0, vy: 0,
-                sz: Math.max(1.35, step * 0.5) * (0.86 + Math.random() * 0.28),
+                sz: Math.max(1.25, step * 0.46) * (0.85 + Math.random() * 0.3),
                 ph: Math.random() * Math.PI * 2,
-                mass: 0.8 + Math.random() * 0.45
+                mass: 0.8 + Math.random() * 0.45,
+                heat: 0
               });
             }
           }
@@ -599,9 +613,15 @@
       }
 
       function triggerSupernova(x, y, power) {
-        const burstR = 165 + power * 155;
+        const pwr = clamp(power, 0.3, 1.0);
+        // Disable black hole gravity briefly so the supernova wave cleanly expands across the wordmark!
+        bh.novaCool = 1.15 + pwr * 0.55;
+        bh.charge = 0;
+
+        const burstR = 190 + pwr * 210;
         const burstR2 = burstR * burstR;
-        const impulse = 11 + power * 15;
+        const impulse = 8.5 + pwr * 12.5;
+
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           const dx = p.x - x;
@@ -610,35 +630,63 @@
           if (d2 < burstR2) {
             const dist = Math.sqrt(d2) || 1;
             const fall = 1 - dist / burstR;
-            const f = (0.35 + fall * fall) * impulse / p.mass;
+            const f = (0.3 + fall * fall) * impulse / p.mass;
             const nx = dx / dist;
             const ny = dy / dist;
-            // Relativistic radial ejection + rotational slingshot
-            p.vx += nx * f - ny * f * 0.35 + (Math.random() - 0.5) * 3.2;
-            p.vy += ny * f + nx * f * 0.35 + (Math.random() - 0.5) * 3.2;
+            p.vx = nx * f - ny * f * 0.18 + (Math.random() - 0.5) * 2.4;
+            p.vy = ny * f + nx * f * 0.18 + (Math.random() - 0.5) * 2.4;
+            p.heat = Math.min(1, p.heat + 0.55 + fall * 0.45);
           }
         }
-        shockwaves.push({ x, y, r: 10, maxR: burstR * 0.92, alpha: 0.95 });
-        if (PX.audio && PX.audio.ready && power > 0.35) PX.audio.ready();
-        else if (PX.audio && PX.audio.click) PX.audio.click(1.18);
+
+        // Spawn incandescent supernova ejecta filaments
+        const sparkCount = Math.round(48 + pwr * 56);
+        for (let i = 0; i < sparkCount; i++) {
+          const ang = (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+          const spd = (3.5 + Math.random() * 9.5) * (0.7 + pwr * 0.65);
+          ejecta.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1.0,
+            decay: 0.75 + Math.random() * 0.9,
+            sz: 0.9 + Math.random() * 1.5,
+            hue: Math.random() // 0 = white-cyan core, 1 = crimson nebula shell
+          });
+        }
+
+        shockwaves.push({
+          x, y,
+          r: 8,
+          maxR: burstR * 1.05,
+          alpha: 1.0,
+          flash: 1.0,
+          pwr,
+          angle: bh.tilt + Math.PI * 0.5
+        });
+
+        if (PX.audio && PX.audio.ready) PX.audio.ready();
+        else if (PX.audio && PX.audio.click) PX.audio.click(1.22);
       }
 
       pCanvas.addEventListener("pointermove", (e) => updateBHPointer(e.clientX, e.clientY), { passive: true });
       pCanvas.addEventListener("pointerleave", () => {
         if (bh.holding) {
-          triggerSupernova(bh.x, bh.y, bh.charge);
+          triggerSupernova(bh.x, bh.y, Math.max(0.45, bh.charge));
           bh.holding = false;
         }
         bh.active = false;
       });
       pCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
         updateBHPointer(e.clientX, e.clientY);
         bh.holding = true;
+        bh.novaCool = 0;
         if (PX.audio && PX.audio.menu) PX.audio.menu(true);
-      }, { passive: true });
+      });
       window.addEventListener("pointerup", () => {
         if (bh.holding) {
-          triggerSupernova(bh.x, bh.y, Math.max(0.25, bh.charge));
+          triggerSupernova(bh.x, bh.y, Math.max(0.45, bh.charge));
           bh.holding = false;
         }
       });
@@ -649,30 +697,29 @@
         if (r.width > 10 && r.height > 10) buildParticles(r.width, r.height);
       });
 
-      // Draw faint spacetime coordinate fabric warped inward by Black Hole gravitational lensing
-      function drawSpacetimeGrid(ctx, cw, ch, gx, gy, strength) {
-        const cols = 22;
-        const rows = 6;
-        const wellR = 175 + bh.charge * 110;
-        const warpPx = (24 + bh.charge * 34) * strength;
+      // 1. Background starfield + subtle spacetime grid bent via Einstein Ring Gravitational Lensing
+      function drawLensedSpace(ctx, cw, ch, gx, gy, strength, charge, time) {
+        const einsteinR = (22 + charge * 20) * strength;
+        const einsteinR2 = einsteinR * einsteinR;
 
-        function warpPt(x, y) {
+        // Faint warped spacetime fabric
+        const cols = 20, rows = 5;
+        const wellR = 140 + charge * 90;
+        const warpPx = (16 + charge * 24) * strength;
+        function warpGrid(x, y) {
           if (strength < 0.01) return [x, y];
-          const dx = gx - x;
-          const dy = gy - y;
-          const dist = Math.hypot(dx, dy) + 18;
-          const pull = Math.exp(-(dist * dist) / (wellR * wellR * 0.72)) * warpPx;
+          const dx = gx - x, dy = gy - y;
+          const dist = Math.hypot(dx, dy) + 16;
+          const pull = Math.exp(-(dist * dist) / (wellR * wellR * 0.65)) * warpPx;
           return [x + (dx / dist) * pull, y + (dy / dist) * pull];
         }
-
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.032 + strength * 0.035).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.025 + strength * 0.025).toFixed(3)})`;
         ctx.lineWidth = 1;
-
         for (let r = 1; r < rows; r++) {
           const y0 = (r / rows) * ch;
           ctx.beginPath();
-          for (let s = 0; s <= 40; s++) {
-            const [wx, wy] = warpPt((s / 40) * cw, y0);
+          for (let s = 0; s <= 36; s++) {
+            const [wx, wy] = warpGrid((s / 36) * cw, y0);
             if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
           }
           ctx.stroke();
@@ -680,68 +727,188 @@
         for (let c = 1; c < cols; c++) {
           const x0 = (c / cols) * cw;
           ctx.beginPath();
-          for (let s = 0; s <= 18; s++) {
-            const [wx, wy] = warpPt(x0, (s / 18) * ch);
+          for (let s = 0; s <= 14; s++) {
+            const [wx, wy] = warpGrid(x0, (s / 14) * ch);
             if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
           }
           ctx.stroke();
         }
+
+        // Real Einstein-ring lensed background stars (apparent position shifts radially outward around shadow!)
+        for (let i = 0; i < bgStars.length; i++) {
+          const st = bgStars[i];
+          let sx = st.x, sy = st.y, boost = 0;
+          if (strength > 0.02) {
+            const dx = st.x - gx;
+            const dy = st.y - gy;
+            const d = Math.hypot(dx, dy);
+            if (d < 10 + charge * 8) continue; // Occluded behind Event Horizon shadow
+            if (d < 180) {
+              // Real thin-lens equation: theta_img = theta + theta_E^2 / theta
+              const shift = Math.min(28, einsteinR2 / Math.max(12, d));
+              sx += (dx / d) * shift;
+              sy += (dy / d) * shift;
+              boost = clamp(shift / 16, 0, 1);
+            }
+          }
+          const tw = 0.72 + 0.28 * Math.sin(time * 2.2 + st.ph);
+          ctx.fillStyle = boost > 0.35
+            ? `rgba(255, 224, 200, ${Math.min(0.95, st.a + boost * 0.45).toFixed(2)})`
+            : `rgba(236, 236, 244, ${(st.a * tw).toFixed(2)})`;
+          ctx.fillRect(sx, sy, st.r + boost * 0.7, st.r + boost * 0.7);
+        }
       }
 
-      // Draw Gargantua-style Schwarzschild Event Horizon + Relativistic Photon Ring
-      function drawBlackHole(ctx, x, y, alpha, charge, spin) {
+      // 2. Scientifically Styled Gargantua Black Hole:
+      //    - Gravitationally lensed upper & lower back-disk arches
+      //    - Asymmetric Doppler relativistic beaming (left approaching = blazing blue-white/gold, right receding = deep crimson)
+      //    - Pitch-black Schwarzschild shadow + ISCO inner dark gap + crisp asymmetric Photon Ring
+      function drawGargantuaBack(ctx, x, y, alpha, charge, spin, tilt) {
         if (alpha < 0.02) return;
-        const horizonR = 11 + charge * 12;
-        const photonR = horizonR + 4 + charge * 3;
-        const haloR = photonR * (3.4 + charge * 1.4);
+        const rs = 12 + charge * 11;        // Schwarzschild shadow radius
+        const photonR = rs * 1.18;          // Photon sphere ring
+        const diskInner = rs * 1.48;        // ISCO (Innermost Stable Circular Orbit)
+        const diskOuter = rs * (3.15 + charge * 0.75);
 
         ctx.save();
         ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
 
-        // 1. Relativistic accretion corona glow (Proxima Red -> hot amber)
-        const corona = ctx.createRadialGradient(x, y, horizonR * 0.85, x, y, haloR);
-        corona.addColorStop(0, "rgba(255, 232, 210, 0.72)");
-        corona.addColorStop(0.22, "rgba(253, 68, 73, 0.48)");
-        corona.addColorStop(0.55, "rgba(253, 68, 73, 0.12)");
-        corona.addColorStop(1, "rgba(9, 9, 12, 0)");
-        ctx.fillStyle = corona;
+        // Soft gravitational ambient halo (asymmetric Doppler beamed: brighter on left approaching side)
+        const halo = ctx.createRadialGradient(-rs * 0.45, 0, rs * 0.6, 0, 0, diskOuter * 1.55);
+        halo.addColorStop(0, "rgba(255, 235, 210, 0.36)");
+        halo.addColorStop(0.32, "rgba(253, 68, 73, 0.24)");
+        halo.addColorStop(0.7, "rgba(180, 28, 36, 0.07)");
+        halo.addColorStop(1, "rgba(9, 9, 12, 0)");
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(x, y, haloR, 0, Math.PI * 2);
+        ctx.arc(0, 0, diskOuter * 1.55, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. Tilted swirling relativistic accretion disc band (Interstellar look)
+        // Subtle relativistic polar jets when charging supermassive collapse
+        if (charge > 0.08) {
+          const jetH = rs * (3.5 + charge * 5.2);
+          const jGrad = ctx.createLinearGradient(0, -jetH, 0, jetH);
+          jGrad.addColorStop(0, "rgba(255, 220, 200, 0)");
+          jGrad.addColorStop(0.42, `rgba(253, 68, 73, ${(0.28 * charge).toFixed(2)})`);
+          jGrad.addColorStop(0.5, `rgba(255, 244, 232, ${(0.52 * charge).toFixed(2)})`);
+          jGrad.addColorStop(0.58, `rgba(253, 68, 73, ${(0.28 * charge).toFixed(2)})`);
+          jGrad.addColorStop(1, "rgba(255, 220, 200, 0)");
+          ctx.fillStyle = jGrad;
+          ctx.beginPath();
+          ctx.moveTo(-2.2 * charge, -jetH);
+          ctx.lineTo(2.2 * charge, -jetH);
+          ctx.lineTo(0.8, 0);
+          ctx.lineTo(2.2 * charge, jetH);
+          ctx.lineTo(-2.2 * charge, jetH);
+          ctx.lineTo(-0.8, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Gravitationally Lensed Upper & Lower Accretion Arches (back of disk bent OVER & UNDER the shadow!)
+        const archGrad = ctx.createLinearGradient(-photonR * 1.8, 0, photonR * 1.8, 0);
+        archGrad.addColorStop(0, "rgba(255, 248, 235, 0.92)");   // Doppler blueshifted approaching edge
+        archGrad.addColorStop(0.35, "rgba(255, 174, 118, 0.78)");
+        archGrad.addColorStop(0.72, "rgba(253, 68, 73, 0.52)");
+        archGrad.addColorStop(1, "rgba(145, 20, 28, 0.28)");     // Doppler redshifted receding edge
+
+        // Upper lensed arch (bending over top of event horizon)
+        for (let k = 0; k < 4; k++) {
+          const rA = photonR + k * (2.1 + charge * 0.9);
+          ctx.strokeStyle = archGrad;
+          ctx.globalAlpha = alpha * (0.72 - k * 0.16);
+          ctx.lineWidth = Math.max(0.8, 2.3 - k * 0.45);
+          ctx.beginPath();
+          ctx.arc(0, 0, rA, Math.PI * 1.04, Math.PI * 1.96);
+          ctx.stroke();
+        }
+        // Secondary lower mirror arch (bending under bottom of event horizon)
+        for (let k = 0; k < 3; k++) {
+          const rB = photonR + k * (1.7 + charge * 0.6);
+          ctx.strokeStyle = archGrad;
+          ctx.globalAlpha = alpha * (0.48 - k * 0.14);
+          ctx.lineWidth = Math.max(0.7, 1.7 - k * 0.4);
+          ctx.beginPath();
+          ctx.arc(0, 0, rB, Math.PI * 0.08, Math.PI * 0.92);
+          ctx.stroke();
+        }
+
+        // Back half of equatorial accretion disk (behind the shadow)
         ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(-0.22 + Math.sin(spin * 0.4) * 0.06);
-        ctx.scale(1, 0.34);
-        ctx.strokeStyle = `rgba(255, 198, 168, ${(0.45 + charge * 0.4).toFixed(2)})`;
-        ctx.lineWidth = 2.2 + charge * 1.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, photonR * 1.75, spin, spin + Math.PI * 1.55);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(253, 68, 73, ${(0.6 + charge * 0.35).toFixed(2)})`;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, photonR * 2.25, -spin * 1.3, -spin * 1.3 + Math.PI * 1.2);
-        ctx.stroke();
+        ctx.scale(1, 0.26);
+        for (let k = 0; k < 6; k++) {
+          const frac = k / 5;
+          const rD = diskInner + frac * (diskOuter - diskInner);
+          ctx.strokeStyle = archGrad;
+          ctx.globalAlpha = alpha * (0.65 - frac * 0.42);
+          ctx.lineWidth = 2.6 - frac * 1.3;
+          ctx.beginPath();
+          ctx.arc(0, 0, rD, Math.PI, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.restore();
 
-        // 3. Pitch-black Schwarzschild Event Horizon void
-        ctx.fillStyle = "#040407";
+        // Pitch-black Schwarzschild Event Horizon Shadow + ISCO falloff
+        ctx.globalAlpha = alpha;
+        const shadowG = ctx.createRadialGradient(0, 0, rs * 0.82, 0, 0, photonR * 1.04);
+        shadowG.addColorStop(0, "#020204");
+        shadowG.addColorStop(0.85, "#040407");
+        shadowG.addColorStop(1, "rgba(4, 4, 7, 0)");
+        ctx.fillStyle = shadowG;
         ctx.beginPath();
-        ctx.arc(x, y, horizonR, 0, Math.PI * 2);
+        ctx.arc(0, 0, photonR * 1.04, 0, Math.PI * 2);
         ctx.fill();
 
-        // 4. Razor-sharp glowing Einstein Photon Ring right around the event horizon
-        ctx.strokeStyle = "#FFF1E6";
-        ctx.lineWidth = 1.35 + charge * 0.7;
-        ctx.shadowColor = "#FD4449";
-        ctx.shadowBlur = 10 + charge * 14;
+        // Razor-sharp asymmetric Einstein Photon Ring (brightest on Doppler-boosted left edge!)
+        const ringG = ctx.createLinearGradient(-photonR, 0, photonR, 0);
+        ringG.addColorStop(0, "#FFFFFF");
+        ringG.addColorStop(0.4, "#FFD2A8");
+        ringG.addColorStop(0.75, "#FD4449");
+        ringG.addColorStop(1, "rgba(180, 32, 42, 0.6)");
+        ctx.strokeStyle = ringG;
+        ctx.lineWidth = 1.35 + charge * 0.55;
+        ctx.shadowColor = "rgba(253, 68, 73, 0.85)";
+        ctx.shadowBlur = 8 + charge * 10;
         ctx.beginPath();
-        ctx.arc(x, y, horizonR + 1.4, 0, Math.PI * 2);
+        ctx.arc(0, 0, rs + 1.1, 0, Math.PI * 2);
         ctx.stroke();
         ctx.shadowBlur = 0;
 
+        ctx.restore();
+      }
+
+      // Front half of the equatorial accretion disk crossing IN FRONT of the black hole shadow!
+      function drawGargantuaFront(ctx, x, y, alpha, charge, spin, tilt) {
+        if (alpha < 0.02) return;
+        const rs = 12 + charge * 11;
+        const diskInner = rs * 1.42;
+        const diskOuter = rs * (3.15 + charge * 0.75);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        ctx.scale(1, 0.26);
+
+        const frontGrad = ctx.createLinearGradient(-diskOuter, 0, diskOuter, 0);
+        frontGrad.addColorStop(0, "rgba(255, 252, 245, 0.98)");
+        frontGrad.addColorStop(0.32, "rgba(255, 190, 128, 0.92)");
+        frontGrad.addColorStop(0.68, "rgba(253, 68, 73, 0.68)");
+        frontGrad.addColorStop(1, "rgba(128, 18, 26, 0.26)");
+
+        // Layered glowing plasma filaments sweeping across the front of the event horizon
+        for (let k = 0; k < 7; k++) {
+          const frac = k / 6;
+          const rD = diskInner + frac * (diskOuter - diskInner);
+          const wobble = Math.sin(spin * (1.8 - frac * 0.7) + k * 1.7) * 0.14;
+          ctx.strokeStyle = frontGrad;
+          ctx.globalAlpha = alpha * (0.92 - frac * 0.52);
+          ctx.lineWidth = (3.4 - frac * 1.9) * (1 + charge * 0.35);
+          ctx.beginPath();
+          ctx.arc(0, 0, rD, 0.04 + wobble * 0.3, Math.PI - 0.04 + wobble * 0.3);
+          ctx.stroke();
+        }
         ctx.restore();
       }
 
@@ -751,32 +918,40 @@
         if (!particles.length) return;
 
         const stepS = Math.min(2, dt * 60);
-        bh.x = damp(bh.x, bh.tx, 14, dt);
-        bh.y = damp(bh.y, bh.ty, 14, dt);
-        bh.alpha = damp(bh.alpha, bh.active ? 1 : 0, 7, dt);
-        bh.charge = damp(bh.charge, bh.holding ? 1 : 0, bh.holding ? 2.4 : 6, dt);
-        bh.spin += dt * (2.6 + bh.charge * 5.2);
+        bh.x = damp(bh.x, bh.tx, 13, dt);
+        bh.y = damp(bh.y, bh.ty, 13, dt);
+        if (bh.novaCool > 0) bh.novaCool = Math.max(0, bh.novaCool - dt);
+        const bhVisible = bh.active && bh.novaCool <= 0.15;
+        bh.alpha = damp(bh.alpha, bhVisible ? 1 : 0, bh.novaCool > 0 ? 18 : 7, dt);
+        bh.charge = damp(bh.charge, (bh.holding && bh.novaCool <= 0) ? 1 : 0, bh.holding ? 2.2 : 7, dt);
+        bh.spin += dt * (2.2 + bh.charge * 4.2);
 
-        // Gravitational parameters: smooth orbital capture around Event Horizon
-        const gravR = (cw < 680 ? 115 : 175) + bh.charge * 135;
+        const gravR = (cw < 680 ? 105 : 155) + bh.charge * 110;
         const gravR2 = gravR * gravR;
-        const orbitR = 24 + bh.charge * 16; // Equilibrium photon-sphere orbit radius
-        const springBase = 0.055 * stepS;
-        const fric = Math.pow(0.895, stepS);
+        const iscoR = 22 + bh.charge * 16; // Tightly hugs the real ISCO accretion disk!
+        const cosT = Math.cos(bh.tilt);
+        const sinT = Math.sin(bh.tilt);
+        const springBase = 0.048 * stepS;
+        const fric = Math.pow(0.905, stepS);
 
         pCtx.save();
         pCtx.scale(d, d);
         pCtx.clearRect(0, 0, cw, ch);
 
-        // 1. Spacetime curvature grid bending into the Black Hole
-        drawSpacetimeGrid(pCtx, cw, ch, bh.x, bh.y, bh.alpha);
+        // 1. Lensed starfield + curved spacetime grid
+        drawLensedSpace(pCtx, cw, ch, bh.x, bh.y, bh.alpha, bh.charge, time);
 
-        // 2. Update & draw star-particles with Keplerian orbital swirl + relativistic blackbody heating
+        // 2. Gargantua back disk, lensed arches, Schwarzschild shadow & photon ring
+        drawGargantuaBack(pCtx, bh.x, bh.y, bh.alpha, bh.charge, bh.spin, bh.tilt);
+
+        // 3. Star-particles with elliptical Keplerian accretion orbits & Doppler beaming
+        const gravOn = bh.alpha > 0.05 && bh.novaCool <= 0.05;
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           let inWell = 0;
+          let doppler = 0; // +1 approaching left side (hot white-gold), -1 receding right side (deep crimson)
 
-          if (bh.alpha > 0.05) {
+          if (gravOn) {
             const dx = bh.x - p.x;
             const dy = bh.y - p.y;
             const d2 = dx * dx + dy * dy;
@@ -784,88 +959,176 @@
               const dist = Math.sqrt(d2);
               const t = 1 - dist / gravR;
               inWell = t;
+
+              // Project into tilted Gargantua disk plane so captured particles form a sleek flat-ish accretion swirl
+              const rx = -dx * cosT - dy * sinT;
+              const ry =  dx * sinT - dy * cosT;
+              doppler = clamp(-rx / Math.max(18, iscoR * 1.8), -1, 1);
+
               const nx = dx / dist;
               const ny = dy / dist;
-              // Tangential vector (counter-clockwise relativistic orbital spin)
               const tx = -ny;
               const ty = nx;
 
-              // Pull inward toward the photon-sphere orbit, gently deflect right at the Event Horizon so particles orbit!
-              const massMul = (1.0 + bh.charge * 2.15) * bh.alpha / p.mass;
-              const radialForce = dist > orbitR
-                ? (t * t * 1.65 * massMul)
-                : (-((orbitR - dist) / orbitR) * 1.85 * massMul);
-              const orbitalSpin = (0.95 + t * 2.35) * t * massMul;
+              const massMul = (0.78 + bh.charge * 1.55) * bh.alpha / p.mass;
+              // Keplerian v ~ 1/sqrt(r), gentle smooth capture without chaotic flinging
+              const radial = dist > iscoR
+                ? (t * t * 1.15 * massMul)
+                : (-((iscoR - dist) / iscoR) * 1.65 * massMul);
+              const swirl = (0.55 + Math.sqrt(t) * 1.25) * t * massMul;
+              // Subtle vertical flattening toward disk plane near ISCO
+              const flatten = -ry * 0.016 * t * massMul;
 
-              p.vx += (nx * radialForce + tx * orbitalSpin) * stepS;
-              p.vy += (ny * radialForce + ty * orbitalSpin) * stepS;
+              p.vx += (nx * radial + tx * swirl - sinT * flatten) * stepS;
+              p.vy += (ny * radial + ty * swirl + cosT * flatten) * stepS;
             }
           }
 
-          // Home restoring gravity weakens inside the event horizon well, then smoothly reforms PROXIMA SQUAD
-          const homePull = springBase * (1 - inWell * (0.62 + bh.charge * 0.28));
+          // Home restoring pull: suspended briefly during supernova so explosion expands cleanly!
+          const novaHold = bh.novaCool > 0.35 ? 0.14 : 1.0;
+          const homePull = springBase * novaHold * (1 - inWell * (0.68 + bh.charge * 0.24));
           p.vx += (p.hx - p.x) * homePull;
           p.vy += (p.hy - p.y) * homePull;
           p.vx *= fric;
           p.vy *= fric;
+
+          // Cap max speed cleanly so streaks stay razor-fine and astrophysically graceful
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd > 11.5) {
+            const sc = 11.5 / spd;
+            p.vx *= sc;
+            p.vy *= sc;
+          }
           p.x += p.vx * stepS;
           p.y += p.vy * stepS;
 
-          const spd = Math.hypot(p.vx, p.vy);
-          const heat = Math.min(1, spd * 0.11 + inWell * 0.55);
-          const breathe = 0.28 * Math.sin(time * 2.0 + p.ph);
+          const targetHeat = clamp(spd * 0.095 + inWell * (0.42 + doppler * 0.38), 0, 1);
+          p.heat = damp(p.heat, targetHeat, targetHeat > p.heat ? 10 : 3.2, dt);
+          const h = p.heat;
+          const breathe = 0.22 * Math.sin(time * 2.0 + p.ph);
 
-          // Blackbody relativistic heating: Proxima Red (#FD4449) -> Accretion Amber -> White-Hot Photon Sphere
+          // True Relativistic Blackbody + Doppler Beaming Color Ramp
           let col;
-          if (heat > 0.62) {
-            const k = (heat - 0.62) / 0.38;
-            col = `rgb(255, ${Math.round(168 + k * 84)}, ${Math.round(108 + k * 138)})`;
-          } else if (heat > 0.18) {
-            const k = (heat - 0.18) / 0.44;
-            col = `rgb(254, ${Math.round(68 + k * 100)}, ${Math.round(73 + k * 35)})`;
+          if (h > 0.68) {
+            const k = (h - 0.68) / 0.32;
+            col = `rgba(255, ${Math.round(196 + k * 56)}, ${Math.round(145 + k * 105)}, 0.96)`;
+          } else if (h > 0.26) {
+            const k = (h - 0.26) / 0.42;
+            col = `rgba(255, ${Math.round(78 + k * 118)}, ${Math.round(76 + k * 69)}, 0.92)`;
+          } else if (inWell > 0.15 && doppler < -0.25) {
+            // Redshifted receding accretion side: deeper crimson
+            col = "rgba(186, 36, 44, 0.85)";
           } else {
             col = "#FD4449";
           }
 
-          // Spaghettification: fast orbiting particles stretch into crisp light-streaks along velocity
-          if (spd > 2.2) {
+          // Fine, delicate starlight velocity micro-trails (capped to <=8px, 1px hairline — zero chunky noodles!)
+          if (spd > 1.8) {
+            const trail = Math.min(8.5, spd * 0.85);
+            const ux = p.vx / (spd || 1);
+            const uy = p.vy / (spd || 1);
             pCtx.strokeStyle = col;
-            pCtx.lineWidth = p.sz * 0.95;
+            pCtx.lineWidth = Math.min(1.45, p.sz * 0.72);
             pCtx.beginPath();
             pCtx.moveTo(p.x, p.y);
-            pCtx.lineTo(p.x - p.vx * 1.45, p.y - p.vy * 1.45);
+            pCtx.lineTo(p.x - ux * trail, p.y - uy * trail);
             pCtx.stroke();
           } else {
-            const sz = p.sz * (1 + heat * 0.25);
+            const sz = p.sz * (1 + h * 0.18);
             pCtx.fillStyle = col;
             pCtx.fillRect(p.x + breathe - sz * 0.5, p.y - sz * 0.5, sz, sz);
           }
         }
 
-        // 3. Expanding Einstein Lensing Supernova shockwaves on click release
-        for (let i = shockwaves.length - 1; i >= 0; i--) {
-          const sw = shockwaves[i];
-          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 6.5) + dt * 140;
-          sw.alpha = damp(sw.alpha, 0, 4.8, dt);
-          if (sw.alpha < 0.02 || sw.r >= sw.maxR) {
-            shockwaves.splice(i, 1);
+        // 4. Front half of Gargantua accretion disk crossing IN FRONT of the Event Horizon shadow
+        drawGargantuaFront(pCtx, bh.x, bh.y, bh.alpha, bh.charge, bh.spin, bh.tilt);
+
+        // 5. Supernova Ejecta Plasma Sparks
+        for (let i = ejecta.length - 1; i >= 0; i--) {
+          const s = ejecta[i];
+          s.x += s.vx * stepS;
+          s.y += s.vy * stepS;
+          s.vx *= Math.pow(0.955, stepS);
+          s.vy *= Math.pow(0.955, stepS);
+          s.life -= dt * s.decay;
+          if (s.life <= 0.02) {
+            ejecta.splice(i, 1);
             continue;
           }
-          pCtx.strokeStyle = `rgba(255, 224, 206, ${(sw.alpha * 0.72).toFixed(2)})`;
-          pCtx.lineWidth = 1.8 * sw.alpha + 0.6;
+          const a = clamp(s.life, 0, 1);
+          pCtx.strokeStyle = s.hue < 0.45
+            ? `rgba(255, 240, 224, ${(a * 0.92).toFixed(2)})`
+            : `rgba(253, 68, 73, ${(a * 0.88).toFixed(2)})`;
+          pCtx.lineWidth = s.sz;
           pCtx.beginPath();
-          pCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          pCtx.stroke();
-
-          pCtx.strokeStyle = `rgba(253, 68, 73, ${(sw.alpha * 0.55).toFixed(2)})`;
-          pCtx.lineWidth = 3.2 * sw.alpha;
-          pCtx.beginPath();
-          pCtx.arc(sw.x, sw.y, sw.r * 0.88, 0, Math.PI * 2);
+          pCtx.moveTo(s.x, s.y);
+          pCtx.lineTo(s.x - s.vx * 1.4, s.y - s.vy * 1.4);
           pCtx.stroke();
         }
 
-        // 4. Render the Event Horizon & Photon Ring right on top of the orbital vortex
-        drawBlackHole(pCtx, bh.x, bh.y, bh.alpha, bh.charge, bh.spin);
+        // 6. Supernova Core Flash, Bipolar Relativistic Jets & Dual Expanding Shockwave Nebula
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += dt * (210 + sw.pwr * 170) * (0.4 + 0.6 * (1 - sw.r / sw.maxR));
+          sw.alpha = Math.max(0, 1 - sw.r / sw.maxR);
+          sw.flash = damp(sw.flash, 0, 7.5, dt);
+          if (sw.alpha <= 0.015 && sw.flash <= 0.015) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+
+          // Blinding supernova core ignition flash + bipolar gamma-ray burst
+          if (sw.flash > 0.02) {
+            const fR = 46 + (1 - sw.flash) * 95;
+            const fg = pCtx.createRadialGradient(sw.x, sw.y, 1, sw.x, sw.y, fR);
+            fg.addColorStop(0, `rgba(255, 255, 255, ${(sw.flash * 0.98).toFixed(2)})`);
+            fg.addColorStop(0.28, `rgba(255, 210, 165, ${(sw.flash * 0.72).toFixed(2)})`);
+            fg.addColorStop(0.62, `rgba(253, 68, 73, ${(sw.flash * 0.35).toFixed(2)})`);
+            fg.addColorStop(1, "rgba(9, 9, 12, 0)");
+            pCtx.fillStyle = fg;
+            pCtx.beginPath();
+            pCtx.arc(sw.x, sw.y, fR, 0, Math.PI * 2);
+            pCtx.fill();
+
+            // Bipolar relativistic supernova jet flash
+            const jLen = 95 + sw.pwr * 110;
+            pCtx.save();
+            pCtx.translate(sw.x, sw.y);
+            pCtx.rotate(sw.angle);
+            const jg = pCtx.createLinearGradient(-jLen, 0, jLen, 0);
+            jg.addColorStop(0, "rgba(255,255,255,0)");
+            jg.addColorStop(0.45, `rgba(255, 224, 200, ${(sw.flash * 0.75).toFixed(2)})`);
+            jg.addColorStop(0.5, `rgba(255, 255, 255, ${(sw.flash * 0.95).toFixed(2)})`);
+            jg.addColorStop(0.55, `rgba(255, 224, 200, ${(sw.flash * 0.75).toFixed(2)})`);
+            jg.addColorStop(1, "rgba(255,255,255,0)");
+            pCtx.strokeStyle = jg;
+            pCtx.lineWidth = 2.4 * sw.flash + 0.6;
+            pCtx.beginPath();
+            pCtx.moveTo(-jLen, 0);
+            pCtx.lineTo(jLen, 0);
+            pCtx.stroke();
+            pCtx.restore();
+          }
+
+          // Expanding shockwave shells (hot white-amber plasma front + crimson nebula wake)
+          if (sw.alpha > 0.02) {
+            const nebG = pCtx.createRadialGradient(sw.x, sw.y, Math.max(1, sw.r * 0.7), sw.x, sw.y, sw.r * 1.06);
+            nebG.addColorStop(0, "rgba(253, 68, 73, 0)");
+            nebG.addColorStop(0.75, `rgba(253, 68, 73, ${(sw.alpha * 0.24).toFixed(2)})`);
+            nebG.addColorStop(0.95, `rgba(255, 232, 208, ${(sw.alpha * 0.52).toFixed(2)})`);
+            nebG.addColorStop(1, "rgba(255, 255, 255, 0)");
+            pCtx.fillStyle = nebG;
+            pCtx.beginPath();
+            pCtx.arc(sw.x, sw.y, sw.r * 1.06, 0, Math.PI * 2);
+            pCtx.fill();
+
+            pCtx.strokeStyle = `rgba(255, 238, 220, ${(sw.alpha * 0.78).toFixed(2)})`;
+            pCtx.lineWidth = 1.4 * sw.alpha + 0.4;
+            pCtx.beginPath();
+            pCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            pCtx.stroke();
+          }
+        }
 
         pCtx.restore();
       });
