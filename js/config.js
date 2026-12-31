@@ -449,7 +449,7 @@ window.PROXIMA_CONFIG = {
 
   footer: {
     columns: [
-      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "About", href: "#about" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
+      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "Proxima Centauri", href: "#proxima" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
       { title: "Prox Apps", links: [ { label: "Ask Prox Morgan", href: "#ask" }, { label: "High Noon Duel", href: "#duel" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" } ] }
     ],

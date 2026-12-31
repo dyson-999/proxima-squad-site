@@ -42,7 +42,13 @@
         } else {
           el.href = b.href || "#";
           if (b.primary) { el.target = "_blank"; el.rel = "noopener"; }
-          else if (b.href && b.href.startsWith("#")) {
+          else if (b.href === "#intro") {
+            el.addEventListener("click", (e) => {
+              e.preventDefault();
+              if (PX.warpToTop) PX.warpToTop();
+              else PX.scrollToId("intro");
+            });
+          } else if (b.href && b.href.startsWith("#")) {
             el.addEventListener("click", (e) => { e.preventDefault(); PX.scrollToId(b.href.slice(1)); });
           }
         }
@@ -370,6 +376,11 @@
           if (id === "ask") {
             e.preventDefault();
             if (PX.openAskModal) PX.openAskModal();
+            return;
+          }
+          if (id === "proxima") {
+            e.preventDefault();
+            if (PX.openProximaModal) PX.openProximaModal();
             return;
           }
           if (id && document.getElementById(id)) {

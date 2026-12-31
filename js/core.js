@@ -402,6 +402,21 @@
     audio._pulse = 1;
   };
 
+  /* Relativistic Warp Jump Hyperdrive Swoosh (Back to Top) */
+  audio.warp = function () {
+    if (!audio.on) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    ps5Tone(ac, "sine", 74, 340, 0.48, 0.12, t);
+    ps5Tone(ac, "triangle", 148, 680, 0.46, 0.045, t + 0.04);
+    ps5AirSweep(ac, 0.52, 420, 3200, 0.075, t);
+    // Arrival deceleration thud + harmonic shimmer
+    ps5Tone(ac, "sine", 210, 56, 0.34, 0.14, t + 0.48);
+    ps5Tone(ac, "sine", 587.33, 587.33, 0.28, 0.04, t + 0.52);
+    audio._pulse = 1;
+  };
+
   /* Backward-compatible blip() -> maps cleanly to PS5 sub-bass + glass tap */
   audio.blip = function (freq = 880, len = 0.05, vol = 0.04) {
     if (!audio.on) return;
