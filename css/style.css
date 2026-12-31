@@ -236,12 +236,16 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
    Pinned containers
    --------------------------------------------------------------------- */
 .pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s ease; }
+.gl-canvas.is-gl-lost { opacity: 0 !important; }
 
 /* ---------------------------------------------------------------------
    01 INTRO
    --------------------------------------------------------------------- */
-.s-intro { position: relative; z-index: 1; height: 640vh; background: var(--stage); }
+.s-intro {
+  position: relative; z-index: 1; height: 640vh;
+  background: var(--stage) url("../assets/reel/reel-01-camp.jpg") center / cover fixed no-repeat;
+}
 .intro__grid { display: none !important; }
 .intro__stage1 { position: absolute; inset: 0; will-change: opacity, transform; }
 .intro__stage1::before {
