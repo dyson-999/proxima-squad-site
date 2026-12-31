@@ -103,13 +103,15 @@
       loadedAt: 0
     };
 
-    /* ---------- Zero-Latency Web Audio Engine + Live Frequency Analyser ---------- */
+    /* ---------- Zero-Latency Web Audio Engine + Live Dual-Trace Oscilloscope ---------- */
     let audioCtx = null;
     let analyser = null;
-    let freqData = null;
+    let timeData = null;
     const bufferCache = new Map();
     let activeSrc = null;
     let activeHtmlAudio = null;
+    let clipStartedAt = 0;
+    let clipDuration = 0;
     let waveRaf = null;
     let speakToken = 0;
 
@@ -119,9 +121,9 @@
       if (!audioCtx) {
         audioCtx = new AC();
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
-        analyser.smoothingTimeConstant = 0.78;
-        freqData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.0;
+        timeData = new Float32Array(analyser.fftSize);
         analyser.connect(audioCtx.destination);
       }
       if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
@@ -188,6 +190,8 @@
           src.connect(gain);
           gain.connect(analyser);
           activeSrc = src;
+          clipStartedAt = ac.currentTime;
+          clipDuration = buf.duration || 0;
           src.onended = () => {
             if (activeSrc === src) activeSrc = null;
             if (myToken === speakToken) {
@@ -225,7 +229,8 @@
       }
     }
 
-    /* ---------- Live Waveform Visualizer Canvas ---------- */
+    /* ---------- Sample-Accurate Dual-Trace Radio Oscilloscope ---------- */
+    let smoothRms = 0;
     function tickWave(now) {
       if (!modal.classList.contains("is-open")) { waveRaf = null; return; }
       if (waveCanvas) {
@@ -235,35 +240,128 @@
         ctx.scale(d, d);
         ctx.clearRect(0, 0, cw, ch);
 
-        const bars = 36;
-        const gap = 3;
-        const bw = Math.max(2, (cw - gap * (bars + 1)) / bars);
         const midY = ch * 0.5;
 
-        if (isSpeaking && analyser && freqData && activeSrc) {
-          analyser.getByteFrequencyData(freqData);
+        // Subtle oscilloscope reticle (center laser axis + micro scale ticks)
+        ctx.strokeStyle = "rgba(255,255,255,0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(cw, midY);
+        for (let t = 1; t < 10; t++) {
+          const tx = Math.round((cw * t) / 10) + 0.5;
+          ctx.moveTo(tx, midY - 4);
+          ctx.lineTo(tx, midY + 4);
+        }
+        ctx.stroke();
+
+        // Compute real time-domain signal & zero-crossing lock
+        let liveSignal = false;
+        let startIdx = 0;
+        let rms = 0;
+        if (isSpeaking && analyser && timeData && activeSrc) {
+          analyser.getFloatTimeDomainData(timeData);
+          let sumSq = 0;
+          for (let i = 0; i < timeData.length; i++) sumSq += timeData[i] * timeData[i];
+          rms = Math.sqrt(sumSq / timeData.length);
+          // Rising zero-crossing trigger in first half for rock-steady smooth wave
+          for (let i = 1; i < timeData.length * 0.45; i++) {
+            if (timeData[i - 1] <= 0 && timeData[i] > 0) {
+              startIdx = i;
+              break;
+            }
+          }
+          liveSignal = true;
+        } else if (isSpeaking && activeHtmlAudio && !activeHtmlAudio.paused) {
+          rms = 0.16;
         }
 
-        for (let i = 0; i < bars; i++) {
-          let level = 0.08;
-          if (isSpeaking) {
-            if (analyser && freqData && activeSrc) {
-              const bin = Math.min(freqData.length - 1, Math.floor((i / bars) * (freqData.length * 0.62)));
-              level = Math.max(0.12, (freqData[bin] / 255) * 0.96);
-            } else {
-              level = 0.22 + 0.55 * Math.abs(Math.sin(now * 0.011 + i * 0.55));
-            }
-          } else {
-            level = 0.07 + 0.06 * Math.sin(now * 0.003 + i * 0.35);
+        // Fast attack, crisp decay so pauses immediately flatten
+        smoothRms = rms > smoothRms ? smoothRms + (rms - smoothRms) * 0.55 : smoothRms + (rms - smoothRms) * 0.24;
+        const energy = Math.min(1, smoothRms * 5.2);
+
+        const pts = 96;
+        const sampleWindow = 320;
+        const ampMax = (ch * 0.44);
+
+        function sampleAt(u, shift) {
+          const env = Math.pow(Math.sin(Math.PI * u), 1.35);
+          if (liveSignal) {
+            const idx = Math.min(timeData.length - 1, startIdx + shift + Math.floor(u * sampleWindow));
+            // Smooth 3-tap box average removes harsh static spikes while preserving exact syllables
+            const s0 = timeData[Math.max(0, idx - 1)];
+            const s1 = timeData[idx];
+            const s2 = timeData[Math.min(timeData.length - 1, idx + 1)];
+            const v = (s0 + s1 * 2 + s2) * 0.25;
+            return Math.max(-ampMax, Math.min(ampMax, v * ampMax * 2.75)) * env;
           }
-          const bh = Math.max(3, level * (ch - 8));
-          const x = gap + i * (bw + gap);
-          const y = midY - bh * 0.5;
-          ctx.fillStyle = isSpeaking
-            ? (level > 0.55 ? C.accent : "rgba(255,255,255,0.85)")
-            : "rgba(255,255,255,0.24)";
-          ctx.fillRect(x, y, bw, bh);
+          // Subtle living idle carrier line (or HTMLAudio fallback pulse)
+          const carrierAmp = isSpeaking ? (5 + 8 * Math.abs(Math.sin(now * 0.012))) : 1.6;
+          return Math.sin(u * Math.PI * (isSpeaking ? 10 : 4) - now * (isSpeaking ? 0.016 : 0.0028) + shift * 0.15) * carrierAmp * env;
         }
+
+        function tracePath(shift, scale) {
+          ctx.beginPath();
+          for (let i = 0; i <= pts; i++) {
+            const u = i / pts;
+            const x = u * cw;
+            const y = midY + sampleAt(u, shift) * scale;
+            if (i === 0) ctx.moveTo(x, y);
+            else {
+              const pu = (i - 0.5) / pts;
+              const px = pu * cw;
+              const py = midY + sampleAt(pu, shift) * scale;
+              ctx.quadraticCurveTo(px, py, x, y);
+            }
+          }
+        }
+
+        // 1. Soft crimson glow fill when Arthur is speaking
+        if (energy > 0.03) {
+          tracePath(0, 1.0);
+          ctx.lineTo(cw, midY);
+          ctx.lineTo(0, midY);
+          ctx.closePath();
+          const fillG = ctx.createLinearGradient(0, midY - ampMax, 0, midY + ampMax);
+          fillG.addColorStop(0, `rgba(253, 68, 73, ${(0.24 * energy).toFixed(3)})`);
+          fillG.addColorStop(0.5, `rgba(253, 68, 73, ${(0.04 * energy).toFixed(3)})`);
+          fillG.addColorStop(1, `rgba(253, 68, 73, ${(0.24 * energy).toFixed(3)})`);
+          ctx.fillStyle = fillG;
+          ctx.fill();
+        }
+
+        // 2. Secondary crimson harmonic / echo ribbon
+        tracePath(10, 0.72);
+        ctx.strokeStyle = isSpeaking
+          ? `rgba(253, 68, 73, ${(0.38 + 0.52 * energy).toFixed(2)})`
+          : "rgba(253, 68, 73, 0.28)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 3. Primary razor-sharp voice oscilloscope ribbon
+        tracePath(0, 1.0);
+        const lineG = ctx.createLinearGradient(0, 0, cw, 0);
+        lineG.addColorStop(0, "rgba(255,255,255,0.22)");
+        lineG.addColorStop(0.25, isSpeaking ? "#FFFFFF" : "rgba(255,255,255,0.48)");
+        lineG.addColorStop(0.5, energy > 0.42 ? C.accent : "#FFFFFF");
+        lineG.addColorStop(0.75, isSpeaking ? "#FFFFFF" : "rgba(255,255,255,0.48)");
+        lineG.addColorStop(1, "rgba(255,255,255,0.22)");
+        ctx.strokeStyle = lineG;
+        ctx.lineWidth = isSpeaking ? 1.85 : 1.15;
+        ctx.stroke();
+
+        // 4. Real-time playback progress rail along bottom edge
+        let prog = 0;
+        if (isSpeaking && activeSrc && audioCtx && clipDuration > 0) {
+          prog = Math.max(0, Math.min(1, (audioCtx.currentTime - clipStartedAt) / clipDuration));
+        } else if (isSpeaking && activeHtmlAudio && activeHtmlAudio.duration > 0) {
+          prog = Math.max(0, Math.min(1, activeHtmlAudio.currentTime / activeHtmlAudio.duration));
+        }
+        if (prog > 0) {
+          ctx.fillStyle = C.accent;
+          ctx.fillRect(0, ch - 2, cw * prog, 2);
+        }
+
         ctx.restore();
       }
       waveRaf = requestAnimationFrame(tickWave);
