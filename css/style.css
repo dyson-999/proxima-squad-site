@@ -284,7 +284,7 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
    --------------------------------------------------------------------- */
 .s-intro {
   position: relative; z-index: 1; height: 640vh;
-  background: var(--stage) url("../assets/brand/lead-proxima-squad.jpg") center / cover fixed no-repeat;
+  background: var(--stage) url("../assets/reel/reel-01-diana-proxima.jpg") center / cover fixed no-repeat;
 }
 .intro__grid { display: none !important; }
 .intro__stage1 { position: absolute; inset: 0; will-change: opacity, transform; }
