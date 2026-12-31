@@ -420,20 +420,29 @@
       cardEl.innerHTML = "";
       cardEl.hidden = false;
 
-      const live = cache.live || {};
+      const live = cache.live || (PX.live && PX.live.data) || {};
       const constel = cache.constellation || {};
       const duels = cache.duels || {};
       const discordUrl = (PX.cfg.links && PX.cfg.links.discord) || "https://discord.gg/kb7uDbZepf";
 
+      // Extract real live voice roster from /api/constellation + /api/live
+      const allStars = Array.isArray(constel.members) ? constel.members : [];
+      const inVoiceMembers = allStars.filter((m) => m && m.inVoice);
+      const voiceRooms = Array.isArray(live.voiceChannels) ? live.voiceChannels : [];
+      const inVoiceTotal = Math.max(
+        Number(live.inVoiceTotal || 0),
+        Number(constel.inVoiceCount || 0),
+        inVoiceMembers.length
+      );
+
       if (cardType === "overview") {
         const online = live.onlineCount ?? constel.onlineCount ?? "--";
-        const members = constel.totalMembers ?? live.memberCount ?? "200+";
-        const vcCount = Array.isArray(live.voiceMembers) ? live.voiceMembers.length : 0;
+        const members = live.totalMembers ?? constel.totalMembers ?? "200+";
         cardEl.appendChild(mkCardHead("[ LIVE SERVER SNAPSHOT ]", `${online} ONLINE`, false));
         const grid = mkEl("div", "ask-card__stats");
         [
           ["SQUAD SIZE", String(members)],
-          ["IN HANGOUT", vcCount > 0 ? `${vcCount} LIVE` : "STANDBY"],
+          ["IN VOICE", inVoiceTotal > 0 ? `${inVoiceTotal} LIVE` : "STANDBY"],
           ["CUSTOM BOTS", "2 ACTIVE 24/7"]
         ].forEach(([k, v]) => {
           const box = mkEl("div", "ask-card__stat");
@@ -453,26 +462,42 @@
       }
 
       if (cardType === "voice") {
-        const vcMembers = Array.isArray(live.voiceMembers) ? live.voiceMembers : [];
-        cardEl.appendChild(mkCardHead("[ HANGOUT VOICE CHANNEL ]", vcMembers.length ? `${vcMembers.length} IN VOICE` : "QUIET TRAIL", !vcMembers.length));
-        if (vcMembers.length) {
+        const hasVoice = inVoiceTotal > 0 || voiceRooms.length > 0;
+        cardEl.appendChild(mkCardHead(
+          "[ HANGOUT VOICE CHANNEL ]",
+          hasVoice ? `${inVoiceTotal || voiceRooms.reduce((s, r) => s + (r.members || 0), 0)} IN VOICE` : "QUIET TRAIL",
+          !hasVoice
+        ));
+        if (inVoiceMembers.length) {
           const rows = mkEl("div", "ask-card__rows");
-          vcMembers.slice(0, 5).forEach((m) => {
+          inVoiceMembers.slice(0, 6).forEach((m) => {
             const row = mkEl("div", "ask-card__row");
             const who = mkEl("div", "ask-card__who");
-            if (m.avatarProxy || m.avatar) {
+            if (m.avatarProxy) {
               const img = document.createElement("img");
               img.className = "ask-card__av";
-              img.src = m.avatarProxy || m.avatar;
+              img.src = m.avatarProxy;
               img.alt = "";
               who.appendChild(img);
             }
             const info = mkEl("div");
-            info.appendChild(mkEl("div", "ask-card__name", m.name || m.displayName || "Squadmate"));
-            info.appendChild(mkEl("div", "ask-card__sub mono", m.channel || "Hangout"));
+            info.appendChild(mkEl("div", "ask-card__name", m.callsign || "Squadmate"));
+            info.appendChild(mkEl("div", "ask-card__sub mono", `🔊 ${m.voiceChannel || "Hangout"}`));
             who.appendChild(info);
             row.appendChild(who);
-            row.appendChild(mkEl("span", "ask-card__val mono", m.game || "CHILLING"));
+            row.appendChild(mkEl("span", "ask-card__val mono", m.rank || "IN VOICE"));
+            rows.appendChild(row);
+          });
+          cardEl.appendChild(rows);
+        } else if (voiceRooms.length) {
+          const rows = mkEl("div", "ask-card__rows");
+          voiceRooms.slice(0, 4).forEach((vc) => {
+            const row = mkEl("div", "ask-card__row");
+            const info = mkEl("div");
+            info.appendChild(mkEl("div", "ask-card__name", `🔊 ${vc.name}`));
+            info.appendChild(mkEl("div", "ask-card__sub mono", vc.game ? `PLAYING ${vc.game.toUpperCase()}` : "OPEN COMMS"));
+            row.appendChild(info);
+            row.appendChild(mkEl("span", "ask-card__val mono", `${vc.members} LIVE${vc.streaming ? " · STREAM" : ""}`));
             rows.appendChild(row);
           });
           cardEl.appendChild(rows);
@@ -486,14 +511,16 @@
       }
 
       if (cardType === "games") {
-        const playing = Array.isArray(live.playingNow) ? live.playingNow : [];
+        const rawGames = Array.isArray(live.topGames) ? live.topGames : [];
+        const skipApps = /^(outplayed|medal|overwolf|obs|streamlabs|wallpaper engine|unity hub|visual studio code|code|blender|photoshop|spotify|discord|riot client|steam|nvidia|geforce)/i;
+        const playing = rawGames.filter((g) => g && g.name && !skipApps.test(String(g.name).trim()));
         cardEl.appendChild(mkCardHead("[ SQUAD GAMES · 51+ TITLES ]", playing.length ? `${playing.length} PLAYING NOW` : "MULTI-GAME", false));
         if (playing.length) {
           const rows = mkEl("div", "ask-card__rows");
           playing.slice(0, 4).forEach((g) => {
             const row = mkEl("div", "ask-card__row");
-            row.appendChild(mkEl("span", "ask-card__name", g.game || g.name || "In Game"));
-            row.appendChild(mkEl("span", "ask-card__val mono", `${g.count || 1} IN LOBBY`));
+            row.appendChild(mkEl("span", "ask-card__name", g.name));
+            row.appendChild(mkEl("span", "ask-card__val mono", `${g.count || 1} PLAYING`));
             rows.appendChild(row);
           });
           cardEl.appendChild(rows);
@@ -742,7 +769,15 @@
 
       if (item.clip === "dynamic_vc") {
         await refreshTelemetry(true);
-        const vcCount = cache.live && Array.isArray(cache.live.voiceMembers) ? cache.live.voiceMembers.length : 0;
+        const liveNow = cache.live || (PX.live && PX.live.data) || {};
+        const constelNow = cache.constellation || {};
+        const starsNow = Array.isArray(constelNow.members) ? constelNow.members : [];
+        const vcCount = Math.max(
+          Number(liveNow.inVoiceTotal || 0),
+          Number(constelNow.inVoiceCount || 0),
+          starsNow.filter((m) => m && m.inVoice).length,
+          Array.isArray(liveNow.voiceChannels) ? liveNow.voiceChannels.length : 0
+        );
         renderCard("voice");
         speakClip(vcCount > 0 ? "voice_live" : "voice_quiet");
         return;
