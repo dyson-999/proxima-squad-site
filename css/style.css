@@ -1957,6 +1957,159 @@ body.modal-open .ask-fab {
 .ask-replay[hidden],
 .ask-bar__btn[hidden] { display: none !important; }
 
+/* ---------------------------------------------------------------------
+   Proxima Centauri Origin Lore Banner + 3D Observatory Modal + Warp Jump
+   --------------------------------------------------------------------- */
+.proxima-banner-wrap {
+  display: grid; grid-template-columns: repeat(8, 1fr); padding: 36px var(--pad) 0;
+}
+.proxima-banner {
+  grid-column: 2 / 8; position: relative;
+  background: radial-gradient(circle at 88% 22%, rgba(253, 68, 73, .16), transparent 52%), #0B0B10;
+  color: #ECECE8; border: 1px solid rgba(255, 255, 255, .16); border-left: 3px solid var(--accent);
+  padding: 26px 28px 22px; display: flex; flex-direction: column; gap: 18px;
+}
+.proxima-banner__top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: 10px; letter-spacing: .12em;
+}
+.proxima-banner__kicker { color: var(--accent); }
+.proxima-banner__sky {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: rgba(236, 236, 232, .74);
+}
+.proxima-banner__sky .dot { width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+.proxima-banner__sky.is-up { color: #2EE58B; }
+.proxima-banner__sky.is-up .dot { background: #2EE58B; box-shadow: 0 0 10px #2EE58B; }
+.proxima-banner__body {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.proxima-banner__copy { flex: 1 1 360px; min-width: 0; }
+.proxima-banner__title {
+  margin: 0 0 8px; font-size: clamp(24px, 2.2vw, 34px); font-weight: 400;
+  letter-spacing: -0.03em; line-height: 1.08; color: #FFFFFF;
+}
+.proxima-banner__desc {
+  margin: 0; font-size: 14.5px; line-height: 1.56; color: rgba(236, 236, 232, .76); max-width: 640px;
+}
+.proxima-banner__desc strong { color: #FFFFFF; font-weight: 600; }
+.proxima-banner__cta .btn { height: 46px; padding: 0 18px; font-size: 11px; }
+.proxima-banner__telemetry {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 14px; gap: 14px;
+}
+.proxima-banner__telemetry span {
+  display: block; font-size: 9.5px; letter-spacing: .1em; color: rgba(236, 236, 232, .48); margin-bottom: 4px;
+}
+.proxima-banner__telemetry b {
+  font-size: 12px; font-weight: 600; color: #FFFFFF; font-variant-numeric: tabular-nums;
+}
+
+.proxima-modal .proxima-panel {
+  position: relative; z-index: 2;
+  width: min(1140px, calc(100vw - 28px)); max-height: min(90vh, 780px);
+  display: flex; flex-direction: column;
+  background: #08080C; color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, .82); overflow: hidden;
+}
+.proxima-panel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); z-index: 4;
+}
+.proxima-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 18px; border-bottom: 1px solid rgba(255, 255, 255, .14); background: #0C0C12;
+  font-size: 11px; letter-spacing: .1em;
+}
+.proxima-bar > span:first-child { color: var(--accent); font-weight: 600; }
+.proxima-bar__sky { display: inline-flex; align-items: center; gap: 7px; color: rgba(236, 236, 232, .72); margin-right: auto; }
+.proxima-bar__sky .dot { width: 7px; height: 7px; background: var(--accent); display: inline-block; }
+.proxima-bar__sky.is-up { color: #2EE58B; }
+.proxima-bar__sky.is-up .dot { background: #2EE58B; box-shadow: 0 0 10px #2EE58B; }
+
+.proxima-grid {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); min-height: 0; flex: 1;
+}
+.proxima-viewport {
+  position: relative; min-height: 460px; background: #050508;
+  border-right: 1px solid rgba(255, 255, 255, .12); overflow: hidden;
+}
+.proxima-viewport canvas {
+  width: 100%; height: 100%; display: block; cursor: grab; touch-action: none;
+}
+.proxima-viewport canvas:active { cursor: grabbing; }
+.proxima-hud-top {
+  position: absolute; left: 14px; right: 14px; top: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  font-size: 9.5px; letter-spacing: .1em; color: rgba(236, 236, 232, .56); pointer-events: none;
+}
+.proxima-hud-bot {
+  position: absolute; left: 14px; right: 14px; bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.proxima-bodies { display: inline-flex; flex-wrap: wrap; }
+.proxima-bodies button {
+  height: 32px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, .2); margin-right: -1px;
+  background: rgba(9, 9, 14, .82); color: rgba(236, 236, 232, .7);
+  font-size: 9.5px; letter-spacing: .08em; cursor: pointer;
+  backdrop-filter: blur(6px); transition: background .2s, color .2s, border-color .2s;
+}
+.proxima-bodies button:hover { color: #FFFFFF; background: rgba(255, 255, 255, .08); }
+.proxima-bodies button.is-active {
+  color: #FFFFFF; background: rgba(253, 68, 73, .22); border-color: var(--accent); position: relative; z-index: 1;
+}
+.proxima-flare-btn {
+  height: 32px; padding: 0 12px; border: 1px solid rgba(253, 68, 73, .65);
+  background: rgba(253, 68, 73, .16); color: #FFFFFF; font-size: 9.5px; letter-spacing: .09em;
+  cursor: pointer; backdrop-filter: blur(6px); transition: background .2s, transform .2s;
+}
+.proxima-flare-btn:hover { background: var(--accent); }
+.proxima-flare-btn:active { transform: scale(.97); }
+
+.proxima-info {
+  padding: 22px; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; background: #0B0B11;
+}
+.proxima-info__tag { font-size: 10px; letter-spacing: .12em; color: var(--accent); }
+.proxima-info__title { margin: -6px 0 0; font-size: 28px; font-weight: 400; letter-spacing: -0.03em; line-height: 1.08; }
+.proxima-info__desc { margin: 0; font-size: 14px; line-height: 1.56; color: rgba(236, 236, 232, .78); }
+.proxima-specs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.proxima-spec {
+  padding: 9px 11px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .1);
+}
+.proxima-spec span { display: block; font-size: 9px; letter-spacing: .1em; color: rgba(236, 236, 232, .48); margin-bottom: 3px; }
+.proxima-spec b { font-size: 12.5px; font-weight: 600; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+.proxima-live-box {
+  padding: 13px 14px; background: #09090D; border: 1px solid rgba(255, 255, 255, .14);
+  border-left: 3px solid var(--accent); display: flex; flex-direction: column; gap: 10px;
+}
+.proxima-live-box__head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 9.5px; letter-spacing: .1em; color: rgba(236, 236, 232, .56);
+}
+.proxima-live-box__head span:last-child { color: var(--accent); font-weight: 600; }
+.proxima-live-box__head span.is-up { color: #2EE58B; }
+.proxima-live-box__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.proxima-live-box__grid span { display: block; font-size: 8.5px; letter-spacing: .1em; color: rgba(236, 236, 232, .44); margin-bottom: 2px; }
+.proxima-live-box__grid b { font-size: 11.5px; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.proxima-lore { margin: auto 0 0; font-size: 9px; letter-spacing: .1em; color: rgba(236, 236, 232, .42); line-height: 1.5; }
+
+.warp-canvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 260;
+  pointer-events: none; opacity: 0; transition: opacity .15s ease;
+}
+.warp-canvas.is-active { opacity: 1; }
+
+@media (max-width: 900px) {
+  .proxima-banner { grid-column: 1 / -1; padding: 20px; }
+  .proxima-banner__telemetry { grid-template-columns: 1fr; gap: 10px; }
+  .proxima-grid { grid-template-columns: 1fr; overflow-y: auto; }
+  .proxima-viewport { min-height: 320px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+  .proxima-info { overflow-y: visible; }
+  .proxima-bar__sky { display: none; }
+}
+
 @media (max-width: 860px) {
   .ask-grid { grid-template-columns: 1fr; overflow-y: auto; }
   .ask-stage { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .12); overflow-y: visible; }
