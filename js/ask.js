@@ -13,6 +13,7 @@
   const VOICE_CLIPS = {
     intro:          { file: "assets/audio/ask/ask-intro.mp3",          text: "Name's Prox Morgan, partner. I guard the Hangout campfire here at Proxima Squad, keepin' the ledger and greetin' every outlaw who rides in." },
     voice_live:     { file: "assets/audio/ask/ask-voice_live.mp3",     text: "Campfire's burnin' bright right now, partner! Folks are already gathered in Hangout, so grab your headset and pull up a chair." },
+    voice_lobbies:  { file: "assets/audio/ask/ask-voice_lobbies.mp3",  text: "Hangout's quiet for now, partner, but the squad's already fired up in the gaming voice rooms! Check who's live below and jump right in." },
     voice_quiet:    { file: "assets/audio/ask/ask-voice_quiet.mp3",    text: "Trail's mighty quiet at the moment, friend. Hop into Hangout and be the first outlaw to light the fire tonight." },
     games:          { file: "assets/audio/ask/ask-games.mp3",          text: "Everything from late-night Valorant clutches and Red Dead posses to Counter-Strike, Roblox, and over fifty other worlds. Nobody rides alone here." },
     peak_hours:     { file: "assets/audio/ask/ask-peak_hours.mp3",     text: "Come dusk in Sri Lanka time, this camp really wakes up. Late nights are when the lobbies fill, the radio spins, and the watch parties roll." },
@@ -40,7 +41,7 @@
   const TABS = {
     live: [
       { id: "intro",      q: "Who are you, Prox Morgan?",          tag: "INTRO",      clip: "intro",      card: "overview" },
-      { id: "voice",      q: "Who's in Hangout right now?",        tag: "LIVE VC",    clip: "dynamic_vc", card: "voice" },
+      { id: "voice",      q: "Who's in voice right now?",          tag: "LIVE VC",    clip: "dynamic_vc", card: "voice" },
       { id: "games",      q: "What games does the squad play?",    tag: "LIVE GAMES", clip: "games",      card: "games" },
       { id: "peak_hours", q: "When is the server most active?",    tag: "SL TIME",    clip: "peak_hours", card: "hours" },
       { id: "join",       q: "How do I join Proxima Squad?",       tag: "INVITE",     clip: "join",       card: "join" }
@@ -463,9 +464,20 @@
 
       if (cardType === "voice") {
         const hasVoice = inVoiceTotal > 0 || voiceRooms.length > 0;
+        const hangoutCount = inVoiceMembers.filter((m) => /hangout/i.test(String(m.voiceChannel || ""))).length
+          || voiceRooms.filter((r) => /hangout/i.test(String(r.name || ""))).reduce((s, r) => s + (r.members || 0), 0);
+        const totalLive = inVoiceTotal || voiceRooms.reduce((s, r) => s + (r.members || 0), 0);
+        const cardTitle = !hasVoice
+          ? "[ VOICE CHANNELS · STANDBY ]"
+          : hangoutCount > 0 && hangoutCount === totalLive
+            ? "[ HANGOUT VOICE CHANNEL ]"
+            : hangoutCount > 0
+              ? "[ LIVE VOICE CHANNELS ]"
+              : "[ ACTIVE GAMING VOICE ]";
+
         cardEl.appendChild(mkCardHead(
-          "[ HANGOUT VOICE CHANNEL ]",
-          hasVoice ? `${inVoiceTotal || voiceRooms.reduce((s, r) => s + (r.members || 0), 0)} IN VOICE` : "QUIET TRAIL",
+          cardTitle,
+          hasVoice ? `${totalLive} IN VOICE` : "QUIET TRAIL",
           !hasVoice
         ));
         if (inVoiceMembers.length) {
@@ -482,7 +494,7 @@
             }
             const info = mkEl("div");
             info.appendChild(mkEl("div", "ask-card__name", m.callsign || "Squadmate"));
-            info.appendChild(mkEl("div", "ask-card__sub mono", `🔊 ${m.voiceChannel || "Hangout"}`));
+            info.appendChild(mkEl("div", "ask-card__sub mono", `🔊 ${m.voiceChannel || "Voice"}`));
             who.appendChild(info);
             row.appendChild(who);
             row.appendChild(mkEl("span", "ask-card__val mono", m.rank || "IN VOICE"));
@@ -502,10 +514,10 @@
           });
           cardEl.appendChild(rows);
         } else {
-          cardEl.appendChild(mkEl("p", "ask-card__copy", "Hangout is open right now. Hop in to wake up Prox Morgan and start the campfire."));
+          cardEl.appendChild(mkEl("p", "ask-card__copy", "All voice rooms are open right now. Hop into Hangout to wake up Prox Morgan and start the campfire."));
         }
         const acts = mkEl("div", "ask-card__actions");
-        acts.appendChild(mkLinkBtn("Hop Into Hangout ↗", discordUrl, true));
+        acts.appendChild(mkLinkBtn(hangoutCount > 0 || !hasVoice ? "Hop Into Hangout ↗" : "Join Voice Channel ↗", discordUrl, true));
         cardEl.appendChild(acts);
         return;
       }
@@ -772,14 +784,21 @@
         const liveNow = cache.live || (PX.live && PX.live.data) || {};
         const constelNow = cache.constellation || {};
         const starsNow = Array.isArray(constelNow.members) ? constelNow.members : [];
+        const activeStars = starsNow.filter((m) => m && m.inVoice);
+        const roomsNow = Array.isArray(liveNow.voiceChannels) ? liveNow.voiceChannels : [];
         const vcCount = Math.max(
           Number(liveNow.inVoiceTotal || 0),
           Number(constelNow.inVoiceCount || 0),
-          starsNow.filter((m) => m && m.inVoice).length,
-          Array.isArray(liveNow.voiceChannels) ? liveNow.voiceChannels.length : 0
+          activeStars.length,
+          roomsNow.length
         );
+        const inHangout = activeStars.some((m) => /hangout/i.test(String(m.voiceChannel || "")))
+          || roomsNow.some((r) => /hangout/i.test(String(r.name || "")));
+
         renderCard("voice");
-        speakClip(vcCount > 0 ? "voice_live" : "voice_quiet");
+        if (vcCount <= 0) speakClip("voice_quiet");
+        else if (inHangout) speakClip("voice_live");
+        else speakClip("voice_lobbies");
         return;
       }
 
