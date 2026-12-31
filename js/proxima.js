@@ -244,9 +244,11 @@
 
     function init3D() {
       if (glReady || !canvas || !window.THREE) return;
+      renderer = PX.createWebGL
+        ? PX.createWebGL(canvas, { antialias: true, powerPreference: "default" })
+        : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
+      if (!renderer) return;
       glReady = true;
-
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
       renderer.setPixelRatio(PX.dpr(1.5));
       renderer.setClearColor(0x050508, 1);
       if (PX.guardWebGL) PX.guardWebGL(canvas);

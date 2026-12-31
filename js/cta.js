@@ -58,7 +58,10 @@
 
     if (!canvas || !window.THREE) return;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "default" });
+    const renderer = PX.createWebGL
+      ? PX.createWebGL(canvas, { antialias: false, powerPreference: "default" })
+      : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "default" }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
+    if (!renderer) return;
     renderer.setPixelRatio(PX.dpr(1.5));
     const ctaGuard = PX.guardWebGL ? PX.guardWebGL(canvas, (lost) => {
       if (!lost && waveTex) waveTex.needsUpdate = true;
@@ -396,8 +399,13 @@
 
     /* ---------- Rising 3D Brand-Colored Emblem (#footerGL) ---------- */
     const fCanvas = PX.$("#footerGL");
-    if (fCanvas && window.THREE && PX.gl) {
-      const renderer = new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "default" });
+    const fRenderer = (fCanvas && window.THREE && PX.gl)
+      ? (PX.createWebGL
+        ? PX.createWebGL(fCanvas, { antialias: true, alpha: true, powerPreference: "default" })
+        : (() => { try { return new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "default" }); } catch (_) { fCanvas.classList.add("is-gl-lost"); return null; } })())
+      : null;
+    if (fRenderer) {
+      const renderer = fRenderer;
       renderer.setPixelRatio(PX.dpr(1.5));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;

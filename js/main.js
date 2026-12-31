@@ -297,23 +297,27 @@
     }
   });
 
-  /* ---------------- Initialize All 8 Sections ---------------- */
-  PX.initIntro();
-  PX.initHelix();
-  PX.initAbout();
-  PX.initArchive();
-  PX.initStars();
-  PX.initGlobe();
-  PX.initQuotes();
-  if (PX.initFounders) PX.initFounders();
-  if (PX.initMerch) PX.initMerch();
-  PX.initCTA();
-  PX.initFooter();
-  if (PX.initDuel) PX.initDuel();
-  if (PX.initAskProx) PX.initAskProx();
-  if (PX.initProxima) PX.initProxima();
-  if (PX.initMotion) PX.initMotion();
-  if (PX.initLive) PX.initLive();
+  /* ---------------- Initialize All Sections (Fault-Isolated) ---------------- */
+  function safeInit(name, fn) {
+    if (typeof fn !== "function") return;
+    try { fn(); } catch (err) { console.warn("[PX] init skipped:", name, err); }
+  }
+  safeInit("intro", PX.initIntro);
+  safeInit("helix", PX.initHelix);
+  safeInit("about", PX.initAbout);
+  safeInit("archive", PX.initArchive);
+  safeInit("stars", PX.initStars);
+  safeInit("globe", PX.initGlobe);
+  safeInit("quotes", PX.initQuotes);
+  safeInit("founders", PX.initFounders);
+  safeInit("merch", PX.initMerch);
+  safeInit("cta", PX.initCTA);
+  safeInit("footer", PX.initFooter);
+  safeInit("duel", PX.initDuel);
+  safeInit("ask", PX.initAskProx);
+  safeInit("proxima", PX.initProxima);
+  safeInit("motion", PX.initMotion);
+  safeInit("live", PX.initLive);
 
   PX.startLoop();
 
@@ -350,8 +354,29 @@
   const lines = CFG.preloader.lines;
   const bootStart = performance.now();
   const bootDur = (PX.reduced || urlPassSerial || urlDuelChallenge) ? 220 : 1250;
+  let bootFinished = false;
+
+  function finishBoot() {
+    if (bootFinished) return;
+    bootFinished = true;
+    if (preCount) preCount.textContent = "100";
+    if (preLine) preLine.style.transform = "scaleX(1)";
+    if (preStatus) preStatus.textContent = lines[lines.length - 1] || "Ready";
+    document.documentElement.classList.remove("is-loading");
+    document.body.classList.add("is-ready");
+    if (pre) {
+      pre.classList.add("is-done");
+      setTimeout(() => pre.remove(), 1100);
+    }
+    if (urlPassSerial && typeof PX.verifyPassBySerial === "function") {
+      PX.verifyPassBySerial(urlPassSerial);
+    } else if (urlDuelChallenge && typeof PX.openDuelModal === "function") {
+      PX.openDuelModal(urlDuelChallenge);
+    }
+  }
 
   function tickBoot(now) {
+    if (bootFinished) return;
     const t = PX.m.clamp((now - bootStart) / bootDur);
     const eased = PX.m.easeInOutCubic(t);
     const pct = Math.round(eased * 100);
@@ -365,18 +390,9 @@
     if (t < 1) {
       requestAnimationFrame(tickBoot);
     } else {
-      document.documentElement.classList.remove("is-loading");
-      document.body.classList.add("is-ready");
-      if (pre) {
-        pre.classList.add("is-done");
-        setTimeout(() => pre.remove(), 1100);
-      }
-      if (urlPassSerial && typeof PX.verifyPassBySerial === "function") {
-        PX.verifyPassBySerial(urlPassSerial);
-      } else if (urlDuelChallenge && typeof PX.openDuelModal === "function") {
-        PX.openDuelModal(urlDuelChallenge);
-      }
+      finishBoot();
     }
   }
   requestAnimationFrame(tickBoot);
+  setTimeout(finishBoot, bootDur + 1800);
 })();

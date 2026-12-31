@@ -68,7 +68,11 @@
     lastScroll = sy;
     const ms = PX.state.mouse;
     ms.sx = damp(ms.sx, ms.x, 4, dt); ms.sy = damp(ms.sy, ms.y, 4, dt);
-    for (let i = 0; i < tickers.length; i++) { const t = tickers[i]; if (t.visible) t.fn(PX.state.time, dt); }
+    for (let i = 0; i < tickers.length; i++) {
+      const t = tickers[i];
+      if (!t.visible) continue;
+      try { t.fn(PX.state.time, dt); } catch (_) {}
+    }
     requestAnimationFrame(frame);
   }
   PX.startLoop = () => requestAnimationFrame(frame);
@@ -544,6 +548,15 @@
   PX.el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   PX.$ = (s, r = document) => r.querySelector(s);
   PX.$$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  PX.createWebGL = function (canvas, opts) {
+    if (!canvas || !window.THREE) return null;
+    try {
+      return new THREE.WebGLRenderer(Object.assign({ canvas }, opts || {}));
+    } catch (err) {
+      canvas.classList.add("is-gl-lost");
+      return null;
+    }
+  };
   PX.guardWebGL = function (canvas, onState) {
     if (!canvas) return { isLost: () => false };
     let lost = false;

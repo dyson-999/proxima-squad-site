@@ -253,7 +253,14 @@
     const barEl = PX.$("#emblemBar");
     const pctEl = PX.$("#emblemPct");
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default", alpha: false });
+    const renderer = PX.createWebGL
+      ? PX.createWebGL(canvas, { antialias: true, powerPreference: "default", alpha: false })
+      : (() => { try { return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default", alpha: false }); } catch (_) { canvas.classList.add("is-gl-lost"); return null; } })();
+    if (!renderer) {
+      if (stage1El) stage1El.style.opacity = "1";
+      if (stage2El) stage2El.style.opacity = "0";
+      return;
+    }
     renderer.setPixelRatio(PX.dpr(1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -424,10 +431,9 @@
       });
       t = new THREE.CanvasTexture(oc);
       t.encoding = THREE.sRGBEncoding;
-      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.minFilter = THREE.LinearFilter;
       t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = true;
-      t.anisotropy = maxAniso;
+      t.generateMipmaps = false;
       orbitTextures.push(t);
       queueTexUpload(t);
     }
