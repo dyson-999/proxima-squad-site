@@ -61,7 +61,7 @@ window.PROXIMA_CONFIG = {
     headlineAfter: "is a Discord squad built for the late lobby.",
     statement: "Est. Jun 2022. Multi-game lobbies, movie nights, chill hangouts, and 2 custom 24/7 bots.",
     scrollCue: "Scroll to enter",
-    portalImage: "assets/reel/reel-01-diana-proxima.jpg",
+    portalImage: "assets/reel/reel-01-diana-proxima.jpg?v=2",
     stage2Tag: "[ EMBLEM · PROX ]",
     stage2Caption: "Sculpted from the official PROX mark. Every chamfer follows the original 4 × 5 unit grid.",
     events: [
@@ -169,12 +169,12 @@ window.PROXIMA_CONFIG = {
     { code: "RDO",  label: "Red Dead Online",      image: "assets/wall/w93.jpg", fit: "cover" },
     { code: "GTA",  label: "GTA V",                image: "assets/wall/w94.jpg", fit: "cover" },
     { code: "MCB",  label: "Minecraft",            image: "assets/wall/w95.jpg", fit: "cover" },
-    { code: "PRG",  label: "Pragmata · Proxima",   image: "assets/reel/reel-01-diana-proxima.jpg", fit: "cover" }
+    { code: "PRG",  label: "Pragmata · Proxima",   image: "assets/reel/reel-01-diana-proxima.jpg?v=2", fit: "cover" }
   ],
 
   /* Reel posters: 100% real HD Proxima Squad screenshots (Reel 01 docks directly into NODE 96 on the 3D wall) */
   reel: [
-    { type: "heroPhoto", image: "assets/reel/reel-01-diana-proxima.jpg", kicker: "PRAGMATA · CODE NUMBER 01",    line: "Proxima Squad." },
+    { type: "heroPhoto", image: "assets/reel/reel-01-diana-proxima.jpg?v=2", kicker: "PRAGMATA · CODE NUMBER 01",    line: "Proxima Squad." },
     { type: "heroPhoto", image: "assets/brand/lead-proxima-squad.jpg",   kicker: "RED DEAD ONLINE · POSSE",      line: "Lead Proxima Squad." },
     { type: "heroPhoto", image: "assets/reel/reel-02-milkyway.jpg?v=2",  kicker: "RED DEAD 2 · LATE NIGHT",      line: "Under the frontier stars." },
     { type: "heroPhoto", image: "assets/reel/reel-03-tsushima.jpg",    kicker: "GHOST OF TSUSHIMA · CINEMA",   line: "Game. Chill. Vibe." },
