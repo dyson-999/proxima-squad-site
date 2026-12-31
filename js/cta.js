@@ -91,7 +91,7 @@
         const falloff = Math.cos(dist * Math.PI * 0.5);
         const f2 = falloff * falloff;
         v[i] += strength * f2;
-        wake[i] = Math.min(1, wake[i] + Math.min(0.85, Math.abs(strength) * 8.5) * f2);
+        wake[i] = Math.min(0.6, wake[i] + Math.min(0.35, Math.abs(strength) * 14) * f2);
       }
     }
 
@@ -116,16 +116,15 @@
       ptr.active = 1;
 
       if (isClick) {
-        injectSplash(nx, -0.095, 18);
+        injectSplash(nx, -0.018, 34);
         return;
       }
       const speed = Math.hypot(dx * 1.4, dy);
-      if (speed > 0.0012) {
-        // Directional splash: moving down presses liquid down, sweeping sideways creates a sleek crest wake
-        const prox = Math.exp(-Math.pow((ny - 0.48) / 0.34, 2));
-        const dirPush = clamp(dy * 0.85 + Math.sin(dx * 28) * 0.018, -0.055, 0.055);
-        const sweepPush = (dx > 0 ? 1 : -1) * Math.min(0.032, Math.abs(dx) * 0.65);
-        injectSplash(nx, (dirPush + sweepPush * 0.45) * (0.4 + 0.9 * prox), 15);
+      if (speed > 0.002) {
+        // Calm, heavy-liquid response: only a gentle broad swell follows the cursor near the horizon
+        const prox = Math.exp(-Math.pow((ny - 0.48) / 0.22, 2));
+        const push = clamp(dy * 0.12 - Math.abs(dx) * 0.05, -0.006, 0.006);
+        injectSplash(nx, push * prox, 30);
       }
     }
 
@@ -196,26 +195,25 @@
 
           // Read live spring-physics height, velocity energy, and cursor wake
           vec3 phys = samplePhysics(vUv.x);
-          float springH = (phys.r - 0.5) * 0.52;
+          float springH = (phys.r - 0.5) * 0.3;
           float energy  = phys.g;
           float wakeG   = phys.b;
 
           // Estimate local surface slope for realistic specular light reflection along curved waves
           float dx = 1.0 / 90.0;
-          float hL = (samplePhysics(vUv.x - dx).r - 0.5) * 0.52;
-          float hR = (samplePhysics(vUv.x + dx).r - 0.5) * 0.52;
-          float slope = (hR - hL) * 14.0;
+          float hL = (samplePhysics(vUv.x - dx).r - 0.5) * 0.3;
+          float hR = (samplePhysics(vUv.x + dx).r - 0.5) * 0.3;
+          float slope = (hR - hL) * 10.0;
 
           // Gentle ambient ocean swell + live cursor spring wave + soft magnetic pull near pointer
-          float ambient = 0.032 * sin(vUv.x * 4.4 + uTime * 0.58)
-                        + 0.014 * sin(vUv.x * 9.2 - uTime * 0.92)
-                        + 0.007 * cos(vUv.x * 15.0 + uTime * 0.45);
+          float ambient = 0.024 * sin(vUv.x * 3.6 + uTime * 0.38)
+                        + 0.008 * sin(vUv.x * 7.4 - uTime * 0.55);
           float baseLine = 0.49 - (uScroll - 0.5) * 0.09;
 
           // Soft ferrofluid attraction when hovering near the liquid horizon
           float ptrDistX = (vUv.x - uPtr.x) * (uRes.x / max(1.0, uRes.y));
           float ptrPullY = clamp(uPtr.y - baseLine, -0.14, 0.14);
-          float magPull  = exp(-ptrDistX * ptrDistX * 9.5) * ptrPullY * 0.34 * uPtrActive;
+          float magPull  = exp(-ptrDistX * ptrDistX * 6.0) * ptrPullY * 0.1 * uPtrActive;
 
           float surfaceY = baseLine + ambient + springH + magPull;
           float dist = vUv.y - surfaceY;
@@ -241,18 +239,18 @@
           float crestSheen = smoothstep(0.045, 0.0, abs(dist)) * clamp(abs(slope) * 0.6 + energy * 0.8, 0.0, 1.0);
           liquidCol += vec3(0.22, 0.22, 0.26) * crestSheen * 0.55;
           // Warm crimson subsurface reflection near disturbed waves & cursor
-          liquidCol = mix(liquidCol, colAccent * 0.42, (wakeG * 0.34 + ptrGlow * 0.32) * depthFade);
+          liquidCol = mix(liquidCol, colAccent * 0.35, (wakeG * 0.12 + ptrGlow * 0.08) * depthFade);
 
           // Clean soft contact shadow cast onto the #ECECE8 paper just above the liquid curve
-          float paperRimShadow = exp(-max(0.0, dist) * 34.0) * 0.055;
+          float paperRimShadow = exp(-max(0.0, dist) * 90.0) * 0.03;
           vec3 skyCol = colPaper - vec3(paperRimShadow);
 
           vec3 col = mix(skyCol, liquidCol, inLiquid);
 
           // Silky glowing #FD4449 liquid meniscus highlight tracing the exact curved wave rim
-          float rimLine = exp(-abs(dist) * (155.0 - wakeG * 55.0));
-          float rimPower = clamp(0.42 + wakeG * 0.55 + energy * 0.65 + abs(slope) * 0.25 + ptrGlow * 0.35, 0.0, 1.0);
-          col = mix(col, colAccent, rimLine * rimPower * 0.92);
+          float rimLine = exp(-abs(dist) * 420.0);
+          float rimPower = clamp(0.7 + wakeG * 0.25 + ptrGlow * 0.1, 0.0, 1.0);
+          col = mix(col, colAccent, rimLine * rimPower);
 
           // Fine crisp paper/analog micro-grain
           float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.014;
@@ -278,14 +276,14 @@
       const stepScale = Math.min(2.0, dt * 60);
 
       // Step 1: Spring-damper physics on each liquid surface node
-      const tension = 0.022 * stepScale;
-      const dampF = Math.pow(0.968, stepScale);
+      const tension = 0.03 * stepScale;
+      const dampF = Math.pow(0.9, stepScale);
       for (let i = 0; i < N; i++) {
         v[i] += -tension * h[i];
         v[i] *= dampF;
         h[i] += v[i] * stepScale;
-        h[i] = clamp(h[i], -0.45, 0.45);
-        wake[i] = damp(wake[i], 0, 2.2, dt);
+        h[i] = clamp(h[i], -0.09, 0.09);
+        wake[i] = damp(wake[i], 0, 1.6, dt);
       }
 
       // Step 2: Coupled wave propagation left & right across neighbors (4 smooth passes)
