@@ -167,60 +167,55 @@
     return { w, h, d, cw: r.width, ch: r.height };
   };
 
-  /* ---------------- procedural WebAudio ---------------- */
-  const audio = { ctx: null, on: false, master: null, filter: null, amp: 0 };
+  /* ---------------- Pure Tactile Studio UI Audio (Zero Background Noise) ---------------- */
+  const audio = { ctx: null, on: false, amp: 0, _pulse: 0 };
   PX.audio = audio;
-  function buildAudio() {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
-    const filter = ac.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 420; filter.Q.value = 6; filter.connect(master);
-    // drone: detuned saws + sub sine
-    [[55, "sawtooth", 0.16], [55.4, "sawtooth", 0.16], [82.41, "triangle", 0.12], [27.5, "sine", 0.3]].forEach(([f, type, g]) => {
-      const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
-      const gn = ac.createGain(); gn.gain.value = g; o.connect(gn); gn.connect(filter); o.start();
-    });
-    // slow LFO on the filter
-    const lfo = ac.createOscillator(); lfo.frequency.value = 0.07;
-    const lfoG = ac.createGain(); lfoG.gain.value = 180; lfo.connect(lfoG); lfoG.connect(filter.frequency); lfo.start();
-    // airy noise bed
-    const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    const noise = ac.createBufferSource(); noise.buffer = buf; noise.loop = true;
-    const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.7;
-    const ng = ac.createGain(); ng.gain.value = 0.025; noise.connect(bp); bp.connect(ng); ng.connect(master); noise.start();
-    audio.ctx = ac; audio.master = master; audio.filter = filter;
+  function ensureAudio() {
+    if (!audio.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audio.ctx = new AC();
+    }
+    if (audio.ctx && audio.ctx.state === "suspended") {
+      audio.ctx.resume().catch(() => {});
+    }
+    return audio.ctx;
   }
   audio.toggle = function () {
-    if (!audio.ctx) buildAudio();
+    ensureAudio();
     audio.on = !audio.on;
-    const t = audio.ctx.currentTime;
-    if (audio.on) audio.ctx.resume();
-    audio.master.gain.cancelScheduledValues(t);
-    audio.master.gain.setTargetAtTime(audio.on ? (audio._ducked ? 0.03 : 0.22) : 0, t, 0.35);
+    audio._pulse = audio.on ? 1 : 0;
     return audio.on;
   };
-  audio.duck = function (isDucked) {
-    audio._ducked = !!isDucked;
-    if (!audio.on || !audio.ctx || !audio.master) return;
-    const t = audio.ctx.currentTime;
-    audio.master.gain.cancelScheduledValues(t);
-    audio.master.gain.setTargetAtTime(audio._ducked ? 0.03 : 0.22, t, 0.22);
+  audio.duck = function () {
+    // No background drone to duck; kept for callers (duel, ask, audio preview decks)
   };
-  audio.blip = function (freq = 1320, len = 0.06, vol = 0.05) {
-    if (!audio.on || !audio.ctx) return;
-    const ac = audio.ctx, t = ac.currentTime;
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = "square"; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.5, t + len);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
+  audio.blip = function (freq = 820, len = 0.042, vol = 0.048) {
+    if (!audio.on) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const f0 = clamp(freq * 0.72, 260, 1150);
+    const dur = clamp(len, 0.028, 0.075);
+    const peak = clamp(vol * 1.15, 0.015, 0.065);
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.48, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.008);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + dur + 0.016);
+    audio._pulse = 1;
   };
-  /* scroll velocity opens the filter — the drone reacts to motion */
+  /* Subtle living topbar wave indicator when UI sound is active, pulsing gently on each click */
   PX.addTicker(null, (t, dt) => {
-    audio.amp = damp(audio.amp, audio.on ? 1 : 0, 3, dt);
-    if (audio.on && audio.filter) {
-      const v = Math.min(1, Math.abs(PX.state.velocity) / 3000);
-      audio.filter.frequency.setTargetAtTime(380 + v * 1600, audio.ctx.currentTime, 0.12);
-    }
+    audio._pulse = damp(audio._pulse, 0, 8, dt);
+    const targetAmp = audio.on ? (0.45 + audio._pulse * 0.55) : 0;
+    audio.amp = damp(audio.amp, targetAmp, 6, dt);
   });
 
   /* ---------------- misc ---------------- */
