@@ -333,8 +333,8 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .live-card__title { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; min-height: 1.15em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-card__meta { color: rgba(255, 255, 255, .6); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.intro__br { position: absolute; right: var(--pad); bottom: calc(var(--pad) + 58px); width: min(calc(var(--col) * 2.4), 360px); text-align: right; color: rgba(255, 255, 255, .82); }
-.intro__br p { margin: 0 0 22px; }
+.intro__br { position: absolute; right: var(--pad); bottom: calc(var(--pad) + 74px); width: min(calc(var(--col) * 2.4), 360px); text-align: right; color: rgba(255, 255, 255, .82); }
+.intro__br p { margin: 0 0 14px; }
 .scroll-cue { display: inline-flex; align-items: center; gap: 12px; color: #fff; }
 .scroll-cue i { position: relative; width: 1px; height: 44px; background: rgba(255, 255, 255, .25); overflow: hidden; }
 .scroll-cue i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--accent); animation: cue 1.8s var(--ease) infinite; }
