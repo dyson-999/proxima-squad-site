@@ -544,6 +544,22 @@
   PX.el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   PX.$ = (s, r = document) => r.querySelector(s);
   PX.$$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  PX.guardWebGL = function (canvas, onState) {
+    if (!canvas) return { isLost: () => false };
+    let lost = false;
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      lost = true;
+      canvas.classList.add("is-gl-lost");
+      if (typeof onState === "function") onState(true);
+    }, false);
+    canvas.addEventListener("webglcontextrestored", () => {
+      lost = false;
+      canvas.classList.remove("is-gl-lost");
+      if (typeof onState === "function") onState(false);
+    }, false);
+    return { isLost: () => lost };
+  };
   PX.cfg = CFG;
   PX.C = CFG.brand.colors;
 })();

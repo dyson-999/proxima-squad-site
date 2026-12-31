@@ -246,9 +246,10 @@
       if (glReady || !canvas || !window.THREE) return;
       glReady = true;
 
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(PX.dpr(2));
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
+      renderer.setPixelRatio(PX.dpr(1.5));
       renderer.setClearColor(0x050508, 1);
+      if (PX.guardWebGL) PX.guardWebGL(canvas);
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);

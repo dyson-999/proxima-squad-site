@@ -253,12 +253,15 @@
     const barEl = PX.$("#emblemBar");
     const pctEl = PX.$("#emblemPct");
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", alpha: false });
-    renderer.setPixelRatio(PX.dpr(2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default", alpha: false });
+    renderer.setPixelRatio(PX.dpr(1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.96;
     renderer.autoClear = false;
+    const glGuard = PX.guardWebGL ? PX.guardWebGL(canvas, (lost) => {
+      if (!lost) posters.forEach((p) => { if (p) p.needsUpdate = true; });
+    }) : { isLost: () => false };
 
     const bgColor = new THREE.Color(C.stage).convertSRGBToLinear();
 
@@ -267,7 +270,7 @@
     const reelCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const posters = PX.cfg.reel.map((spec) => {
       let tex = null;
-      const pc = PX.art.poster(spec, 1600, 900, () => {
+      const pc = PX.art.poster(spec, 1280, 720, () => {
         if (tex) tex.needsUpdate = true;
       });
       tex = new THREE.CanvasTexture(pc);
@@ -818,10 +821,11 @@
         if (barEl) barEl.style.transform = `scaleX(${s2Prog.toFixed(4)})`;
         if (pctEl) pctEl.textContent = PX.pad(Math.round(s2Prog * 100), 3) + "%";
 
+        if (glGuard.isLost()) return;
         renderer.render(s2Scene, s2Cam);
       }
 
-      if (reelFade > 0.005) {
+      if (reelFade > 0.005 && !glGuard.isLost()) {
         renderer.clearDepth();
         renderer.render(reelScene, reelCam);
       }

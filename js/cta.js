@@ -58,8 +58,11 @@
 
     if (!canvas || !window.THREE) return;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(PX.dpr(2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "default" });
+    renderer.setPixelRatio(PX.dpr(1.5));
+    const ctaGuard = PX.guardWebGL ? PX.guardWebGL(canvas, (lost) => {
+      if (!lost && waveTex) waveTex.needsUpdate = true;
+    }) : { isLost: () => false };
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -327,7 +330,7 @@
       uniforms.uScroll.value = scrollP;
       uniforms.uPtr.value.set(ptr.x, ptr.y);
       uniforms.uPtrActive.value = ptr.active;
-      renderer.render(scene, camera);
+      if (!ctaGuard.isLost()) renderer.render(scene, camera);
     });
   };
 
@@ -394,11 +397,12 @@
     /* ---------- Rising 3D Brand-Colored Emblem (#footerGL) ---------- */
     const fCanvas = PX.$("#footerGL");
     if (fCanvas && window.THREE && PX.gl) {
-      const renderer = new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(PX.dpr(2));
+      const renderer = new THREE.WebGLRenderer({ canvas: fCanvas, antialias: true, alpha: true, powerPreference: "default" });
+      renderer.setPixelRatio(PX.dpr(1.5));
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 0.96;
+      const footGuard = PX.guardWebGL ? PX.guardWebGL(fCanvas) : { isLost: () => false };
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
@@ -433,7 +437,7 @@
         pivot.position.y = (rise - 1) * 2.2 - 0.18 + Math.sin(time * 1.1) * 0.05;
         pivot.rotation.y = time * 0.45 + PX.state.mouse.sx * 0.45;
         pivot.rotation.x = -0.14 - PX.state.mouse.sy * 0.18;
-        renderer.render(scene, camera);
+        if (!footGuard.isLost()) renderer.render(scene, camera);
       });
     }
 

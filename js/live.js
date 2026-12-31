@@ -96,7 +96,8 @@
       "wallpaper engine", "unity hub", "visual studio code", "code", "blender",
       "photoshop", "spotify", "discord", "riot client", "steam", "epic games launcher",
       "nvidia app", "geforce experience", "steelseries gg", "razer synapse", "icue",
-      "voicemod", "opera gx", "google chrome", "firefox", "microsoft edge"
+      "voicemod", "opera gx", "google chrome", "firefox", "microsoft edge",
+      "vroid studio", "vroid", "vtube studio", "live2d"
     ];
     const normalizeActivityGame = (raw) => {
       let s = String(raw || "").replace(/[™®©]/g, "").trim();

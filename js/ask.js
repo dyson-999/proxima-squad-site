@@ -524,7 +524,7 @@
 
       if (cardType === "games") {
         const rawGames = Array.isArray(live.topGames) ? live.topGames : [];
-        const skipApps = /^(outplayed|medal|overwolf|obs|streamlabs|wallpaper engine|unity hub|visual studio code|code|blender|photoshop|spotify|discord|riot client|steam|nvidia|geforce)/i;
+        const skipApps = /^(outplayed|medal|overwolf|obs|streamlabs|wallpaper engine|unity hub|visual studio code|code|blender|photoshop|spotify|discord|riot client|steam|nvidia|geforce|vroid|vtube studio|live2d)/i;
         const playing = rawGames.filter((g) => g && g.name && !skipApps.test(String(g.name).trim()));
         cardEl.appendChild(mkCardHead("[ SQUAD GAMES · 51+ TITLES ]", playing.length ? `${playing.length} PLAYING NOW` : "MULTI-GAME", false));
         if (playing.length) {

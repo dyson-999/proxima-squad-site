@@ -86,11 +86,12 @@
     }
 
     /* ---------- Three.js Helix Scene ---------- */
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(PX.dpr(2));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
+    renderer.setPixelRatio(PX.dpr(1.5));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
+    const glGuard = PX.guardWebGL ? PX.guardWebGL(canvas) : { isLost: () => false };
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(C.stage2).convertSRGBToLinear();
@@ -232,7 +233,7 @@
           `θ ${thetaDeg.toFixed(1).padStart(5, "0")}° · Y +${climbY.toFixed(2)} · CARD ${PX.pad(nearest + 1)} / ${PX.pad(count)}`;
       }
 
-      renderer.render(scene, camera);
+      if (!glGuard.isLost()) renderer.render(scene, camera);
     }, (vis) => {
       if (vis) {
         smoothP = PX.progress(section);
