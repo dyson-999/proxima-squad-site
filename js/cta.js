@@ -95,50 +95,58 @@
 
         void main() {
           // Exact official paper (#ECECE8) at top -> deep stage black (#09090C) at bottom
-          vec3 colPaper = vec3(0.9255, 0.9255, 0.9098);
-          vec3 colDark  = vec3(0.0353, 0.0353, 0.0471);
+          vec3 colPaper  = vec3(0.9255, 0.9255, 0.9098);
+          vec3 colDark   = vec3(0.0353, 0.0353, 0.0471);
+          vec3 colMid    = vec3(0.16, 0.16, 0.18);
           vec3 colAccent = vec3(0.9922, 0.2667, 0.2863); // #FD4449
 
-          // Quantized horizontal pixel-block grid for brutalist shear wave
-          float cols = floor(uRes.x / 18.0);
-          float rows = floor(uRes.y / 14.0);
-          vec2 cell = vec2(floor(vUv.x * cols) / max(1.0, cols), floor(vUv.y * rows) / max(1.0, rows));
+          // Crisp architectural pixel-step grid
+          float cols = max(32.0, floor(uRes.x / 20.0));
+          float rows = max(24.0, floor(uRes.y / 14.0));
+          float cx = floor(vUv.x * cols) / cols;
+          float cy = floor(vUv.y * rows) / rows;
 
-          // Animated horizontal shear offset per row (boosted smoothly by live bass + UI clicks)
-          float rowHash = hash(vec2(cell.y * 100.0, 3.7));
-          float shearAmp = 0.08 + uBass * 0.075 + uPulse * 0.055;
-          float shear = sin(cell.y * 18.0 - uTime * 1.45 + rowHash * 6.28) * shearAmp
-                      + cos(cell.y * 7.0 + uTime * 0.7) * (0.05 + uAudio * 0.045);
-          float sx = cell.x + shear + uMouse.x * 0.04;
+          // Subtle ordered horizontal micro-shift per row (clean, never torn apart)
+          float rowPhase = sin(cy * 10.0 - uTime * 0.75) * (0.018 + uBass * 0.016);
+          float sx = cx + rowPhase + uMouse.x * 0.025;
 
-          // Stepped wave boundary travelling horizontally & breathing with live audio
-          float wave = 0.48
-            + (0.14 + uBass * 0.105) * sin(sx * 7.5 + uTime * 0.85)
-            + (0.07 + uAudio * 0.065) * sin(sx * 16.0 - uTime * 1.3 + rowHash * 3.14)
-            + (0.04 + uPulse * 0.045) * (hash(vec2(floor(sx * 24.0), floor(cell.y * 32.0))) - 0.5)
-            - (uScroll - 0.5) * 0.14;
+          // Controlled sculptural stepped horizon wave (stays neatly framed behind the card)
+          float amp1 = 0.075 + uBass * 0.038;
+          float amp2 = 0.028 + uAudio * 0.024 + uPulse * 0.016;
+          float wave = 0.49
+            + amp1 * sin(sx * 6.2831 + uTime * 0.68)
+            + amp2 * sin(sx * 13.5 - uTime * 1.15)
+            - (uScroll - 0.5) * 0.08;
 
-          // Quantized staircase bands right around the frontier
-          float d = vUv.y - wave;
-          float stepBlock = step(0.0, d);
+          // Quantize wave cleanly onto discrete horizontal rows so edges stay razor-architectural
+          float qWave = floor(wave * rows + 0.5) / rows;
+          float d = cy - qWave;
+          float rowStep = 1.0 / rows;
 
-          // Secondary dithered pixel blocks flanking the seam (expands gently with audio energy)
-          float bandSharpness = max(6.5, 14.0 - uAudio * 4.5 - uPulse * 2.5);
-          float bandMask = exp(-abs(d) * bandSharpness);
-          float blockNoise = hash(vec2(floor(vUv.x * cols + floor(uTime * 3.0 * (rowHash + 0.4))), floor(vUv.y * rows)));
-          float pixelTransition = clamp(stepBlock + (blockNoise - 0.5) * bandMask * (1.15 + uAudio * 0.45), 0.0, 1.0);
-          pixelTransition = floor(pixelTransition * 4.0 + 0.5) / 4.0;
+          // Clean solid paper above, solid obsidian below, with a tight 3-row architectural terrace
+          vec3 col = d >= 0.0 ? colPaper : colDark;
 
-          vec3 col = mix(colDark, colPaper, pixelTransition);
+          // Tight ordered 2-row tonal step immediately hugging the horizon (zero random confetti)
+          float terrace = smoothstep(rowStep * 2.5, 0.0, abs(d));
+          float checker = mod(floor(vUv.x * cols) + floor(vUv.y * rows), 2.0);
+          if (abs(d) > rowStep * 0.5 && abs(d) < rowStep * 2.2) {
+            float toneMix = (d > 0.0 ? 0.14 : 0.22) * terrace * (0.65 + 0.35 * checker);
+            col = mix(col, colMid, toneMix);
+          }
 
-          // #FD4449 crimson accent pixel glints surge along the frontier on sound & PS5 click pulses
-          float glintThresh = max(0.32, 0.62 - uAudio * 0.16 - uPulse * 0.22);
-          float seamWidth = 0.022 + uAudio * 0.02 + uPulse * 0.022;
-          float seam = smoothstep(seamWidth, 0.0, abs(d)) * step(glintThresh, hash(vec2(floor(vUv.x * cols * 0.5), floor(vUv.y * rows + floor(uTime * 2.0)))));
-          col = mix(col, colAccent, seam * min(1.0, 0.72 + uPulse * 0.28));
+          // Sleek #FD4449 Proxima Red stepped audio crest riding directly on the wave horizon
+          float onCrest = 1.0 - step(rowStep * 0.6, abs(d));
+          float waveShimmer = 0.55 + 0.45 * sin(cx * 18.0 - uTime * 2.4);
+          float accentPower = (0.38 + uAudio * 0.42 + uPulse * 0.35) * (0.65 + 0.35 * waveShimmer);
+          col = mix(col, colAccent, onCrest * clamp(accentPower, 0.0, 0.96));
 
-          // Faint architectural horizontal scanline + analog film grain
-          float grain = (hash(vUv * uRes + fract(uTime) * 419.0) - 0.5) * 0.038;
+          // Secondary whisper-thin crimson echo bar 1 row below crest on strong audio / PS5 clicks
+          float echoRow = 1.0 - step(rowStep * 0.6, abs(d + rowStep));
+          float echoPower = (uAudio * 0.22 + uPulse * 0.32) * smoothstep(0.35, 0.95, waveShimmer);
+          col = mix(col, colAccent, echoRow * clamp(echoPower, 0.0, 0.55));
+
+          // Ultra-subtle film texture
+          float grain = (hash(vUv * uRes + fract(uTime) * 419.0) - 0.5) * 0.02;
           col += grain;
 
           gl_FragColor = vec4(col, 1.0);
