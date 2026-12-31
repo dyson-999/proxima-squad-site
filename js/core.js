@@ -172,8 +172,13 @@
     ctx: null,
     on: false,
     amp: 0,
+    meter: { level: 0, bass: 0, high: 0, pulse: 0, bins: new Float32Array(20) },
     _ducked: false,
     _pulse: 0,
+    _bus: null,
+    _analyser: null,
+    _freqBuf: null,
+    _timeBuf: null,
     _padBuilt: false,
     _padMaster: null,
     _padFilter: null,
@@ -189,7 +194,22 @@
   function ensureAudio() {
     if (!audio.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audio.ctx = new AC();
+      if (AC) {
+        const ac = new AC();
+        audio.ctx = ac;
+        // Shared master bus + live analyser powering audio-reactive visuals (#ctaGL, #waveCanvas)
+        const bus = ac.createGain();
+        bus.gain.value = 1;
+        const an = ac.createAnalyser();
+        an.fftSize = 256;
+        an.smoothingTimeConstant = 0.72;
+        bus.connect(an);
+        an.connect(ac.destination);
+        audio._bus = bus;
+        audio._analyser = an;
+        audio._freqBuf = new Uint8Array(an.frequencyBinCount);
+        audio._timeBuf = new Float32Array(an.fftSize);
+      }
     }
     if (audio.ctx && audio.ctx.state === "suspended") {
       audio.ctx.resume().catch(() => {});
@@ -204,7 +224,7 @@
 
     const padMaster = ac.createGain();
     padMaster.gain.setValueAtTime(0.0001, t);
-    padMaster.connect(ac.destination);
+    padMaster.connect(audio._bus || ac.destination);
 
     const padFilter = ac.createBiquadFilter();
     padFilter.type = "lowpass";
@@ -279,7 +299,7 @@
     g.gain.linearRampToValueAtTime(vol, startAt + Math.min(0.0045, dur * 0.2));
     g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(audio._bus || ac.destination);
     o.start(startAt);
     o.stop(startAt + dur + 0.015);
   }
@@ -304,7 +324,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
     src.connect(bp);
     bp.connect(g);
-    g.connect(ac.destination);
+    g.connect(audio._bus || ac.destination);
     src.start(startAt);
   }
 
@@ -466,6 +486,42 @@
         const targetVol = audio._ducked ? 0.02 : (0.145 + e * 0.135);
         audio._padMaster.gain.setTargetAtTime(targetVol, now, 0.18);
       }
+    }
+
+    // Update real-time audio reactivity meter for #ctaGL and #waveCanvas
+    const m = audio.meter;
+    if (audio.on && audio._analyser && audio._freqBuf && audio._timeBuf) {
+      audio._analyser.getByteFrequencyData(audio._freqBuf);
+      audio._analyser.getFloatTimeDomainData(audio._timeBuf);
+
+      let sumSq = 0;
+      for (let i = 0; i < audio._timeBuf.length; i++) sumSq += audio._timeBuf[i] * audio._timeBuf[i];
+      const rms = clamp(Math.sqrt(sumSq / audio._timeBuf.length) * 6.2, 0, 1);
+
+      // Bass (bins 0..5) + upper shimmer / UI chimes (bins 6..38)
+      let bSum = 0, hSum = 0;
+      for (let i = 0; i < 6; i++) bSum += audio._freqBuf[i];
+      for (let i = 6; i < 38; i++) hSum += audio._freqBuf[i];
+      const bassRaw = clamp((bSum / (6 * 255)) * 1.65 + audio._scrollEnergy * 0.35, 0, 1);
+      const highRaw = clamp((hSum / (32 * 255)) * 2.4 + audio._pulse * 0.55, 0, 1);
+
+      m.level = damp(m.level, clamp(Math.max(rms, bassRaw * 0.72, highRaw * 0.85), 0, 1), 10, dt);
+      m.bass = damp(m.bass, bassRaw, 8, dt);
+      m.high = damp(m.high, highRaw, 12, dt);
+      m.pulse = damp(m.pulse, audio._pulse, 14, dt);
+
+      // 20 smooth spectrum rows mapped cleanly across low -> high vocal/harmonic bands
+      for (let r = 0; r < 20; r++) {
+        const idx = Math.min(audio._freqBuf.length - 1, Math.floor(r * 1.6));
+        const val = clamp((audio._freqBuf[idx] / 255) * (1.25 + r * 0.08) + audio._scrollEnergy * 0.22 + audio._pulse * 0.32, 0, 1);
+        m.bins[r] = damp(m.bins[r], val, 10, dt);
+      }
+    } else {
+      m.level = damp(m.level, 0, 5, dt);
+      m.bass = damp(m.bass, 0, 5, dt);
+      m.high = damp(m.high, 0, 6, dt);
+      m.pulse = damp(m.pulse, 0, 8, dt);
+      for (let r = 0; r < 20; r++) m.bins[r] = damp(m.bins[r], 0, 5, dt);
     }
   });
 

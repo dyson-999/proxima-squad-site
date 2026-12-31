@@ -62,7 +62,10 @@
       uTime: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
       uScroll: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0, 0) }
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uAudio: { value: 0 },
+      uBass: { value: 0 },
+      uPulse: { value: 0 }
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -79,6 +82,9 @@
         uniform vec2 uRes;
         uniform float uScroll;
         uniform vec2 uMouse;
+        uniform float uAudio;
+        uniform float uBass;
+        uniform float uPulse;
         varying vec2 vUv;
 
         float hash(vec2 p) {
@@ -98,34 +104,38 @@
           float rows = floor(uRes.y / 14.0);
           vec2 cell = vec2(floor(vUv.x * cols) / max(1.0, cols), floor(vUv.y * rows) / max(1.0, rows));
 
-          // Animated horizontal shear offset per row
+          // Animated horizontal shear offset per row (boosted smoothly by live bass + UI clicks)
           float rowHash = hash(vec2(cell.y * 100.0, 3.7));
-          float shear = sin(cell.y * 18.0 - uTime * 1.45 + rowHash * 6.28) * 0.08
-                      + cos(cell.y * 7.0 + uTime * 0.7) * 0.05;
+          float shearAmp = 0.08 + uBass * 0.075 + uPulse * 0.055;
+          float shear = sin(cell.y * 18.0 - uTime * 1.45 + rowHash * 6.28) * shearAmp
+                      + cos(cell.y * 7.0 + uTime * 0.7) * (0.05 + uAudio * 0.045);
           float sx = cell.x + shear + uMouse.x * 0.04;
 
-          // Stepped wave boundary travelling horizontally
+          // Stepped wave boundary travelling horizontally & breathing with live audio
           float wave = 0.48
-            + 0.14 * sin(sx * 7.5 + uTime * 0.85)
-            + 0.07 * sin(sx * 16.0 - uTime * 1.3 + rowHash * 3.14)
-            + 0.04 * (hash(vec2(floor(sx * 24.0), floor(cell.y * 32.0))) - 0.5)
+            + (0.14 + uBass * 0.105) * sin(sx * 7.5 + uTime * 0.85)
+            + (0.07 + uAudio * 0.065) * sin(sx * 16.0 - uTime * 1.3 + rowHash * 3.14)
+            + (0.04 + uPulse * 0.045) * (hash(vec2(floor(sx * 24.0), floor(cell.y * 32.0))) - 0.5)
             - (uScroll - 0.5) * 0.14;
 
           // Quantized staircase bands right around the frontier
           float d = vUv.y - wave;
           float stepBlock = step(0.0, d);
 
-          // Secondary dithered pixel blocks flanking the seam
-          float bandMask = exp(-abs(d) * 14.0);
+          // Secondary dithered pixel blocks flanking the seam (expands gently with audio energy)
+          float bandSharpness = max(6.5, 14.0 - uAudio * 4.5 - uPulse * 2.5);
+          float bandMask = exp(-abs(d) * bandSharpness);
           float blockNoise = hash(vec2(floor(vUv.x * cols + floor(uTime * 3.0 * (rowHash + 0.4))), floor(vUv.y * rows)));
-          float pixelTransition = clamp(stepBlock + (blockNoise - 0.5) * bandMask * 1.15, 0.0, 1.0);
+          float pixelTransition = clamp(stepBlock + (blockNoise - 0.5) * bandMask * (1.15 + uAudio * 0.45), 0.0, 1.0);
           pixelTransition = floor(pixelTransition * 4.0 + 0.5) / 4.0;
 
           vec3 col = mix(colDark, colPaper, pixelTransition);
 
-          // Subtle #FD4449 accent seam glint along sharp pixel edge
-          float seam = smoothstep(0.022, 0.0, abs(d)) * step(0.62, hash(vec2(floor(vUv.x * cols * 0.5), floor(vUv.y * rows + floor(uTime * 2.0)))));
-          col = mix(col, colAccent, seam * 0.72);
+          // #FD4449 crimson accent pixel glints surge along the frontier on sound & PS5 click pulses
+          float glintThresh = max(0.32, 0.62 - uAudio * 0.16 - uPulse * 0.22);
+          float seamWidth = 0.022 + uAudio * 0.02 + uPulse * 0.022;
+          float seam = smoothstep(seamWidth, 0.0, abs(d)) * step(glintThresh, hash(vec2(floor(vUv.x * cols * 0.5), floor(vUv.y * rows + floor(uTime * 2.0)))));
+          col = mix(col, colAccent, seam * min(1.0, 0.72 + uPulse * 0.28));
 
           // Faint architectural horizontal scanline + analog film grain
           float grain = (hash(vUv * uRes + fract(uTime) * 419.0) - 0.5) * 0.038;
@@ -145,12 +155,19 @@
     resize();
     PX.onResize(resize);
 
-    PX.addTicker(section, (time) => {
+    let wavePhase = 0;
+    PX.addTicker(section, (time, dt) => {
       const r = section.getBoundingClientRect();
       const scrollP = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
-      uniforms.uTime.value = time;
+      const m = PX.audio && PX.audio.meter ? PX.audio.meter : { level: 0, bass: 0, pulse: 0 };
+      // Smoothly accelerate wave drift slightly when audio swells, never jumping backwards
+      wavePhase += dt * (1.0 + m.level * 1.15 + m.pulse * 0.85);
+      uniforms.uTime.value = wavePhase;
       uniforms.uScroll.value = scrollP;
       uniforms.uMouse.value.set(PX.state.mouse.sx, PX.state.mouse.sy);
+      uniforms.uAudio.value = m.level;
+      uniforms.uBass.value = m.bass;
+      uniforms.uPulse.value = m.pulse;
       renderer.render(scene, camera);
     });
   };
@@ -256,19 +273,24 @@
       });
     }
 
-    /* ---------- Animated Wavy-Contour Wireframe Card (#waveCanvas) ---------- */
+    /* ---------- Audio-Reactive Wavy-Contour Wireframe Card (#waveCanvas) ---------- */
     const waveCard = PX.$("#waveCard");
     const waveCanvas = PX.$("#waveCanvas");
     if (waveCard && waveCanvas) {
       const wCtx = waveCanvas.getContext("2d");
-      let hoverAmp = 0, isHover = false;
-      waveCard.addEventListener("pointerenter", () => { isHover = true; });
+      let hoverAmp = 0, isHover = false, contourPhase = 0;
+      waveCard.addEventListener("pointerenter", () => {
+        isHover = true;
+        if (PX.audio && PX.audio.hover) PX.audio.hover();
+      });
       waveCard.addEventListener("pointerleave", () => { isHover = false; });
       waveCard.addEventListener("click", () => PX.openPassModal && PX.openPassModal());
 
       PX.addTicker(footer, (time, dt) => {
         const { d, cw, ch } = PX.fitCanvas(waveCanvas, 2);
         hoverAmp = damp(hoverAmp, isHover ? 1 : 0, 6, dt);
+        const m = PX.audio && PX.audio.meter ? PX.audio.meter : { level: 0, bass: 0, high: 0, pulse: 0, bins: null };
+        contourPhase += dt * (1.0 + hoverAmp * 1.1 + m.level * 1.6 + m.pulse * 0.9);
 
         wCtx.save();
         wCtx.scale(d, d);
@@ -276,27 +298,41 @@
         wCtx.fillRect(0, 0, cw, ch);
 
         const rows = 20, cols = 42;
-        const speed = 1.0 + hoverAmp * 1.2;
         for (let r = 0; r < rows; r++) {
           const v = r / (rows - 1);
           const yBase = ch * (0.14 + v * 0.68);
+          const band = m.bins ? m.bins[r] : m.level;
+          const isAccent = r === 7 || r === 8;
+          const rowBoost = band * (isAccent ? 22 : 13) + m.pulse * (isAccent ? 12 : 6);
+
           wCtx.beginPath();
           for (let c = 0; c <= cols; c++) {
             const u = c / cols;
             const x = u * cw;
             const env = Math.sin(u * Math.PI);
             const wave =
-              Math.sin(u * 8.5 + time * speed + v * 3.2) * (10 + hoverAmp * 10) * env +
-              Math.cos(u * 14.0 - time * 0.7 * speed + v * 5.0) * (5 + hoverAmp * 5) * env;
+              Math.sin(u * 8.5 + contourPhase + v * 3.2) * (10 + hoverAmp * 9 + rowBoost) * env +
+              Math.cos(u * 14.0 - contourPhase * 0.72 + v * 5.0) * (5 + hoverAmp * 5 + m.high * 9 + m.pulse * 5) * env;
             const y = yBase + wave;
             if (c === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
           }
-          const isAccent = r === 7 || r === 8;
-          wCtx.strokeStyle = isAccent
-            ? `rgba(253, 68, 73, ${(0.55 + hoverAmp * 0.4).toFixed(2)})`
-            : `rgba(236, 236, 232, ${(0.1 + v * 0.16).toFixed(2)})`;
-          wCtx.lineWidth = isAccent ? 1.5 : 0.9;
+
+          if (isAccent) {
+            const alpha = Math.min(1, 0.55 + hoverAmp * 0.35 + m.level * 0.42 + m.pulse * 0.25);
+            wCtx.strokeStyle = `rgba(253, 68, 73, ${alpha.toFixed(2)})`;
+            wCtx.lineWidth = 1.5 + m.level * 0.9 + m.pulse * 0.6;
+            if (m.level > 0.08 || m.pulse > 0.1) {
+              wCtx.shadowColor = "rgba(253, 68, 73, 0.75)";
+              wCtx.shadowBlur = 6 + m.level * 12 + m.pulse * 8;
+            }
+          } else {
+            const alpha = Math.min(0.65, 0.1 + v * 0.16 + band * 0.26 + m.pulse * 0.12);
+            wCtx.strokeStyle = `rgba(236, 236, 232, ${alpha.toFixed(2)})`;
+            wCtx.lineWidth = 0.9 + band * 0.45;
+            wCtx.shadowBlur = 0;
+          }
           wCtx.stroke();
+          wCtx.shadowBlur = 0;
         }
 
         // Subtle dark gradient scrim at bottom so card typography reads cleanly
