@@ -284,7 +284,7 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
    --------------------------------------------------------------------- */
 .s-intro {
   position: relative; z-index: 1; height: 640vh;
-  background: var(--stage) url("../assets/reel/reel-01-camp.jpg") center / cover fixed no-repeat;
+  background: var(--stage) url("../assets/brand/lead-proxima-squad.jpg") center / cover fixed no-repeat;
 }
 .intro__grid { display: none !important; }
 .intro__stage1 { position: absolute; inset: 0; will-change: opacity, transform; }
@@ -1031,7 +1031,7 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 /* ---------------------------------------------------------------------
    08 CTA SHADER + FOOTER
    --------------------------------------------------------------------- */
-.s-cta { position: relative; height: 150vh; background: var(--paper); color: var(--ink); }
+.s-cta { position: relative; height: 150vh; background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 54%, var(--stage) 54.6%, var(--stage) 100%); color: var(--ink); }
 .cta__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cta__card-wrap { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-58%); display: flex; justify-content: center; padding: 0 var(--pad); z-index: 2; }
 .cta__card { position: relative; width: min(660px, 100%); padding: 40px 44px 46px; background: var(--paper); color: var(--ink); border: 1px solid rgba(26, 26, 26, .2); }
