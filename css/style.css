@@ -1835,6 +1835,12 @@ body.modal-open .ask-fab {
   background: rgba(253, 68, 73, .12);
 }
 
+.ask-lookup[hidden],
+.ask-prompts[hidden],
+.ask-card[hidden],
+.ask-replay[hidden],
+.ask-bar__btn[hidden] { display: none !important; }
+
 @media (max-width: 860px) {
   .ask-grid { grid-template-columns: 1fr; overflow-y: auto; }
   .ask-stage { border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .12); overflow-y: visible; }
