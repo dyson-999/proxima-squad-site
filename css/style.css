@@ -215,16 +215,56 @@ body.menu-open .menu-trigger__bars i:last-child { transform: translateY(-2.5px) 
   list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--col);
   counter-reset: mi;
 }
-.menu__links li { border-bottom: 1px solid rgba(255, 255, 255, .12); overflow: hidden; }
+.menu__links li { position: relative; border-bottom: 1px solid rgba(255, 255, 255, .12); overflow: hidden; }
+.menu__links li::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(253, 68, 73, .11), rgba(253, 68, 73, 0) 68%);
+  opacity: 0; transition: opacity .32s var(--ease-out) 0ms; pointer-events: none;
+}
+.menu__links li::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform .42s var(--ease-out) 0ms; pointer-events: none;
+}
+.menu__links li:hover::before,
+.menu__links li:focus-within::before { opacity: 1; }
+.menu__links li:hover::after,
+.menu__links li:focus-within::after { transform: scaleX(1); }
 .menu__links a {
-  display: flex; align-items: baseline; gap: 18px; padding: 1.2vh 0;
+  position: relative; display: flex; align-items: baseline; gap: 18px; padding: 1.2vh 0;
   font-size: clamp(36px, 5.2vw, 92px); font-weight: 300; letter-spacing: -0.045em; line-height: 1.02;
-  transform: translateY(105%); transition: transform .78s var(--ease-out), color .2s;
+  transform: translateY(105%);
+  transition: transform .78s var(--ease-out) var(--m-delay, 0ms), color .24s var(--ease-out) 0ms, opacity .24s ease 0ms;
+}
+.menu__links a span {
+  display: inline-block;
+  transition: transform .38s var(--ease-out) 0ms, color .24s var(--ease-out) 0ms;
+}
+.menu__links a::after {
+  content: "→"; margin-left: auto; padding-right: 4px; align-self: center;
+  font-family: var(--mono); font-size: clamp(16px, 1.7vw, 26px); font-weight: 400;
+  color: var(--accent); opacity: 0; transform: translate3d(-14px, 0, 0);
+  transition: transform .38s var(--ease-out) 0ms, opacity .26s var(--ease-out) 0ms;
+  pointer-events: none;
 }
 .menu.is-open .menu__links a { transform: translateY(0); }
-.menu.is-closing .menu__links a { transform: translateY(105%); transition-duration: .28s; }
-.menu__links a small { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--accent); transform: translateY(-1.6em); }
-.menu__links a:hover { color: var(--accent); }
+.menu.is-closing .menu__links a {
+  transition: transform .28s var(--ease-out) 0ms, color .2s ease 0ms, opacity .2s ease 0ms;
+}
+.menu__links a small {
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--accent);
+  transform: translateY(-1.6em);
+  transition: transform .36s var(--ease-out) 0ms, color .22s ease 0ms;
+}
+.menu__links:has(a:hover, a:focus-visible) a:not(:hover):not(:focus-visible) { opacity: .38; }
+.menu__links a:hover,
+.menu__links a:focus-visible { opacity: 1; color: var(--accent); }
+.menu__links a:hover span,
+.menu__links a:focus-visible span { transform: translate3d(18px, 0, 0); }
+.menu__links a:hover small,
+.menu__links a:focus-visible small { color: #FFFFFF; transform: translate3d(6px, -1.6em, 0); }
+.menu__links a:hover::after,
+.menu__links a:focus-visible::after { opacity: 1; transform: translate3d(0, 0, 0); }
 .menu__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
 .menu__utils { display: flex; gap: 10px; flex-wrap: wrap; }
 .menu__utils .btn { --line: rgba(255, 255, 255, .26); }
