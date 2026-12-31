@@ -94,7 +94,7 @@ window.PROXIMA_CONFIG = {
     { code: "LBR",  label: "Liar's Bar",           image: "assets/wall/w18.jpg", fit: "cover" },
     { code: "NUC",  label: "Nuclear Nightmare",    image: "assets/wall/w19.jpg", fit: "cover" },
     { code: "OTH",  label: "Over The Hill",        image: "assets/wall/w20.jpg", fit: "cover" },
-    { code: "PRG",  label: "Pragmata",             image: "assets/wall/w21.jpg", fit: "cover" },
+    { code: "ACS",  label: "AC Shadows",           image: "assets/wall/w21.jpg?v=2", fit: "cover" },
     { code: "RVY",  label: "RV There Yet",         image: "assets/wall/w22.jpg", fit: "cover" },
     { code: "ACU",  label: "AC Unity",             image: "assets/wall/w23.jpg", fit: "cover" },
     { code: "AOT",  label: "Attack on Titan",      image: "assets/wall/w24.jpg", fit: "cover" },
