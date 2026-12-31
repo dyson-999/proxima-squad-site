@@ -375,12 +375,16 @@
             col = mix(col, colP, uPortalMix);
           }
 
-          // Analog film grain + subtle vignette (disabled on Lead Proxima Squad hero portal so left side stays bright)
-          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.045 * (1.0 - uPortalMix * 0.85);
-          float vig = mix(1.0 - smoothstep(0.55, 1.35, length((vUv - 0.5) * vec2(1.15, 1.0))), 1.0, uPortalMix);
-          col = col * (0.90 + 0.10 * vig) + grain;
+          // Subtle vignette in linear space, then exact Linear -> sRGB encoding so dark reels stay vibrant & true-to-original
+          float vig = mix(1.0 - smoothstep(0.60, 1.38, length((vUv - 0.5) * vec2(1.15, 1.0))), 1.0, uPortalMix);
+          col = max(col * (0.94 + 0.06 * vig), vec3(0.0));
 
           gl_FragColor = vec4(col, uFade);
+          #include <encodings_fragment>
+
+          // Fine analog film grain applied in sRGB space so dark shadows stay crisp without static wash
+          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.026 * (1.0 - uPortalMix * 0.85);
+          gl_FragColor.rgb = clamp(gl_FragColor.rgb + grain, 0.0, 1.0);
         }
       `
     });
@@ -529,7 +533,8 @@
           vec3 colFull = texture2D(uFullTex, coverUv(vUv)).rgb;
           vec3 colCard = texture2D(uCardTex, vUv).rgb;
           vec3 col = mix(colFull, colCard, uFrameMix);
-          gl_FragColor = vec4(col, 1.0);
+          gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+          #include <encodings_fragment>
         }
       `
     });
