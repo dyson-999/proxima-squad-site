@@ -157,7 +157,7 @@
       const a = document.createElement("a");
       a.href = "#" + n.id;
       a.innerHTML = `<small>${PX.pad(i + 1)}</small><span>${n.label}</span>`;
-      a.style.transitionDelay = `${360 + i * 42}ms`;
+      a.style.setProperty("--m-delay", `${360 + i * 42}ms`);
       a.addEventListener("click", (e) => {
         e.preventDefault();
         closeMenu();
@@ -200,7 +200,7 @@
       col.style.transitionDelay = `${i * 38}ms`;
     });
     PX.$$(".menu__links a", menu).forEach((a, i) => {
-      a.style.transitionDelay = `${340 + i * 40}ms`;
+      a.style.setProperty("--m-delay", `${340 + i * 40}ms`);
     });
     menu.classList.remove("is-closing");
     menu.classList.add("is-open");
@@ -217,7 +217,7 @@
     if (closeTimer) clearTimeout(closeTimer);
     // Reverse stagger: links tuck away first, then vertical shutters retract bottom-to-top right-to-left
     PX.$$(".menu__links a", menu).forEach((a) => {
-      a.style.transitionDelay = "0ms";
+      a.style.setProperty("--m-delay", "0ms");
     });
     shutters.forEach((col, i) => {
       col.style.transitionDelay = `${110 + (shutters.length - 1 - i) * 34}ms`;
