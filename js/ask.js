@@ -912,7 +912,8 @@
         modal.setAttribute("aria-hidden", "false");
       }
       if (!waveRaf) waveRaf = requestAnimationFrame(tickWave);
-      PX.audio.blip(980, 0.055, 0.04);
+      if (PX.audio.menu) PX.audio.menu(true);
+      else PX.audio.blip(980, 0.055, 0.04);
 
       if (o.promptId) {
         for (const tabKey of Object.keys(TABS)) {

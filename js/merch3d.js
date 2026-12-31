@@ -84,7 +84,10 @@
         quickFlipBtn.classList.toggle("is-active", showingBack);
         quickFlipBtn.setAttribute("aria-pressed", String(showingBack));
       }
-      if (!silent) PX.audio.blip(showingBack ? 940 : 760, 0.045, 0.03);
+      if (!silent) {
+        if (PX.audio.menu) PX.audio.menu(showingBack);
+        else PX.audio.blip(showingBack ? 940 : 760, 0.045, 0.03);
+      }
     }
 
     function setLoupe(on, silent) {

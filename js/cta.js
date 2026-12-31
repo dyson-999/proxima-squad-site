@@ -581,7 +581,8 @@
         renderMatches(data.matches || []);
         const extra = (data.matches && data.matches.length > 1) ? ` (${data.matches.length} matches, pick yours below)` : "";
         setStatus(`✓ Verified ${data.member.callsign} (${data.member.handle})${extra}`, "ok");
-        PX.audio.blip(1320, 0.07, 0.04);
+        if (PX.audio.ready) PX.audio.ready();
+        else PX.audio.blip(1320, 0.07, 0.04);
       } catch (_) {
         setStatus("Verification offline. Check your connection or try again shortly.", "err");
       } finally {
@@ -623,7 +624,8 @@
         link.download = `proxima-squad-pass-${slug}.png`;
         link.href = passCanvas.toDataURL("image/png");
         link.click();
-        PX.audio.blip(1480, 0.08, 0.045);
+        if (PX.audio.ready) PX.audio.ready();
+        else PX.audio.blip(1480, 0.08, 0.045);
       });
     }
 
@@ -633,7 +635,8 @@
       redrawPass();
       if (PX.openModal && passModal) PX.openModal(passModal);
       if (pfLookup && !verifiedMember) setTimeout(() => pfLookup.focus(), 120);
-      PX.audio.blip(1040, 0.05, 0.04);
+      if (PX.audio.menu) PX.audio.menu(true);
+      else PX.audio.blip(1040, 0.05, 0.04);
     };
 
     /* ---------- Auto-Verify Scanned QR Serial (?pass=PRX-XXXX-XXXX) ---------- */

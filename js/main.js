@@ -204,7 +204,8 @@
     document.body.classList.add("menu-open");
     if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "true");
     if (menuLabel) menuLabel.textContent = "Close";
-    PX.audio.blip(780, 0.06, 0.035);
+    if (PX.audio.menu) PX.audio.menu(true);
+    else PX.audio.blip(780, 0.06, 0.035);
   }
   function closeMenu() {
     if (!isMenuOpen || !menu) return;
@@ -223,7 +224,8 @@
     document.body.classList.remove("menu-open");
     if (menuOpenBtn) menuOpenBtn.setAttribute("aria-expanded", "false");
     if (menuLabel) menuLabel.textContent = "Menu";
-    PX.audio.blip(520, 0.05, 0.03);
+    if (PX.audio.menu) PX.audio.menu(false);
+    else PX.audio.blip(520, 0.05, 0.03);
     closeTimer = setTimeout(() => menu.classList.remove("is-closing"), 1120);
   }
   if (menuOpenBtn) {

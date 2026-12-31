@@ -167,9 +167,25 @@
     return { w, h, d, cw: r.width, ch: r.height };
   };
 
-  /* ---------------- Pure Tactile Studio UI Audio (Zero Background Noise) ---------------- */
-  const audio = { ctx: null, on: false, amp: 0, _pulse: 0 };
+  /* ---------------- Deep Space Velvet Pad (Scroll-Synced) + PS5 Lobby UI Audio ---------------- */
+  const audio = {
+    ctx: null,
+    on: false,
+    amp: 0,
+    _ducked: false,
+    _pulse: 0,
+    _padBuilt: false,
+    _padMaster: null,
+    _padFilter: null,
+    _shimmerGain: null,
+    _scrollEnergy: 0,
+    _wheelImpulse: 0,
+    _lastScrollY: window.scrollY || 0,
+    _lastHoverAt: 0,
+    _lastTouchY: null
+  };
   PX.audio = audio;
+
   function ensureAudio() {
     if (!audio.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -180,42 +196,277 @@
     }
     return audio.ctx;
   }
+
+  function buildVelvetPad(ac) {
+    if (audio._padBuilt || !ac) return;
+    audio._padBuilt = true;
+    const t = ac.currentTime;
+
+    const padMaster = ac.createGain();
+    padMaster.gain.setValueAtTime(0.0001, t);
+    padMaster.connect(ac.destination);
+
+    const padFilter = ac.createBiquadFilter();
+    padFilter.type = "lowpass";
+    padFilter.frequency.setValueAtTime(260, t);
+    padFilter.Q.value = 0.65;
+    padFilter.connect(padMaster);
+
+    // Pure-sine & soft-triangle cosmic chord (D2, A2, D3, F#3, A3) — zero sawtooth, zero static
+    const baseVoices = [
+      [73.42, "sine", 0.30, 0.065],
+      [110.0, "sine", 0.19, 0.092],
+      [146.83, "sine", 0.13, 0.118],
+      [185.0, "sine", 0.075, 0.145],
+      [220.0, "triangle", 0.036, 0.082]
+    ];
+    baseVoices.forEach(([freq, type, vol, lfoHz]) => {
+      const osc = ac.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(vol, t);
+
+      const lfo = ac.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(lfoHz, t);
+      const lfoG = ac.createGain();
+      lfoG.gain.setValueAtTime(vol * 0.30, t);
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+
+      osc.connect(g);
+      g.connect(padFilter);
+      osc.start(t);
+      lfo.start(t);
+    });
+
+    // Dedicated upper cosmic shimmer voices (D4 & E4) that blossom gently as you scroll
+    const shimmerGain = ac.createGain();
+    shimmerGain.gain.setValueAtTime(0.008, t);
+    shimmerGain.connect(padFilter);
+    [[293.66, 0.55], [329.63, 0.32], [440.0, 0.16]].forEach(([freq, ratio], idx) => {
+      const osc = ac.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(ratio, t);
+      const lfo = ac.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(0.11 + idx * 0.04, t);
+      const lfoG = ac.createGain();
+      lfoG.gain.setValueAtTime(ratio * 0.25, t);
+      lfo.connect(lfoG);
+      lfoG.connect(g.gain);
+      osc.connect(g);
+      g.connect(shimmerGain);
+      osc.start(t);
+      lfo.start(t);
+    });
+
+    audio._padMaster = padMaster;
+    audio._padFilter = padFilter;
+    audio._shimmerGain = shimmerGain;
+  }
+
+  function ps5Tone(ac, type, f1, f2, dur, vol, startAt) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, startAt);
+    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(f2, startAt + dur);
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.linearRampToValueAtTime(vol, startAt + Math.min(0.0045, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(startAt);
+    o.stop(startAt + dur + 0.015);
+  }
+
+  function ps5AirSweep(ac, dur, f1, f2, vol, startAt) {
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
+    }
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const bp = ac.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(f1, startAt);
+    bp.frequency.exponentialRampToValueAtTime(f2, startAt + dur);
+    bp.Q.value = 1.0;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.linearRampToValueAtTime(vol, startAt + dur * 0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ac.destination);
+    src.start(startAt);
+  }
+
   audio.toggle = function () {
-    ensureAudio();
+    const ac = ensureAudio();
+    if (ac && !audio._padBuilt) buildVelvetPad(ac);
     audio.on = !audio.on;
+    if (ac && audio._padMaster) {
+      const t = ac.currentTime;
+      audio._padMaster.gain.cancelScheduledValues(t);
+      const target = audio.on ? (audio._ducked ? 0.022 : 0.16) : 0.0001;
+      audio._padMaster.gain.setTargetAtTime(target, t, 0.42);
+    }
     audio._pulse = audio.on ? 1 : 0;
     return audio.on;
   };
-  audio.duck = function () {
-    // No background drone to duck; kept for callers (duel, ask, audio preview decks)
+
+  audio.duck = function (isDucked) {
+    audio._ducked = !!isDucked;
+    if (!audio.on || !audio.ctx || !audio._padMaster) return;
+    const t = audio.ctx.currentTime;
+    audio._padMaster.gain.cancelScheduledValues(t);
+    audio._padMaster.gain.setTargetAtTime(audio._ducked ? 0.02 : 0.16, t, 0.25);
   };
-  audio.blip = function (freq = 820, len = 0.042, vol = 0.048) {
+
+  /* PS5 Next-Gen Lobby UI SFX Suite */
+  audio.hover = function () {
+    if (!audio.on) return;
+    const now = performance.now();
+    if (now - audio._lastHoverAt < 52) return;
+    audio._lastHoverAt = now;
+    const ac = ensureAudio();
+    if (!ac) return;
+    ps5Tone(ac, "sine", 980, 720, 0.028, 0.028, ac.currentTime);
+    audio._pulse = Math.max(audio._pulse, 0.35);
+  };
+
+  audio.click = function (pitchMul) {
     if (!audio.on) return;
     const ac = ensureAudio();
     if (!ac) return;
     const t = ac.currentTime;
-    const f0 = clamp(freq * 0.72, 260, 1150);
-    const dur = clamp(len, 0.028, 0.075);
-    const peak = clamp(vol * 1.15, 0.015, 0.065);
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(f0, t);
-    o.frequency.exponentialRampToValueAtTime(f0 * 0.48, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.008);
-    o.connect(g);
-    g.connect(ac.destination);
-    o.start(t);
-    o.stop(t + dur + 0.016);
+    const mul = clamp(pitchMul || 1, 0.72, 1.35);
+    ps5Tone(ac, "sine", 195 * mul, 72 * mul, 0.072, 0.125, t);
+    ps5Tone(ac, "sine", 880 * mul, 660 * mul, 0.052, 0.044, t);
     audio._pulse = 1;
   };
-  /* Subtle living topbar wave indicator when UI sound is active, pulsing gently on each click */
+
+  audio.menu = function (opening) {
+    if (!audio.on) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const isOpen = opening !== false;
+    if (isOpen) {
+      ps5Tone(ac, "sine", 260, 520, 0.17, 0.05, t);
+      ps5Tone(ac, "sine", 390, 780, 0.19, 0.03, t + 0.02);
+      ps5AirSweep(ac, 0.15, 1150, 2200, 0.026, t);
+    } else {
+      ps5Tone(ac, "sine", 480, 230, 0.15, 0.046, t);
+      ps5Tone(ac, "sine", 720, 340, 0.16, 0.024, t + 0.015);
+      ps5AirSweep(ac, 0.13, 1900, 950, 0.022, t);
+    }
+    audio._pulse = 1;
+  };
+
+  audio.ready = function () {
+    if (!audio.on) return;
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t = ac.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      ps5Tone(ac, "sine", f, f, 0.34, 0.052 - i * 0.005, t + i * 0.045);
+    });
+    audio._pulse = 1;
+  };
+
+  /* Backward-compatible blip() -> maps cleanly to PS5 sub-bass + glass tap */
+  audio.blip = function (freq = 880, len = 0.05, vol = 0.04) {
+    if (!audio.on) return;
+    if (len <= 0.03 && vol <= 0.02) {
+      audio.hover();
+      return;
+    }
+    const mul = clamp(freq / 920, 0.76, 1.32);
+    audio.click(mul);
+  };
+
+  /* Capture direct mouse wheel & touchpad/mobile touch impulses for instant scroll sync */
+  window.addEventListener("wheel", (e) => {
+    const mag = Math.min(1, Math.abs(e.deltaY || 0) / 140);
+    if (mag > 0.01) audio._wheelImpulse = Math.min(1, Math.max(audio._wheelImpulse, mag));
+  }, { passive: true });
+
+  window.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches[0]) audio._lastTouchY = e.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) {
+      const y = e.touches[0].clientY;
+      if (audio._lastTouchY !== null) {
+        const mag = Math.min(1, Math.abs(y - audio._lastTouchY) / 36);
+        if (mag > 0.01) audio._wheelImpulse = Math.min(1, Math.max(audio._wheelImpulse, mag));
+      }
+      audio._lastTouchY = y;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchend", () => { audio._lastTouchY = null; }, { passive: true });
+
+  /* Delegated PS5 crystalline hover ticks on interactive UI buttons & links */
+  const HOVER_SEL = ".btn, .topbar__nav a, .menu__links a, .tiers button, .merch__sizes button, .merch__views button, .ask-prompt-btn, .ask-tabs button, .ask-member-btn, .duel-modes button, .duel-chip, .bot-deck__btn, .ask-fab";
+  let lastHoverTarget = null;
+  document.addEventListener("pointerover", (e) => {
+    if (!audio.on || e.pointerType === "touch") return;
+    const hit = e.target && e.target.closest ? e.target.closest(HOVER_SEL) : null;
+    if (hit && hit !== lastHoverTarget) {
+      lastHoverTarget = hit;
+      audio.hover();
+    } else if (!hit) {
+      lastHoverTarget = null;
+    }
+  }, { passive: true });
+
+  /* Frame-by-frame scroll-velocity & scroll-depth sync for the Deep Space Velvet Pad */
   PX.addTicker(null, (t, dt) => {
-    audio._pulse = damp(audio._pulse, 0, 8, dt);
-    const targetAmp = audio.on ? (0.45 + audio._pulse * 0.55) : 0;
+    const sy = window.scrollY || window.pageYOffset || 0;
+    const scrollPxPerSec = Math.abs(sy - audio._lastScrollY) / Math.max(0.008, dt);
+    audio._lastScrollY = sy;
+
+    const velEnergy = clamp(scrollPxPerSec / 1450, 0, 1);
+    const combined = Math.max(velEnergy, audio._wheelImpulse);
+    audio._wheelImpulse = damp(audio._wheelImpulse, 0, 7.5, dt);
+    audio._scrollEnergy = damp(audio._scrollEnergy, combined, combined > audio._scrollEnergy ? 9 : 2.8, dt);
+    audio._pulse = damp(audio._pulse, 0, 7.5, dt);
+
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const scrollPct = clamp(sy / maxScroll, 0, 1);
+
+    // Topbar sine wave breathes calmly when active and swells smoothly with scroll speed + clicks
+    const targetAmp = audio.on ? clamp(0.38 + audio._scrollEnergy * 0.56 + audio._pulse * 0.45, 0, 1.25) : 0;
     audio.amp = damp(audio.amp, targetAmp, 6, dt);
+
+    if (audio.on && audio.ctx && audio._padBuilt) {
+      const now = audio.ctx.currentTime;
+      const e = audio._scrollEnergy;
+      // Gentle cosmic harmonic opening as you scroll (mouse wheel, touchpad, or touch)
+      const baseCutoff = 235 + scrollPct * 115;
+      const targetCutoff = baseCutoff + e * 680;
+      if (audio._padFilter) {
+        audio._padFilter.frequency.setTargetAtTime(targetCutoff, now, 0.14);
+      }
+      if (audio._shimmerGain) {
+        const targetShimmer = audio._ducked ? 0.002 : (0.008 + scrollPct * 0.018 + e * 0.115);
+        audio._shimmerGain.gain.setTargetAtTime(targetShimmer, now, 0.16);
+      }
+      if (audio._padMaster) {
+        const targetVol = audio._ducked ? 0.02 : (0.145 + e * 0.135);
+        audio._padMaster.gain.setTargetAtTime(targetVol, now, 0.18);
+      }
+    }
   });
 
   /* ---------------- misc ---------------- */

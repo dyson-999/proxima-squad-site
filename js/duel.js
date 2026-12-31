@@ -966,7 +966,8 @@
       link.download = `proxima-high-noon-${ms}ms.png`;
       link.href = c.toDataURL("image/png");
       link.click();
-      PX.audio.blip(1460, 0.08, 0.045);
+      if (PX.audio.ready) PX.audio.ready();
+      else PX.audio.blip(1460, 0.08, 0.045);
     }
 
     if (cardBtn) {
@@ -1104,7 +1105,8 @@
       if (PX.audio && PX.audio.duck) PX.audio.duck(true);
       preloadRealSfx();
       startBgm(0.28);
-      PX.audio.blip(980, 0.055, 0.04);
+      if (PX.audio.menu) PX.audio.menu(true);
+      else PX.audio.blip(980, 0.055, 0.04);
     }
 
     function cleanupDuel() {
