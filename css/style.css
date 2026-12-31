@@ -1047,10 +1047,13 @@ body.is-ready .intro__h1 .line:nth-child(4) > span { transition-delay: .24s; }
 .footer__particles-bar span:first-child { color: var(--accent); }
 .footer__particles canvas {
   width: 100%;
-  height: clamp(128px, 14.5vw, 220px);
+  height: clamp(148px, 16.5vw, 240px);
   display: block;
-  cursor: crosshair;
+  cursor: none;
   touch-action: pan-y;
+}
+@media (hover: none) {
+  .footer__particles canvas { cursor: default; }
 }
 @media (max-width: 680px) {
   .footer__particles canvas { height: clamp(165px, 44vw, 240px); }
