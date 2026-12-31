@@ -499,6 +499,200 @@
       });
     }
 
+    /* ---------- Footer Interactive Particle Wordmark (Exact Back-of-Tee Font) ---------- */
+    const pCanvas = PX.$("#particleWordmark");
+    if (pCanvas) {
+      const pCtx = pCanvas.getContext("2d");
+      const img1 = new Image();
+      const img2 = new Image();
+      img1.src = "assets/merch/proxima-squad-1line.png";
+      img2.src = "assets/merch/proxima-squad-2line.png";
+
+      let particles = [];
+      let lastLayoutKey = "";
+      const ptr = { x: -9999, y: -9999, px: -9999, py: -9999, vx: 0, vy: 0, active: false };
+
+      function buildParticles(cw, ch) {
+        const useTwoLine = cw < 680;
+        const srcImg = useTwoLine ? img2 : img1;
+        if (!srcImg.complete || !srcImg.naturalWidth) return;
+
+        const key = `${Math.round(cw)}x${Math.round(ch)}:${useTwoLine ? 2 : 1}`;
+        if (key === lastLayoutKey && particles.length) return;
+        lastLayoutKey = key;
+
+        // Fit exact back-of-tee PNG cleanly inside canvas with generous padding
+        const padX = Math.max(12, cw * 0.02);
+        const padY = Math.max(14, ch * 0.12);
+        const availW = Math.max(40, cw - padX * 2);
+        const availH = Math.max(30, ch - padY * 2);
+        const aspect = srcImg.naturalWidth / srcImg.naturalHeight;
+        let drawW = availW;
+        let drawH = drawW / aspect;
+        if (drawH > availH) {
+          drawH = availH;
+          drawW = drawH * aspect;
+        }
+        const ox = (cw - drawW) * 0.5;
+        const oy = (ch - drawH) * 0.5;
+
+        // Rasterize exact back-of-tee font onto offscreen canvas to sample true letter pixels
+        const off = document.createElement("canvas");
+        const sw = Math.max(80, Math.round(cw));
+        const sh = Math.max(40, Math.round(ch));
+        off.width = sw;
+        off.height = sh;
+        const octx = off.getContext("2d", { willReadFrequently: true });
+        octx.clearRect(0, 0, sw, sh);
+        octx.drawImage(srcImg, ox, oy, drawW, drawH);
+        const data = octx.getImageData(0, 0, sw, sh).data;
+
+        // Count filled pixels to target ~3,000 crisp particles on desktop (~1,800 on mobile)
+        let opaqueCount = 0;
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] > 110) opaqueCount++;
+        }
+        const target = cw < 680 ? 1750 : 3000;
+        const step = Math.max(2, Math.round(Math.sqrt(Math.max(1, opaqueCount) / target)));
+
+        const next = [];
+        for (let y = 0; y < sh; y += step) {
+          for (let x = 0; x < sw; x += step) {
+            const a = data[(y * sw + x) * 4 + 3];
+            if (a > 115) {
+              const jx = (Math.random() - 0.5) * step * 0.45;
+              const jy = (Math.random() - 0.5) * step * 0.45;
+              const hx = x + jx;
+              const hy = y + jy;
+              next.push({
+                hx, hy,
+                x: hx + (Math.random() - 0.5) * 28,
+                y: hy + (Math.random() - 0.5) * 28,
+                vx: 0, vy: 0,
+                sz: Math.max(1.35, step * 0.52) * (0.86 + Math.random() * 0.28),
+                ph: Math.random() * Math.PI * 2,
+                hot: Math.random() < 0.14 ? 1 : 0
+              });
+            }
+          }
+        }
+        particles = next;
+      }
+
+      function onImgLoad() {
+        const r = pCanvas.getBoundingClientRect();
+        if (r.width > 10 && r.height > 10) buildParticles(r.width, r.height);
+      }
+      img1.addEventListener("load", onImgLoad);
+      img2.addEventListener("load", onImgLoad);
+
+      function updatePtr(clientX, clientY) {
+        const r = pCanvas.getBoundingClientRect();
+        const nx = clientX - r.left;
+        const ny = clientY - r.top;
+        if (ptr.active) {
+          ptr.vx = clamp(nx - ptr.px, -40, 40);
+          ptr.vy = clamp(ny - ptr.py, -40, 40);
+        }
+        ptr.x = ptr.px = nx;
+        ptr.y = ptr.py = ny;
+        ptr.active = true;
+      }
+
+      pCanvas.addEventListener("pointermove", (e) => updatePtr(e.clientX, e.clientY), { passive: true });
+      pCanvas.addEventListener("pointerleave", () => { ptr.active = false; ptr.vx = 0; ptr.vy = 0; });
+      pCanvas.addEventListener("pointerdown", (e) => {
+        updatePtr(e.clientX, e.clientY);
+        const burstR = 145;
+        const burstR2 = burstR * burstR;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const dx = p.x - ptr.x;
+          const dy = p.y - ptr.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < burstR2 && d2 > 0.01) {
+            const dist = Math.sqrt(d2);
+            const f = (1 - dist / burstR) * 16;
+            p.vx += (dx / dist) * f + (Math.random() - 0.5) * 3.5;
+            p.vy += (dy / dist) * f + (Math.random() - 0.5) * 3.5;
+          }
+        }
+        if (PX.audio && PX.audio.click) PX.audio.click(1.08);
+      }, { passive: true });
+
+      PX.onResize(() => {
+        lastLayoutKey = "";
+        const r = pCanvas.getBoundingClientRect();
+        if (r.width > 10 && r.height > 10) buildParticles(r.width, r.height);
+      });
+
+      PX.addTicker(footer, (time, dt) => {
+        const { d, cw, ch } = PX.fitCanvas(pCanvas, 2);
+        if (!particles.length) buildParticles(cw, ch);
+        if (!particles.length) return;
+
+        const stepS = Math.min(2, dt * 60);
+        const repR = cw < 680 ? 78 : 108;
+        const repR2 = repR * repR;
+        const spring = 0.068 * stepS;
+        const fric = Math.pow(0.84, stepS);
+
+        pCtx.save();
+        pCtx.scale(d, d);
+        pCtx.clearRect(0, 0, cw, ch);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          if (ptr.active) {
+            const dx = p.x - ptr.x;
+            const dy = p.y - ptr.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < repR2 && d2 > 0.01) {
+              const dist = Math.sqrt(d2);
+              const t = 1 - dist / repR;
+              const push = t * t * 7.8 * stepS;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              // Radial sand scatter + subtle cursor wake swirl
+              p.vx += nx * push - ny * push * 0.22 + ptr.vx * t * 0.16;
+              p.vy += ny * push + nx * push * 0.22 + ptr.vy * t * 0.16;
+            }
+          }
+
+          // Smooth spring back into the exact back-of-T-shirt letterforms
+          p.vx += (p.hx - p.x) * spring;
+          p.vy += (p.hy - p.y) * spring;
+          p.vx *= fric;
+          p.vy *= fric;
+          p.x += p.vx * stepS;
+          p.y += p.vy * stepS;
+
+          const spd = Math.min(1, (Math.abs(p.vx) + Math.abs(p.vy)) * 0.12);
+          const breathe = 0.35 * Math.sin(time * 2.1 + p.ph);
+
+          // Exact Proxima Red (#FD4449) at rest -> glows white-hot ember when scattered
+          if (spd > 0.18) {
+            const rC = 253;
+            const gC = Math.round(68 + spd * 180);
+            const bC = Math.round(73 + spd * 172);
+            pCtx.fillStyle = `rgb(${rC},${gC},${bC})`;
+          } else if (p.hot) {
+            pCtx.fillStyle = "rgba(255, 118, 120, 0.96)";
+          } else {
+            pCtx.fillStyle = "#FD4449";
+          }
+
+          const sz = p.sz * (1 + spd * 0.35);
+          pCtx.fillRect(p.x + breathe - sz * 0.5, p.y - sz * 0.5, sz, sz);
+        }
+
+        ptr.vx *= 0.75;
+        ptr.vy *= 0.75;
+        pCtx.restore();
+      });
+    }
+
     /* ---------- Verified Squad Pass PNG Generator Modal (Live via Prox Morgan) ---------- */
     const passModal = PX.$("#passModal");
     const passForm = PX.$("#passForm");

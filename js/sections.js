@@ -1523,14 +1523,16 @@
   };
 
   /* ===================================================================
-     07 — 2-COLUMN STAGGERED QUOTES / LOGS (#ECECE8)
+     07 — DARK CAMPFIRE FLASHLIGHT REVEAL LOGS (#09090D)
      =================================================================== */
   PX.initQuotes = function () {
+    const section = PX.$("#logs");
     const cfg = PX.cfg.logs;
     const tagEl = PX.$("#logsTag");
     const titleEl = PX.$("#logsTitle");
     const container = PX.$("#quotes");
-    if (!container) return;
+    const revealBtn = PX.$("#logsRevealBtn");
+    if (!section || !container) return;
 
     if (tagEl) tagEl.textContent = cfg.tag;
     if (titleEl) titleEl.textContent = cfg.title;
@@ -1538,18 +1540,110 @@
     container.innerHTML = "";
     const colA = PX.el("div", "quotes__col");
     const colB = PX.el("div", "quotes__col");
+    const cardEls = [];
+    const secretEls = [];
 
     cfg.quotes.forEach((q, i) => {
       const art = PX.el("article", "quote");
-      art.innerHTML = `
-        <div class="quote__n mono"><span>LOG // ${PX.pad(i + 1)}</span><span>VERIFIED</span></div>
-        <p>“${q.text}”</p>
-        <footer class="mono"><b>${q.who}</b><span>${q.role}</span></footer>
-      `;
+      const nBar = PX.el("div", "quote__n mono");
+      nBar.innerHTML = `<span>LOG // ${PX.pad(i + 1)}</span><span>VERIFIED</span>`;
+      const p = document.createElement("p");
+      p.textContent = `“${q.text}”`;
+      const ft = PX.el("footer", "mono");
+      const b = document.createElement("b");
+      b.textContent = q.who;
+      const sp = document.createElement("span");
+      sp.textContent = q.role;
+      ft.append(b, sp);
+      art.append(nBar, p, ft);
+
+      if (q.secret) {
+        const sec = PX.el("div", "quote__secret");
+        const st = PX.el("span", "quote__secret-tag mono", `[ ${q.secretTag || "CAMP WHISPER"} ]`);
+        const sx = PX.el("span", "quote__secret-text", q.secret);
+        sec.append(st, sx);
+        art.appendChild(sec);
+        secretEls.push(sec);
+      }
+
+      cardEls.push(art);
       (i % 2 === 0 ? colA : colB).appendChild(art);
     });
 
     container.append(colA, colB);
+
+    let allLit = false;
+    if (revealBtn) {
+      revealBtn.addEventListener("click", () => {
+        allLit = !allLit;
+        section.classList.toggle("is-all-lit", allLit);
+        revealBtn.classList.toggle("is-active", allLit);
+        revealBtn.setAttribute("aria-pressed", String(allLit));
+        revealBtn.textContent = allLit ? "Torch Mode" : "Illuminate All";
+        if (PX.audio && PX.audio.click) PX.audio.click(allLit ? 1.15 : 0.9);
+      });
+    }
+
+    // Smooth campfire lantern pointer tracking (mouse + touch drag)
+    const torch = { tx: 0, ty: 0, x: 0, y: 0, inside: false, alpha: 0, inited: false };
+
+    function setPointer(clientX, clientY) {
+      const r = section.getBoundingClientRect();
+      torch.tx = clientX - r.left;
+      torch.ty = clientY - r.top;
+      if (!torch.inited) {
+        torch.x = torch.tx;
+        torch.y = torch.ty;
+        torch.inited = true;
+      }
+      torch.inside = true;
+    }
+
+    section.addEventListener("pointermove", (e) => setPointer(e.clientX, e.clientY), { passive: true });
+    section.addEventListener("pointerdown", (e) => setPointer(e.clientX, e.clientY), { passive: true });
+    section.addEventListener("pointerleave", () => { torch.inside = false; });
+
+    PX.addTicker(section, (time, dt) => {
+      const sr = section.getBoundingClientRect();
+      if (!torch.inited) {
+        torch.tx = torch.x = sr.width * 0.5;
+        torch.ty = torch.y = sr.height * 0.42;
+      }
+      torch.x = damp(torch.x, torch.tx, 11, dt);
+      torch.y = damp(torch.y, torch.ty, 11, dt);
+      torch.alpha = damp(torch.alpha, torch.inside ? 1 : 0, 5.5, dt);
+
+      // Gentle organic campfire light flicker
+      const flicker = 0.93 + 0.07 * Math.sin(time * 9.5) * Math.cos(time * 5.3);
+      section.style.setProperty("--lx", `${torch.x.toFixed(1)}px`);
+      section.style.setProperty("--ly", `${torch.y.toFixed(1)}px`);
+      section.style.setProperty("--torch-alpha", (torch.alpha * flicker).toFixed(3));
+
+      if (allLit) return;
+
+      const absX = sr.left + torch.x;
+      const absY = sr.top + torch.y;
+
+      for (let i = 0; i < cardEls.length; i++) {
+        const el = cardEls[i];
+        const cr = el.getBoundingClientRect();
+        const cx = clamp(absX, cr.left, cr.right);
+        const cy = clamp(absY, cr.top, cr.bottom);
+        const d = Math.hypot(absX - cx, absY - cy);
+        const lit = torch.alpha * clamp(1 - d / 290, 0, 1) * flicker;
+        el.style.setProperty("--lit", lit.toFixed(3));
+      }
+
+      for (let i = 0; i < secretEls.length; i++) {
+        const sec = secretEls[i];
+        const br = sec.getBoundingClientRect();
+        const lx = absX - br.left;
+        const ly = absY - br.top;
+        sec.style.setProperty("--sx", `${lx.toFixed(1)}px`);
+        sec.style.setProperty("--sy", `${ly.toFixed(1)}px`);
+        sec.style.setProperty("--sec-op", (torch.alpha * flicker).toFixed(3));
+      }
+    });
   };
 
   /* ===================================================================

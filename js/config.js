@@ -346,12 +346,48 @@ window.PROXIMA_CONFIG = {
     tag: "[ 07 · LOGS ]",
     title: "Server dispatch",
     quotes: [
-      { text: "Started in June 2022 as two friends ditching Telegram for better Valorant voice chat. Now a friendly 200+ member home to game, chill, and vibe together.", who: "PROXIMA SQUAD", role: "EST. JUN 2022 · BUILT BY DYSON" },
-      { text: "Prox Morgan holds down Hangout 24/7 in Arthur Morgan's voice with 795 RVC v2 voice clips, live reactions, High Noon duels, WANTED posters, and nightly campfire ambience.", who: "PROX MORGAN", role: "PROX APP #1 · /PROX · VOICE AI" },
-      { text: "Need atmosphere while hanging out or riding across the frontier? Type /play to spin up 49 curated Red Dead and Wild West tracks across four custom stations.", who: "FRONTIER RADIO", role: "PROX APP #2 · /PLAY · WILD WEST RADIO" },
-      { text: "Every night at 11:59 PM Sri Lanka Time, The Proxima Gazette hits #general with the day's top voices across both Hangout and Gaming channels.", who: "THE PROXIMA GAZETTE", role: "DAILY RECAP · 11:59 PM SRI LANKA TIME" },
-      { text: "From Valorant, THE FINALS, and League of Legends to Assetto Corsa, Fall Guys, and Rob Run, hop into any open voice room and squad up.", who: "GAMING LOBBIES", role: "19+ GAMES · LIVE VOICE TRACKING" },
-      { text: "In January 2025, Moderator Batta became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.", who: "BATTA · PROXIMA IN INK", role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025" }
+      {
+        text: "Started in June 2022 as two friends ditching Telegram for better Valorant voice chat. Now a friendly 200+ member home to game, chill, and vibe together.",
+        who: "PROXIMA SQUAD",
+        role: "EST. JUN 2022 · BUILT BY DYSON",
+        secretTag: "CAMP WHISPER",
+        secret: "Dyson and Vix swore it was just for one Valorant stack. Four years later, 200+ outlaws never left."
+      },
+      {
+        text: "Prox Morgan holds down Hangout 24/7 in Arthur Morgan's voice with 795 RVC v2 voice clips, live reactions, High Noon duels, WANTED posters, and nightly campfire ambience.",
+        who: "PROX MORGAN",
+        role: "PROX APP #1 · /PROX · VOICE AI",
+        secretTag: "ARTHUR NOTE",
+        secret: "795 voice clips and counting. Do not ask Dyson how many 2 AM cups of tea that took, partner."
+      },
+      {
+        text: "Need atmosphere while hanging out or riding across the frontier? Type /play to spin up 49 curated Red Dead and Wild West tracks across four custom stations.",
+        who: "FRONTIER RADIO",
+        role: "PROX APP #2 · /PLAY · WILD WEST RADIO",
+        secretTag: "SALOON SECRET",
+        secret: "Type /play at midnight and American Venom turns every chill lobby into an instant showdown."
+      },
+      {
+        text: "Every night at 11:59 PM Sri Lanka Time, The Proxima Gazette hits #general with the day's top voices across both Hangout and Gaming channels.",
+        who: "THE PROXIMA GAZETTE",
+        role: "DAILY RECAP · 11:59 PM SRI LANKA TIME",
+        secretTag: "LEDGER WHISPER",
+        secret: "11:59 PM sharp. Nobody escapes the nightly Gazette callout after camping Hangout for six hours."
+      },
+      {
+        text: "From Valorant, THE FINALS, and League of Legends to Assetto Corsa, Fall Guys, and Rob Run, hop into any open voice room and squad up.",
+        who: "GAMING LOBBIES",
+        role: "19+ GAMES · LIVE VOICE TRACKING",
+        secretTag: "SQUAD CODE",
+        secret: "Lose three ranked games in a row? Switch to ROB RUN or a late-night watch party. Never end on a tilt."
+      },
+      {
+        text: "In January 2025, Moderator Batta became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.",
+        who: "BATTA · PROXIMA IN INK",
+        role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025",
+        secretTag: "ARTHUR NOTE",
+        secret: "Now that is true gang loyalty, partner. First outlaw in camp history to wear Proxima in real ink."
+      }
     ]
   },
 
