@@ -52,20 +52,97 @@
 
     if (!canvas || !window.THREE) return;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(PX.dpr(1.75));
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(PX.dpr(2));
 
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    /* Interactive 256-node Spring-Wave Liquid Physics Simulation (Cursor-Driven) */
+    const N = 256;
+    const h = new Float32Array(N);
+    const v = new Float32Array(N);
+    const wake = new Float32Array(N);
+    const lD = new Float32Array(N);
+    const rD = new Float32Array(N);
+    const texBytes = new Uint8Array(N * 4);
+    for (let i = 0; i < N; i++) {
+      texBytes[i * 4] = 128;
+      texBytes[i * 4 + 1] = 0;
+      texBytes[i * 4 + 2] = 0;
+      texBytes[i * 4 + 3] = 255;
+    }
+
+    const waveTex = new THREE.DataTexture(texBytes, N, 1, THREE.RGBAFormat);
+    waveTex.magFilter = THREE.LinearFilter;
+    waveTex.minFilter = THREE.LinearFilter;
+    waveTex.wrapS = THREE.ClampToEdgeWrapping;
+    waveTex.wrapT = THREE.ClampToEdgeWrapping;
+    waveTex.generateMipmaps = false;
+    waveTex.needsUpdate = true;
+
+    const ptr = { x: 0.5, y: 0.5, vx: 0, vy: 0, active: 0, lastX: 0.5, lastY: 0.5, inside: false };
+
+    function injectSplash(nx, strength, radiusNodes) {
+      const center = Math.round(clamp(nx, 0, 1) * (N - 1));
+      const rad = radiusNodes || 10;
+      for (let i = Math.max(0, center - rad); i <= Math.min(N - 1, center + rad); i++) {
+        const dist = Math.abs(i - center) / rad;
+        const falloff = Math.cos(dist * Math.PI * 0.5);
+        const f2 = falloff * falloff;
+        v[i] += strength * f2;
+        wake[i] = Math.min(1, wake[i] + Math.min(0.85, Math.abs(strength) * 8.5) * f2);
+      }
+    }
+
+    function updatePointerFromEvent(e, isClick) {
+      const r = section.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      const nx = clamp((e.clientX - r.left) / r.width, 0, 1);
+      const ny = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); // 0 = bottom, 1 = top (matches GLSL vUv.y)
+      if (!ptr.inside) {
+        ptr.lastX = nx;
+        ptr.lastY = ny;
+        ptr.inside = true;
+      }
+      const dx = nx - ptr.lastX;
+      const dy = ny - ptr.lastY;
+      ptr.vx = dx;
+      ptr.vy = dy;
+      ptr.x = nx;
+      ptr.y = ny;
+      ptr.lastX = nx;
+      ptr.lastY = ny;
+      ptr.active = 1;
+
+      if (isClick) {
+        injectSplash(nx, -0.095, 18);
+        return;
+      }
+      const speed = Math.hypot(dx * 1.4, dy);
+      if (speed > 0.0012) {
+        // Directional splash: moving down presses liquid down, sweeping sideways creates a sleek crest wake
+        const prox = Math.exp(-Math.pow((ny - 0.48) / 0.34, 2));
+        const dirPush = clamp(dy * 0.85 + Math.sin(dx * 28) * 0.018, -0.055, 0.055);
+        const sweepPush = (dx > 0 ? 1 : -1) * Math.min(0.032, Math.abs(dx) * 0.65);
+        injectSplash(nx, (dirPush + sweepPush * 0.45) * (0.4 + 0.9 * prox), 15);
+      }
+    }
+
+    section.addEventListener("pointermove", (e) => updatePointerFromEvent(e, false), { passive: true });
+    section.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest("a, button")) return;
+      updatePointerFromEvent(e, true);
+    }, { passive: true });
+    section.addEventListener("pointerleave", () => { ptr.inside = false; });
 
     const uniforms = {
       uTime: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
       uScroll: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0, 0) },
-      uAudio: { value: 0 },
-      uBass: { value: 0 },
-      uPulse: { value: 0 }
+      uPtr: { value: new THREE.Vector2(0.5, 0.5) },
+      uPtrActive: { value: 0 },
+      uWaveTex: { value: waveTex }
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -81,10 +158,9 @@
         uniform float uTime;
         uniform vec2 uRes;
         uniform float uScroll;
-        uniform vec2 uMouse;
-        uniform float uAudio;
-        uniform float uBass;
-        uniform float uPulse;
+        uniform vec2 uPtr;
+        uniform float uPtrActive;
+        uniform sampler2D uWaveTex;
         varying vec2 vUv;
 
         float hash(vec2 p) {
@@ -93,60 +169,93 @@
           return fract(p.x * p.y);
         }
 
+        // Smooth 3-tap filtered sample of the spring physics DataTexture
+        vec3 samplePhysics(float x) {
+          float dx = 1.0 / 256.0;
+          vec3 a = texture2D(uWaveTex, vec2(clamp(x - dx, 0.0, 1.0), 0.5)).rgb;
+          vec3 b = texture2D(uWaveTex, vec2(clamp(x, 0.0, 1.0), 0.5)).rgb;
+          vec3 c = texture2D(uWaveTex, vec2(clamp(x + dx, 0.0, 1.0), 0.5)).rgb;
+          return a * 0.25 + b * 0.5 + c * 0.25;
+        }
+
+        // Silky domain-warped liquid internal flow inside the obsidian fluid
+        float liquidFlow(vec2 p, float t) {
+          vec2 q = vec2(
+            sin(p.x * 2.4 + t * 0.55) + cos(p.y * 3.1 - t * 0.42),
+            cos(p.x * 2.1 - t * 0.48) + sin(p.y * 2.8 + t * 0.36)
+          );
+          vec2 r = p + q * 0.34;
+          return 0.5 + 0.5 * sin(r.x * 3.4 + r.y * 2.6 + t * 0.4);
+        }
+
         void main() {
-          // Exact official paper (#ECECE8) at top -> deep stage black (#09090C) at bottom
-          vec3 colPaper  = vec3(0.9255, 0.9255, 0.9098);
-          vec3 colDark   = vec3(0.0353, 0.0353, 0.0471);
-          vec3 colMid    = vec3(0.16, 0.16, 0.18);
-          vec3 colAccent = vec3(0.9922, 0.2667, 0.2863); // #FD4449
+          vec3 colPaper  = vec3(0.9255, 0.9255, 0.9098); // #ECECE8
+          vec3 colDark   = vec3(0.0353, 0.0353, 0.0471); // #09090C
+          vec3 colSilk   = vec3(0.105, 0.108, 0.135);    // Glossy obsidian caustic sheen
+          vec3 colAccent = vec3(0.9922, 0.2667, 0.2863); // #FD4449 Proxima Red
 
-          // Crisp architectural pixel-step grid
-          float cols = max(32.0, floor(uRes.x / 20.0));
-          float rows = max(24.0, floor(uRes.y / 14.0));
-          float cx = floor(vUv.x * cols) / cols;
-          float cy = floor(vUv.y * rows) / rows;
+          // Read live spring-physics height, velocity energy, and cursor wake
+          vec3 phys = samplePhysics(vUv.x);
+          float springH = (phys.r - 0.5) * 0.52;
+          float energy  = phys.g;
+          float wakeG   = phys.b;
 
-          // Subtle ordered horizontal micro-shift per row (clean, never torn apart)
-          float rowPhase = sin(cy * 10.0 - uTime * 0.75) * (0.018 + uBass * 0.016);
-          float sx = cx + rowPhase + uMouse.x * 0.025;
+          // Estimate local surface slope for realistic specular light reflection along curved waves
+          float dx = 1.0 / 90.0;
+          float hL = (samplePhysics(vUv.x - dx).r - 0.5) * 0.52;
+          float hR = (samplePhysics(vUv.x + dx).r - 0.5) * 0.52;
+          float slope = (hR - hL) * 14.0;
 
-          // Controlled sculptural stepped horizon wave (stays neatly framed behind the card)
-          float amp1 = 0.075 + uBass * 0.038;
-          float amp2 = 0.028 + uAudio * 0.024 + uPulse * 0.016;
-          float wave = 0.49
-            + amp1 * sin(sx * 6.2831 + uTime * 0.68)
-            + amp2 * sin(sx * 13.5 - uTime * 1.15)
-            - (uScroll - 0.5) * 0.08;
+          // Gentle ambient ocean swell + live cursor spring wave + soft magnetic pull near pointer
+          float ambient = 0.032 * sin(vUv.x * 4.4 + uTime * 0.58)
+                        + 0.014 * sin(vUv.x * 9.2 - uTime * 0.92)
+                        + 0.007 * cos(vUv.x * 15.0 + uTime * 0.45);
+          float baseLine = 0.49 - (uScroll - 0.5) * 0.09;
 
-          // Quantize wave cleanly onto discrete horizontal rows so edges stay razor-architectural
-          float qWave = floor(wave * rows + 0.5) / rows;
-          float d = cy - qWave;
-          float rowStep = 1.0 / rows;
+          // Soft ferrofluid attraction when hovering near the liquid horizon
+          float ptrDistX = (vUv.x - uPtr.x) * (uRes.x / max(1.0, uRes.y));
+          float ptrPullY = clamp(uPtr.y - baseLine, -0.14, 0.14);
+          float magPull  = exp(-ptrDistX * ptrDistX * 9.5) * ptrPullY * 0.34 * uPtrActive;
 
-          // Clean solid paper above, solid obsidian below, with a tight 3-row architectural terrace
-          vec3 col = d >= 0.0 ? colPaper : colDark;
+          float surfaceY = baseLine + ambient + springH + magPull;
+          float dist = vUv.y - surfaceY;
 
-          // Tight ordered 2-row tonal step immediately hugging the horizon (zero random confetti)
-          float terrace = smoothstep(rowStep * 2.5, 0.0, abs(d));
-          float checker = mod(floor(vUv.x * cols) + floor(vUv.y * rows), 2.0);
-          if (abs(d) > rowStep * 0.5 && abs(d) < rowStep * 2.2) {
-            float toneMix = (d > 0.0 ? 0.14 : 0.22) * terrace * (0.65 + 0.35 * checker);
-            col = mix(col, colMid, toneMix);
-          }
+          // Razor-smooth anti-aliased liquid edge (zero blocky pixels)
+          float px = 1.5 / max(1.0, uRes.y);
+          float inLiquid = smoothstep(px, -px, dist);
 
-          // Sleek #FD4449 Proxima Red stepped audio crest riding directly on the wave horizon
-          float onCrest = 1.0 - step(rowStep * 0.6, abs(d));
-          float waveShimmer = 0.55 + 0.45 * sin(cx * 18.0 - uTime * 2.4);
-          float accentPower = (0.38 + uAudio * 0.42 + uPulse * 0.35) * (0.65 + 0.35 * waveShimmer);
-          col = mix(col, colAccent, onCrest * clamp(accentPower, 0.0, 0.96));
+          // Glossy moving obsidian fluid interior (subsurface silk currents + cursor swirl)
+          vec2 aspectUv = vec2(vUv.x * (uRes.x / max(1.0, uRes.y)), vUv.y);
+          vec2 ptrAspect = vec2(uPtr.x * (uRes.x / max(1.0, uRes.y)), uPtr.y);
+          float dPtr = length(aspectUv - ptrAspect);
+          float ptrGlow = exp(-dPtr * dPtr * 18.0) * uPtrActive;
 
-          // Secondary whisper-thin crimson echo bar 1 row below crest on strong audio / PS5 clicks
-          float echoRow = 1.0 - step(rowStep * 0.6, abs(d + rowStep));
-          float echoPower = (uAudio * 0.22 + uPulse * 0.32) * smoothstep(0.35, 0.95, waveShimmer);
-          col = mix(col, colAccent, echoRow * clamp(echoPower, 0.0, 0.55));
+          float flow1 = liquidFlow(aspectUv * 1.9 + vec2(0.0, springH * 2.4), uTime);
+          float flow2 = liquidFlow(aspectUv * 3.2 - vec2(uTime * 0.12, springH * 3.6), uTime * 0.8);
+          float caustic = pow(flow1 * flow2, 1.35);
 
-          // Ultra-subtle film texture
-          float grain = (hash(vUv * uRes + fract(uTime) * 419.0) - 0.5) * 0.02;
+          // Depth shading: glossy light-catching near the crest, deep obsidian below
+          float depthFade = exp(-max(0.0, -dist) * 4.2);
+          vec3 liquidCol = mix(colDark, colSilk, caustic * (0.42 + 0.45 * depthFade));
+          // Subtle metallic crest sheen driven by wave curvature
+          float crestSheen = smoothstep(0.045, 0.0, abs(dist)) * clamp(abs(slope) * 0.6 + energy * 0.8, 0.0, 1.0);
+          liquidCol += vec3(0.22, 0.22, 0.26) * crestSheen * 0.55;
+          // Warm crimson subsurface reflection near disturbed waves & cursor
+          liquidCol = mix(liquidCol, colAccent * 0.42, (wakeG * 0.34 + ptrGlow * 0.32) * depthFade);
+
+          // Clean soft contact shadow cast onto the #ECECE8 paper just above the liquid curve
+          float paperRimShadow = exp(-max(0.0, dist) * 34.0) * 0.055;
+          vec3 skyCol = colPaper - vec3(paperRimShadow);
+
+          vec3 col = mix(skyCol, liquidCol, inLiquid);
+
+          // Silky glowing #FD4449 liquid meniscus highlight tracing the exact curved wave rim
+          float rimLine = exp(-abs(dist) * (155.0 - wakeG * 55.0));
+          float rimPower = clamp(0.42 + wakeG * 0.55 + energy * 0.65 + abs(slope) * 0.25 + ptrGlow * 0.35, 0.0, 1.0);
+          col = mix(col, colAccent, rimLine * rimPower * 0.92);
+
+          // Fine crisp paper/analog micro-grain
+          float grain = (hash(vUv * uRes + fract(uTime) * 317.0) - 0.5) * 0.014;
           col += grain;
 
           gl_FragColor = vec4(col, 1.0);
@@ -163,19 +272,57 @@
     resize();
     PX.onResize(resize);
 
-    let wavePhase = 0;
     PX.addTicker(section, (time, dt) => {
       const r = section.getBoundingClientRect();
       const scrollP = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
-      const m = PX.audio && PX.audio.meter ? PX.audio.meter : { level: 0, bass: 0, pulse: 0 };
-      // Smoothly accelerate wave drift slightly when audio swells, never jumping backwards
-      wavePhase += dt * (1.0 + m.level * 1.15 + m.pulse * 0.85);
-      uniforms.uTime.value = wavePhase;
+      const stepScale = Math.min(2.0, dt * 60);
+
+      // Step 1: Spring-damper physics on each liquid surface node
+      const tension = 0.022 * stepScale;
+      const dampF = Math.pow(0.968, stepScale);
+      for (let i = 0; i < N; i++) {
+        v[i] += -tension * h[i];
+        v[i] *= dampF;
+        h[i] += v[i] * stepScale;
+        h[i] = clamp(h[i], -0.45, 0.45);
+        wake[i] = damp(wake[i], 0, 2.2, dt);
+      }
+
+      // Step 2: Coupled wave propagation left & right across neighbors (4 smooth passes)
+      const spread = 0.22;
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i < N; i++) {
+          if (i > 0) {
+            lD[i] = spread * (h[i] - h[i - 1]);
+            v[i - 1] += lD[i] * stepScale * 0.5;
+          }
+          if (i < N - 1) {
+            rD[i] = spread * (h[i] - h[i + 1]);
+            v[i + 1] += rD[i] * stepScale * 0.5;
+          }
+        }
+        for (let i = 0; i < N; i++) {
+          if (i > 0) h[i - 1] += lD[i] * 0.22;
+          if (i < N - 1) h[i + 1] += rD[i] * 0.22;
+        }
+      }
+
+      // Smooth edge damping so reflections stay silky at screen borders
+      h[0] *= 0.9; h[N - 1] *= 0.9;
+
+      // Pack spring height, velocity energy, and cursor wake into DataTexture
+      for (let i = 0; i < N; i++) {
+        texBytes[i * 4]     = Math.round(clamp(0.5 + h[i], 0, 1) * 255);
+        texBytes[i * 4 + 1] = Math.round(clamp(Math.abs(v[i]) * 18, 0, 1) * 255);
+        texBytes[i * 4 + 2] = Math.round(clamp(wake[i], 0, 1) * 255);
+      }
+      waveTex.needsUpdate = true;
+
+      ptr.active = damp(ptr.active, ptr.inside ? 1 : 0, 4.5, dt);
+      uniforms.uTime.value = time;
       uniforms.uScroll.value = scrollP;
-      uniforms.uMouse.value.set(PX.state.mouse.sx, PX.state.mouse.sy);
-      uniforms.uAudio.value = m.level;
-      uniforms.uBass.value = m.bass;
-      uniforms.uPulse.value = m.pulse;
+      uniforms.uPtr.value.set(ptr.x, ptr.y);
+      uniforms.uPtrActive.value = ptr.active;
       renderer.render(scene, camera);
     });
   };
