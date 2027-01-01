@@ -387,7 +387,6 @@ window.PROXIMA_CONFIG = {
         text: "In January 2025, Moderator Vihanga Sathsara (Batta) became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.",
         who: "VIHANGA SATHSARA · BATTA",
         role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025",
-        avatar: "assets/founders/batta.png",
         secretTag: "ARTHUR NOTE",
         secret: "Now that is true gang loyalty, partner. First outlaw in camp history to wear Proxima in real ink."
       }
