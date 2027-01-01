@@ -35,7 +35,7 @@
   <link rel="manifest" href="/site.webmanifest?v=2">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
 </head>
 <body>
 
@@ -597,18 +597,45 @@
   <!-- ============ MODALS ============ -->
   <div class="modal" id="archiveModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="amTitle">
     <div class="modal__backdrop" data-close></div>
-    <div class="modal__panel modal__panel--archive">
+    <div class="modal__panel modal__panel--archive modal__panel--tattoo">
       <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
-      <div class="modal__bar mono"><span id="amId">A-01</span><span id="amCat"></span><button class="modal__close mono" data-close>Close ✕</button></div>
-      <div class="modal__body">
-        <canvas id="amCanvas" width="960" height="640"></canvas>
-        <div class="modal__info">
+      <div class="modal__bar mono"><span id="amId">A-04</span><span id="amCat">[ LEGEND · FULL RESOLUTION ]</span><button class="modal__close mono" data-close>Close ✕</button></div>
+      <div class="modal__body modal__body--tattoo">
+        <div class="tattoo-stage" id="amStage">
+          <div class="tattoo-stage__hud mono">
+            <span id="amResBadge">[ ULTRA-CLEAR · 1627×2000 ]</span>
+            <span id="amModeBadge">FULL VIEW</span>
+          </div>
+          <div class="tattoo-stage__viewport" id="amViewport">
+            <div class="tattoo-stage__media" id="amMediaWrap">
+              <img class="tattoo-stage__img" id="amPhoto" src="assets/gallery/batta-proxima-tattoo.jpg?v=2" alt="Vihanga Sathsara (Batta) Proxima Tattoo" draggable="false">
+              <button type="button" class="tattoo-hotspot mono" id="amHotspot" aria-label="Magnify Proxima tattoo lettering">
+                <i class="tattoo-hotspot__ring"></i>
+                <span class="tattoo-hotspot__tag">⊕ PROXIMA</span>
+              </button>
+              <div class="tattoo-loupe" id="amLoupe" aria-hidden="true">
+                <span class="tattoo-loupe__tag mono">3.0× MACRO</span>
+              </div>
+            </div>
+          </div>
+          <div class="tattoo-stage__bar mono">
+            <span id="amStageHint">CLICK THE RED TARGET OR BUTTON TO MAGNIFY "PROXIMA"</span>
+          </div>
+        </div>
+        <div class="modal__info modal__info--tattoo">
           <span class="mono" id="amYear"></span>
           <h3 id="amTitle"></h3>
-          <p id="amDesc"></p>
           <div class="modal__person" id="amPerson" hidden></div>
+          <p id="amDesc"></p>
+          <div class="tattoo-controls">
+            <button type="button" class="btn btn--rail btn--solid-red tattoo-ctrl__main" id="amZoomProxima" aria-pressed="false">
+              <span id="amZoomLabel">Magnify "Proxima" Name (3.4×)</span><b class="btn__arrow">⊕</b>
+            </button>
+            <button type="button" class="btn btn--rail tattoo-ctrl__loupe" id="amLoupeToggle" aria-pressed="false">
+              <span id="amLoupeLabel">Free Magnifier Loupe</span><b class="btn__arrow">◎</b>
+            </button>
+          </div>
           <div class="modal__stat mono"><span>RECORD</span><b id="amStat"></b></div>
-          <div class="btn-row"><button class="btn btn--rail" id="amPrev">← Prev</button><button class="btn btn--rail" id="amNext">Next →</button></div>
         </div>
       </div>
     </div>
@@ -860,18 +887,18 @@
 
   <script src="js/vendor/three.min.js"></script>
   <script src="js/brand-geometry.js"></script>
-  <script src="js/config.js?v=49"></script>
+  <script src="js/config.js?v=51"></script></script>
   <script src="js/core.js?v=37"></script>
   <script src="js/qr.js"></script>
   <script src="js/art.js?v=37"></script>
   <script src="js/intro.js?v=38"></script>
   <script src="js/helix.js?v=37"></script>
-  <script src="js/sections.js?v=47"></script>
+  <script src="js/sections.js?v=51"></script></script>
   <script src="js/merch3d.js"></script>
   <script src="js/globe.js"></script>
   <script src="js/cta.js?v=37"></script>
   <script src="js/duel.js"></script>
-  <script src="js/ask.js?v=47"></script>
+  <script src="js/ask.js?v=51"></script></script>
   <script src="js/proxima.js?v=37"></script>
   <script src="js/motion.js"></script>
   <script src="js/live.js?v=35"></script>
