@@ -1436,11 +1436,14 @@
       const ry = activePt ? activePt.y : vpY;
 
       if (delEl) {
-        const cardH = delEl.offsetHeight || 280;
-        const hudClear = (!mobile && starHud) ? (starHud.offsetTop + starHud.offsetHeight + 14) : 176;
-        const minY = mobile ? Math.max(175, ch * 0.34) : Math.max(hudClear, ch * 0.25);
-        const maxY = Math.max(minY, ch - cardH - (mobile ? 150 : 108));
-        const targetY = mobile ? minY : clamp(ry - cardH * 0.44, minY, maxY);
+        const cardH = delEl.offsetHeight || 220;
+        const starsHeadEl = PX.$(".stars__head", section);
+        const headBottom = starsHeadEl ? (starsHeadEl.offsetTop + starsHeadEl.offsetHeight + 12) : 176;
+        const hudClear = (!mobile && starHud) ? (starHud.offsetTop + starHud.offsetHeight + 14) : headBottom;
+        const hudTop = (mobile && starHud) ? (starHud.offsetTop - 10) : (ch - 108);
+        const minY = mobile ? Math.max(headBottom, ch * 0.24) : Math.max(hudClear, ch * 0.25);
+        const maxY = Math.max(minY, mobile ? (hudTop - cardH) : (ch - cardH - 108));
+        const targetY = mobile ? clamp(minY + Math.max(0, (maxY - minY) * 0.45), headBottom, Math.max(headBottom, maxY)) : clamp(ry - cardH * 0.44, minY, maxY);
         delEl.style.transform = `translate3d(0, ${targetY.toFixed(1)}px, 0)`;
 
         if (!mobile && activePt) {
