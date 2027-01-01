@@ -382,9 +382,8 @@
     if (titleEl) titleEl.textContent = cfg.title;
     if (introEl) introEl.textContent = cfg.intro;
 
-    // Modal elements
+    // Dedicated Full-HD Tattoo & "Proxima" Magnifier Modal (exclusively for inspectable entries like A-04)
     const modal = PX.$("#archiveModal");
-    const amCanvas = PX.$("#amCanvas");
     const amId = PX.$("#amId");
     const amCat = PX.$("#amCat");
     const amYear = PX.$("#amYear");
@@ -392,18 +391,86 @@
     const amDesc = PX.$("#amDesc");
     const amPerson = PX.$("#amPerson");
     const amStat = PX.$("#amStat");
-    const amPrev = PX.$("#amPrev");
-    const amNext = PX.$("#amNext");
-    let modalIdx = 0;
+    const amStage = PX.$("#amStage");
+    const amMediaWrap = PX.$("#amMediaWrap");
+    const amPhoto = PX.$("#amPhoto");
+    const amHotspot = PX.$("#amHotspot");
+    const amLoupe = PX.$("#amLoupe");
+    const amModeBadge = PX.$("#amModeBadge");
+    const amStageHint = PX.$("#amStageHint");
+    const amZoomBtn = PX.$("#amZoomProxima");
+    const amZoomLabel = PX.$("#amZoomLabel");
+    const amLoupeBtn = PX.$("#amLoupeToggle");
+    const amLoupeLabel = PX.$("#amLoupeLabel");
+
+    let currentItem = null;
+    let isZoomed = false;
+    let isLoupe = false;
+
+    function updateTattooView() {
+      const z = (currentItem && currentItem.zoomTarget) || { x: 51.2, y: 49.0, scale: 3.35, label: "\"PROXIMA\" INK" };
+      if (amHotspot) {
+        amHotspot.style.left = `${z.x}%`;
+        amHotspot.style.top = `${z.y}%`;
+      }
+      if (amMediaWrap) {
+        amMediaWrap.style.transformOrigin = `${z.x}% ${z.y}%`;
+        amMediaWrap.style.transform = isZoomed ? `scale(${z.scale})` : "scale(1)";
+      }
+      if (amStage) {
+        amStage.classList.toggle("is-zoomed", isZoomed);
+        amStage.classList.toggle("is-loupe", isLoupe);
+      }
+      if (amLoupe && !isLoupe) amLoupe.classList.remove("is-visible");
+      if (amZoomBtn) {
+        amZoomBtn.setAttribute("aria-pressed", String(isZoomed));
+        amZoomBtn.classList.toggle("is-active", isZoomed);
+      }
+      if (amZoomLabel) {
+        amZoomLabel.textContent = isZoomed ? "Reset Full Tattoo View" : `Magnify "Proxima" Name (${z.scale.toFixed(1)}×)`;
+      }
+      if (amLoupeBtn) {
+        amLoupeBtn.setAttribute("aria-pressed", String(isLoupe));
+        amLoupeBtn.classList.toggle("is-active", isLoupe);
+      }
+      if (amLoupeLabel) {
+        amLoupeLabel.textContent = isLoupe ? "Disable Free Loupe" : "Free Magnifier Loupe";
+      }
+      if (amModeBadge) {
+        amModeBadge.textContent = isZoomed
+          ? `LOCKED · ${z.label} (${z.scale.toFixed(1)}×)`
+          : isLoupe
+            ? "OPTICAL LOUPE · 3.0×"
+            : "FULL VIEW";
+      }
+      if (amStageHint) {
+        amStageHint.textContent = isZoomed
+          ? "SHOWING ULTRA-CLEAR MACRO ZOOM ON \"PROXIMA\" · CLICK IMAGE TO RESET"
+          : isLoupe
+            ? "MOVE CURSOR OR DRAG FINGER OVER THE TATTOO FOR 3.0× OPTICAL ZOOM"
+            : "CLICK THE RED TARGET OR BUTTON TO MAGNIFY \"PROXIMA\"";
+      }
+    }
 
     function openArchiveModal(idx) {
-      modalIdx = (idx + items.length) % items.length;
-      const it = items[modalIdx];
+      const it = items[(idx + items.length) % items.length];
+      if (!it || !it.inspectable) return;
+      currentItem = it;
+      isZoomed = false;
+      isLoupe = false;
+
       if (amId) amId.textContent = it.id;
-      if (amCat) amCat.textContent = "[ " + it.cat + " ]";
+      if (amCat) amCat.textContent = "[ " + it.cat.toUpperCase() + " · FULL RESOLUTION ]";
       if (amYear) amYear.textContent = it.year + " // " + it.cat.toUpperCase();
       if (amTitle) amTitle.textContent = it.title;
       if (amDesc) amDesc.textContent = it.desc;
+      if (amPhoto && it.logo) {
+        amPhoto.src = it.logo;
+        amPhoto.alt = it.title;
+      }
+      if (amLoupe && it.logo) {
+        amLoupe.style.backgroundImage = `url("${it.logo}")`;
+      }
       if (amPerson) {
         if (it.person && it.person.photo) {
           amPerson.hidden = false;
@@ -427,47 +494,95 @@
         }
       }
       if (amStat) amStat.textContent = it.stat;
-      if (amCanvas) {
-        const ctx = amCanvas.getContext("2d");
-        const paintModal = (srcCanvas) => {
-          ctx.clearRect(0, 0, amCanvas.width, amCanvas.height);
-          ctx.drawImage(srcCanvas, 0, 0);
-        };
-        const hi = PX.art.card(it.art, it.seed * 23, { bg: "#0D0D11", code: it.id + " // " + it.year, logo: it.logo, fit: it.fit || "contain" }, 960, 640, () => {
-          if (items[modalIdx] === it) paintModal(hi);
-        });
-        paintModal(hi);
-      }
+      updateTattooView();
       if (PX.openModal && modal) PX.openModal(modal);
-      PX.audio.blip(1120, 0.05, 0.035);
+      if (PX.audio && PX.audio.click) PX.audio.click();
     }
 
-    if (amPrev) amPrev.addEventListener("click", () => openArchiveModal(modalIdx - 1));
-    if (amNext) amNext.addEventListener("click", () => openArchiveModal(modalIdx + 1));
+    if (amZoomBtn) {
+      amZoomBtn.addEventListener("click", () => {
+        isZoomed = !isZoomed;
+        if (isZoomed) isLoupe = false;
+        updateTattooView();
+        if (PX.audio && PX.audio.click) PX.audio.click(isZoomed ? 1.15 : 0.92);
+      });
+    }
+    if (amHotspot) {
+      amHotspot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isZoomed = true;
+        isLoupe = false;
+        updateTattooView();
+        if (PX.audio && PX.audio.click) PX.audio.click(1.18);
+      });
+    }
+    if (amLoupeBtn) {
+      amLoupeBtn.addEventListener("click", () => {
+        isLoupe = !isLoupe;
+        if (isLoupe) isZoomed = false;
+        updateTattooView();
+        if (PX.audio && PX.audio.click) PX.audio.click();
+      });
+    }
+    if (amMediaWrap) {
+      amMediaWrap.addEventListener("click", () => {
+        if (isZoomed) {
+          isZoomed = false;
+          updateTattooView();
+          if (PX.audio && PX.audio.click) PX.audio.click(0.92);
+        }
+      });
+      const moveLoupe = (e) => {
+        if (!isLoupe || !amLoupe || !amPhoto) return;
+        const r = amPhoto.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) return;
+        const x = clamp(e.clientX - r.left, 0, r.width);
+        const y = clamp(e.clientY - r.top, 0, r.height);
+        const L = 190;
+        const Z = 3.0;
+        amLoupe.style.left = `${(x - L * 0.5).toFixed(1)}px`;
+        amLoupe.style.top = `${(y - L * 0.5).toFixed(1)}px`;
+        amLoupe.style.backgroundSize = `${(r.width * Z).toFixed(1)}px ${(r.height * Z).toFixed(1)}px`;
+        amLoupe.style.backgroundPosition = `${(-(x * Z - L * 0.5)).toFixed(1)}px ${(-(y * Z - L * 0.5)).toFixed(1)}px`;
+        amLoupe.classList.add("is-visible");
+      };
+      amMediaWrap.addEventListener("pointermove", moveLoupe);
+      amMediaWrap.addEventListener("pointerdown", moveLoupe);
+      amMediaWrap.addEventListener("pointerleave", () => {
+        if (amLoupe) amLoupe.classList.remove("is-visible");
+      });
+    }
+
     PX.openArchiveById = function (id) {
       const idx = items.findIndex((x) => x.id === id);
       if (idx >= 0) openArchiveModal(idx);
     };
 
-    // Build cards + offscreen artwork sources
+    // Build cards + offscreen artwork sources (ONLY inspectable entries like A-04 have the unmissable CTA button)
     const cards = [];
     if (trackEl) {
       trackEl.innerHTML = "";
       items.forEach((it, i) => {
-        const btn = PX.el("button", "a-card" + (i % 2 === 1 ? " is-low" : ""));
-        btn.type = "button";
-        btn.innerHTML = `
+        const isSpec = Boolean(it.inspectable);
+        const cardEl = PX.el("article", "a-card" + (i % 2 === 1 ? " is-low" : "") + (isSpec ? " a-card--featured" : " a-card--static"));
+        cardEl.innerHTML = `
           <div class="a-card__frame"><canvas width="520" height="416"></canvas></div>
           <div class="a-card__meta mono"><span>${it.id} · ${it.year}</span><span>${it.cat}</span></div>
           <div class="a-card__title">${it.title}</div>
-          <div class="a-card__open mono">Inspect entry →</div>
+          ${isSpec ? `<button type="button" class="a-card__cta mono"><span class="a-card__cta-dot"></span><span>${it.ctaLabel || "Inspect Tattoo & Magnify \"Proxima\""}</span><b>⊕</b></button>` : ""}
         `;
-        btn.addEventListener("click", () => openArchiveModal(i));
-        trackEl.appendChild(btn);
+        if (isSpec) {
+          const openFn = () => openArchiveModal(i);
+          const ctaBtn = cardEl.querySelector(".a-card__cta");
+          const frameEl = cardEl.querySelector(".a-card__frame");
+          if (ctaBtn) ctaBtn.addEventListener("click", openFn);
+          if (frameEl) frameEl.addEventListener("click", openFn);
+        }
+        trackEl.appendChild(cardEl);
 
-        const c = btn.querySelector("canvas");
+        const c = cardEl.querySelector("canvas");
         const ctx = c.getContext("2d");
-        const cardObj = { el: btn, ctx, src: null, lastStep: -1 };
+        const cardObj = { el: cardEl, ctx, src: null, lastStep: -1 };
         const src = PX.art.card(it.art, it.seed * 23, {
           bg: i % 3 === 1 ? "#17171D" : C.stage,
           code: it.id,

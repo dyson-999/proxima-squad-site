@@ -609,7 +609,7 @@
         const media = mkEl("div", "ask-card__media");
         const img = document.createElement("img");
         img.className = "ask-card__photo";
-        img.src = "assets/gallery/batta-proxima-tattoo.jpg";
+        img.src = "assets/gallery/batta-proxima-tattoo.jpg?v=2";
         img.alt = "Vihanga Sathsara (Batta) Proxima Tattoo";
         media.appendChild(img);
         media.appendChild(mkEl("p", "ask-card__copy", "Moderator Vihanga Sathsara (Batta) became the very first Proxima Squad member to permanently ink \"Proxima\" in January 2025."));
