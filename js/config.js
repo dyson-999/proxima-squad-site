@@ -420,11 +420,11 @@ window.PROXIMA_CONFIG = {
 
   brandDesigner: {
     tag: "[ BRAND IDENTITY · 3D & GRAPHIC DESIGN ]",
-    badge: "OFFICIAL 2D PROX LOGO DESIGNER",
+    badge: "OFFICIAL PROX LOGO DESIGNER",
     name: "Kasun Navodya",
     role: "3D ARTIST · GRAPHIC DESIGNER",
     photo: "assets/founders/kasun.png",
-    bio: "3D Artist and Graphic Designer from the squad who designed all of our official 2D PROX logos by himself, creating the clean visual identity behind Proxima Squad."
+    bio: "3D Artist and Graphic Designer from the squad who designed all of our official PROX logos by himself, creating the clean visual identity behind Proxima Squad."
   },
 
   devSpotlight: {
@@ -435,7 +435,7 @@ window.PROXIMA_CONFIG = {
     devPhoto: "assets/founders/zabo.png",
     devRole: "AKA // ZABO · ADMIN & INDIE GAME DEV",
     studio: "Sabotage Games",
-    devBio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer. Under Sabotage Games, Binupa (Zabo) built and shipped his own full PC game on Steam in December 2026.",
+    devBio: "Proxima Squad Server Admin and an indie game developer. Under Sabotage Games, Binupa (Zabo) built and shipped his own full PC game on Steam in December 2026.",
     appId: "4279900",
     steamUrl: "https://store.steampowered.com/app/4279900/Wanderer_Wheels_A_Road_Trip_Trading_Game/",
     gameTitle: "Wanderer Wheels",
