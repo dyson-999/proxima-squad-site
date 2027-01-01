@@ -414,16 +414,48 @@ window.PROXIMA_CONFIG = {
         photo: "assets/founders/vix.png",
         bio: "Co-founder and the other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant, helping spark the friendly, zero-drama hangout that grew into 200+ members."
       }
+    ],
+    crewLabel: "[ INNER CIRCLE · CORE PILLARS ]",
+    crew: [
+      {
+        code: "CORE // 03",
+        role: "ADMIN · GAME DEV",
+        badge: "AKA // Zabo",
+        name: "Binupa Weerakoon",
+        photo: "assets/founders/zabo.png",
+        bio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer at Sabotage Games. Built and launched his full PC game Wanderer Wheels on Steam in December 2026.",
+        action: { type: "scroll", target: "squadDev", label: "Wanderer Wheels ↓" }
+      },
+      {
+        code: "CORE // 04",
+        role: "MODERATOR · LEGEND",
+        badge: "AKA // Batta",
+        name: "Vihanga Sathsara",
+        photo: "assets/founders/batta.png",
+        bio: "Server Moderator and camp legend who became the very first Proxima Squad member to permanently ink 'Proxima' in real life back in January 2025, turning a late-night hangout into lifelong loyalty.",
+        action: { type: "archive", archiveId: "A-04", label: "View Tattoo Proof →" }
+      },
+      {
+        code: "CORE // 05",
+        role: "3D ARTIST · DESIGNER",
+        badge: "BRAND ARCHITECT",
+        name: "Kasun Navodya",
+        photo: "assets/founders/kasun.png",
+        bio: "3D Artist and Graphic Designer who crafted every single official PROX logo and emblem entirely by himself. The exact interlocking crimson geometry extruded in 3D across this entire website is Kasun's original work.",
+        markStamp: "ALL PROX LOGOS BY KASUN"
+      }
     ]
   },
 
   devSpotlight: {
     tag: "[ BUILT BY THE SQUAD · STEAM RELEASE ]",
     badge: "OUT NOW ON STEAM · DEC 2026",
-    devName: "Zabo",
-    devRole: "PROXIMA SQUAD ADMIN · INDIE GAME DEV",
+    devName: "Binupa Weerakoon",
+    devCallsign: "Zabo",
+    devPhoto: "assets/founders/zabo.png",
+    devRole: "AKA // ZABO · ADMIN & INDIE GAME DEV",
     studio: "Sabotage Games",
-    devBio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer. Under Sabotage Games, Zabo built and shipped his own full PC game on Steam in December 2026.",
+    devBio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer. Under Sabotage Games, Binupa (Zabo) built and shipped his own full PC game on Steam in December 2026.",
     appId: "4279900",
     steamUrl: "https://store.steampowered.com/app/4279900/Wanderer_Wheels_A_Road_Trip_Trading_Game/",
     gameTitle: "Wanderer Wheels",

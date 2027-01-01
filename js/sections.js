@@ -421,6 +421,10 @@
 
     if (amPrev) amPrev.addEventListener("click", () => openArchiveModal(modalIdx - 1));
     if (amNext) amNext.addEventListener("click", () => openArchiveModal(modalIdx + 1));
+    PX.openArchiveById = function (id) {
+      const idx = items.findIndex((x) => x.id === id);
+      if (idx >= 0) openArchiveModal(idx);
+    };
 
     // Build cards + offscreen artwork sources
     const cards = [];
@@ -1682,6 +1686,51 @@
         <p class="founder-card__bio">${f.bio}</p>
       </article>
     `).join("");
+
+    // Render Inner Circle / Core Pillars (Binupa / Zabo, Vihanga / Batta, Kasun Navodya)
+    const crewGrid = PX.$("#crewGrid");
+    const crewTag = PX.$("#crewTag");
+    if (crewTag && cfg.crewLabel) crewTag.textContent = cfg.crewLabel;
+    if (crewGrid && Array.isArray(cfg.crew)) {
+      crewGrid.innerHTML = cfg.crew.map((m, idx) => {
+        const footHtml = m.action
+          ? `<button type="button" class="crew-card__btn mono" data-crew-idx="${idx}">${m.action.label}</button>`
+          : m.markStamp
+            ? `<div class="crew-card__stamp mono">${PX.markSVG()}<span>${m.markStamp}</span></div>`
+            : "";
+        return `
+          <article class="crew-card">
+            <span class="xh xh--tl"></span><span class="xh xh--br"></span>
+            <div class="founder-card__top mono">
+              <span>${m.code}</span>
+              <span class="founder-card__role">${m.role}</span>
+            </div>
+            <div class="crew-card__head">
+              <img class="crew-card__avatar" src="${m.photo}" alt="${m.name}" width="96" height="96" loading="lazy">
+              <div class="founder-card__id">
+                <h3 class="crew-card__name">${m.name}</h3>
+                <span class="founder-card__ign mono">${m.badge}</span>
+              </div>
+            </div>
+            <p class="crew-card__bio">${m.bio}</p>
+            ${footHtml ? `<div class="crew-card__foot">${footHtml}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+
+      PX.$$("[data-crew-idx]", crewGrid).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = cfg.crew[Number(btn.dataset.crewIdx)];
+          if (!item || !item.action) return;
+          if (PX.audio && PX.audio.click) PX.audio.click();
+          if (item.action.type === "scroll" && item.action.target) {
+            PX.scrollToId(item.action.target);
+          } else if (item.action.type === "archive" && item.action.archiveId && PX.openArchiveById) {
+            PX.openArchiveById(item.action.archiveId);
+          }
+        });
+      });
+    }
   };
 
   /* ===================================================================
@@ -1696,6 +1745,7 @@
     const badgeEl = PX.$("#devSpotBadge");
     const roleEl = PX.$("#devRole");
     const nameEl = PX.$("#devName");
+    const photoEl = PX.$("#devPhoto");
     const studioEl = PX.$("#devStudio");
     const bioEl = PX.$("#devBio");
     const appLabel = PX.$("#devAppLabel");
@@ -1722,6 +1772,10 @@
     if (badgeEl) badgeEl.textContent = cfg.badge;
     if (roleEl) roleEl.textContent = cfg.devRole;
     if (nameEl) nameEl.textContent = cfg.devName;
+    if (photoEl && cfg.devPhoto) {
+      photoEl.src = cfg.devPhoto;
+      photoEl.alt = cfg.devCallsign ? `${cfg.devName} (${cfg.devCallsign})` : cfg.devName;
+    }
     if (studioEl) studioEl.textContent = cfg.studio.toUpperCase();
     if (bioEl) bioEl.textContent = cfg.devBio;
     if (appLabel) appLabel.textContent = `[ STEAM APP // ${cfg.appId} ]`;
