@@ -445,9 +445,9 @@
       }
       if (amStageHint) {
         amStageHint.textContent = isZoomed
-          ? "SHOWING ULTRA-CLEAR MACRO ZOOM ON \"PROXIMA\" · CLICK IMAGE TO RESET"
+          ? "ZOOMED ON \"PROXIMA\" · CLICK IMAGE TO RESET"
           : isLoupe
-            ? "MOVE CURSOR OR DRAG FINGER OVER THE TATTOO FOR 3.0× OPTICAL ZOOM"
+            ? "MOVE CURSOR OR DRAG FINGER OVER THE PHOTO TO MAGNIFY"
             : "CLICK THE RED TARGET OR BUTTON TO MAGNIFY \"PROXIMA\"";
       }
     }
@@ -460,7 +460,7 @@
       isLoupe = false;
 
       if (amId) amId.textContent = it.id;
-      if (amCat) amCat.textContent = "[ " + it.cat.toUpperCase() + " · FULL RESOLUTION ]";
+      if (amCat) amCat.textContent = "[ SQUAD " + it.cat.toUpperCase() + " · " + it.year + " ]";
       if (amYear) amYear.textContent = it.year + " // " + it.cat.toUpperCase();
       if (amTitle) amTitle.textContent = it.title;
       if (amDesc) amDesc.textContent = it.desc;
