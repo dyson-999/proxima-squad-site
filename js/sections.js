@@ -1683,4 +1683,182 @@
       </article>
     `).join("");
   };
+
+  /* ===================================================================
+     07B-2 — BUILT BY THE SQUAD: ZABO (ADMIN & INDIE DEV) / STEAM SPOTLIGHT
+     =================================================================== */
+  PX.initDevSpotlight = function () {
+    const cfg = PX.cfg.devSpotlight;
+    const card = PX.$("#devSpotCard");
+    if (!cfg || !card) return;
+
+    const tagEl = PX.$("#devSpotTag");
+    const badgeEl = PX.$("#devSpotBadge");
+    const roleEl = PX.$("#devRole");
+    const nameEl = PX.$("#devName");
+    const studioEl = PX.$("#devStudio");
+    const bioEl = PX.$("#devBio");
+    const appLabel = PX.$("#devAppLabel");
+    const frameIdxEl = PX.$("#devFrameIdx");
+    const captionEl = PX.$("#devCaption");
+    const routeStopEl = PX.$("#devRouteStop");
+    const routePin = PX.$("#devRoutePin");
+    const routeFill = PX.$("#devRouteFill");
+    const coverImg = PX.$("#devCoverImg");
+    const capLink = PX.$("#devCapsuleLink");
+    const steamBtn = PX.$("#devSteamBtn");
+    const nextBtn = PX.$("#devNextBtn");
+    const titleEl = PX.$("#devGameTitle");
+    const subEl = PX.$("#devGameSub");
+    const descEl = PX.$("#devGameDesc");
+    const specsEl = PX.$("#devSpecs");
+    const tagsEl = PX.$("#devTags");
+    const thumbsEl = PX.$("#devThumbs");
+    const stageEl = PX.$("#devStage");
+    const imgA = PX.$("#devImgA");
+    const imgB = PX.$("#devImgB");
+
+    if (tagEl) tagEl.textContent = cfg.tag;
+    if (badgeEl) badgeEl.textContent = cfg.badge;
+    if (roleEl) roleEl.textContent = cfg.devRole;
+    if (nameEl) nameEl.textContent = cfg.devName;
+    if (studioEl) studioEl.textContent = cfg.studio.toUpperCase();
+    if (bioEl) bioEl.textContent = cfg.devBio;
+    if (appLabel) appLabel.textContent = `[ STEAM APP // ${cfg.appId} ]`;
+    if (coverImg) coverImg.src = cfg.cover;
+    if (capLink) capLink.href = cfg.steamUrl;
+    if (steamBtn) steamBtn.href = cfg.steamUrl;
+    if (titleEl) titleEl.textContent = cfg.gameTitle;
+    if (subEl) subEl.textContent = cfg.gameSubtitle.toUpperCase();
+    if (descEl) descEl.textContent = cfg.gameDesc;
+
+    if (specsEl) {
+      specsEl.innerHTML = (cfg.specs || []).map((s) =>
+        `<div class="dev-spec"><span>${s.k}</span><b>${s.v}</b></div>`
+      ).join("");
+    }
+    if (tagsEl) {
+      tagsEl.innerHTML = (cfg.tags || []).map((t) => `<span>${t}</span>`).join("");
+    }
+
+    const shots = cfg.shots || [];
+    if (!shots.length) return;
+
+    let active = 0;
+    let useA = true;
+    let paused = false;
+    let timer = null;
+
+    const thumbBtns = [];
+    if (thumbsEl) {
+      thumbsEl.innerHTML = "";
+      shots.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dev-thumb" + (i === 0 ? " is-active" : "");
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+        b.innerHTML = `<img src="${s.img}" alt="${s.label}" loading="lazy"><span class="mono">${PX.pad(i + 1)} ${s.label}</span>`;
+        b.addEventListener("click", () => {
+          showShot(i, true);
+          if (PX.audio && PX.audio.click) PX.audio.click();
+        });
+        b.addEventListener("pointerenter", () => {
+          if (PX.audio && PX.audio.hover) PX.audio.hover();
+        });
+        thumbsEl.appendChild(b);
+        thumbBtns.push(b);
+      });
+    }
+
+    function showShot(idx, userTriggered) {
+      const next = ((idx % shots.length) + shots.length) % shots.length;
+      const s = shots[next];
+      const changed = next !== active;
+      active = next;
+
+      if (imgA && imgB && changed) {
+        const incoming = useA ? imgB : imgA;
+        const outgoing = useA ? imgA : imgB;
+        const token = active;
+        const commit = () => {
+          if (active !== token) return;
+          incoming.classList.add("is-active");
+          outgoing.classList.remove("is-active");
+          useA = !useA;
+        };
+        incoming.onload = null;
+        incoming.alt = `${cfg.gameTitle} - ${s.label}`;
+        if (incoming.getAttribute("src") === s.img && incoming.complete) {
+          commit();
+        } else {
+          incoming.onload = commit;
+          incoming.src = s.img;
+          if (incoming.complete) commit();
+        }
+      } else if (imgA && !imgA.getAttribute("src")) {
+        imgA.src = s.img;
+      }
+
+      if (frameIdxEl) frameIdxEl.textContent = `${PX.pad(next + 1)} / ${PX.pad(shots.length)} · ${s.stop}`;
+      if (captionEl) captionEl.textContent = s.caption;
+      if (routeStopEl) routeStopEl.textContent = s.stop;
+      const pct = shots.length > 1 ? 4 + (next / (shots.length - 1)) * 92 : 50;
+      if (routePin) routePin.style.left = `${pct.toFixed(1)}%`;
+      if (routeFill) routeFill.style.width = `${pct.toFixed(1)}%`;
+
+      thumbBtns.forEach((b, i) => {
+        const on = i === next;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+
+      if (userTriggered) resetCycle();
+    }
+
+    function resetCycle() {
+      if (timer) clearInterval(timer);
+      if (PX.reduced) return;
+      timer = setInterval(() => {
+        if (!paused && !document.hidden) showShot(active + 1, false);
+      }, 4800);
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        showShot(active + 1, true);
+        if (PX.audio && PX.audio.click) PX.audio.click();
+      });
+    }
+
+    // Subtle 3D perspective cursor tilt + specular light sheen on desktop
+    if (stageEl && !PX.isTouch && !PX.reduced) {
+      let rx = 0, ry = 0, trx = 0, tryY = 0;
+      stageEl.addEventListener("pointerenter", () => { paused = true; });
+      stageEl.addEventListener("pointermove", (e) => {
+        const r = stageEl.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return;
+        const nx = (e.clientX - r.left) / r.width;
+        const ny = (e.clientY - r.top) / r.height;
+        trx = (0.5 - ny) * 5.2;
+        tryY = (nx - 0.5) * 6.5;
+        stageEl.style.setProperty("--gx", `${(nx * 100).toFixed(1)}%`);
+        stageEl.style.setProperty("--gy", `${(ny * 100).toFixed(1)}%`);
+      });
+      stageEl.addEventListener("pointerleave", () => {
+        paused = false;
+        trx = 0; tryY = 0;
+      });
+      PX.addTicker(card, (_, dt) => {
+        rx = damp(rx, trx, 7, dt);
+        ry = damp(ry, tryY, 7, dt);
+        stageEl.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+    } else if (stageEl) {
+      stageEl.addEventListener("click", () => showShot(active + 1, true));
+    }
+
+    showShot(0, false);
+    resetCycle();
+  };
 })();

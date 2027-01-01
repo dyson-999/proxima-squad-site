@@ -417,6 +417,35 @@ window.PROXIMA_CONFIG = {
     ]
   },
 
+  devSpotlight: {
+    tag: "[ BUILT BY THE SQUAD · STEAM RELEASE ]",
+    badge: "OUT NOW ON STEAM · DEC 2026",
+    devName: "Zabo",
+    devRole: "PROXIMA SQUAD ADMIN · INDIE GAME DEV",
+    studio: "Sabotage Games",
+    devBio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer. Under Sabotage Games, Zabo built and shipped his own full PC game on Steam in December 2026.",
+    appId: "4279900",
+    steamUrl: "https://store.steampowered.com/app/4279900/Wanderer_Wheels_A_Road_Trip_Trading_Game/",
+    gameTitle: "Wanderer Wheels",
+    gameSubtitle: "A Road Trip Trading Game",
+    gameDesc: "Turn an old cargo van into a mobile shop, drive scenic countryside roads, repair worn goods to raise their value, help eccentric locals for Karma, and earn enough to bring your wife home.",
+    cover: "assets/dev/ww-cover.jpg",
+    specs: [
+      { k: "STUDIO", v: "SABOTAGE GAMES" },
+      { k: "RELEASED", v: "DEC 3, 2026" },
+      { k: "GENRE", v: "COZY ROAD-TRIP SIM" },
+      { k: "SUPPORT", v: "FULL CONTROLLER / PC" }
+    ],
+    tags: ["Mobile Van Shop", "Item Restoration", "Karma & Side Quests", "Camping & Fuel"],
+    shots: [
+      { img: "assets/dev/ww-highway.jpg", label: "HIGHWAY",       stop: "OPEN HIGHWAY",      caption: "Cruise sunlit mountain roads in your loaded cargo van." },
+      { img: "assets/dev/ww-stall.jpg",   label: "TRADING STALL", stop: "ROADSIDE MARKET",   caption: "Set up your pop-up shop and bargain with passing locals." },
+      { img: "assets/dev/ww-station.jpg", label: "GAS STOP",      stop: "PINERIDGE HOLLOW",  caption: "Refuel at dusk, grab supplies, and take on town odd jobs." },
+      { img: "assets/dev/ww-store.jpg",   label: "LOCAL SHOP",    stop: "TOWN SUPPLY",       caption: "Buy low, meet memorable characters, and follow Jack's story." },
+      { img: "assets/dev/ww-sunset.jpg",  label: "SUNSET CAMP",   stop: "ROAD HOME",         caption: "Pull over at golden hour, camp out, and plan the next mile." }
+    ]
+  },
+
   merch: {
     tag: "[ MERCH · CONCEPT 01 ]",
     status: "CONCEPT · IN DEVELOPMENT",
@@ -451,7 +480,7 @@ window.PROXIMA_CONFIG = {
 
   footer: {
     columns: [
-      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "Proxima Centauri", href: "#proxima" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
+      { title: "Explore", links: [ { label: "Squads & Bots", href: "#squads" }, { label: "Proxima Centauri", href: "#proxima" }, { label: "Zabo's Steam Game", href: "#squadDev" }, { label: "Archive", href: "#archive" }, { label: "Merch Concept", href: "#merch" } ] },
       { title: "Community", links: [ { label: "Join Discord", href: "https://discord.gg/kb7uDbZepf" }, { label: "Live Network", href: "#network" }, { label: "Server Dispatch", href: "#logs" }, { label: "Founders", href: "#founders" } ] },
       { title: "Prox Apps", links: [ { label: "Ask Prox Morgan", href: "#ask" }, { label: "High Noon Duel", href: "#duel" }, { label: "Frontier Radio (/play)", href: "#proxApps" }, { label: "Campfire Ranks", href: "#path" } ] }
     ],

@@ -310,6 +310,7 @@
   safeInit("globe", PX.initGlobe);
   safeInit("quotes", PX.initQuotes);
   safeInit("founders", PX.initFounders);
+  safeInit("devSpotlight", PX.initDevSpotlight);
   safeInit("merch", PX.initMerch);
   safeInit("cta", PX.initCTA);
   safeInit("footer", PX.initFooter);
