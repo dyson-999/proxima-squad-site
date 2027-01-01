@@ -35,7 +35,7 @@
   <link rel="manifest" href="/site.webmanifest?v=2">
   <link rel="preload" href="assets/fonts/PlusJakartaSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=46">
+  <link rel="stylesheet" href="css/style.css?v=47">
 </head>
 <body>
 
@@ -321,13 +321,6 @@
       </div>
       <div class="founders__grid" id="foundersGrid"></div>
 
-      <!-- Inner Circle / Core Crew (Zabo, Batta, Kasun Navodya) -->
-      <div class="crew-head mono" id="crewHeadWrap">
-        <span class="crew-head__tag" id="crewTag">[ INNER CIRCLE · CORE PILLARS ]</span>
-        <span class="crew-head__note">THE BUILDERS, CREATORS &amp; LEGENDS SHAPING PROXIMA SQUAD</span>
-      </div>
-      <div class="crew__grid" id="crewGrid"></div>
-
       <!-- Astrophile Origin Lore + Live Proxima Centauri Sri Lanka Sky Tracker -->
       <div class="proxima-banner-wrap">
         <article class="proxima-banner" id="proximaBanner">
@@ -432,6 +425,35 @@
                   <span>Next Scene</span><b class="btn__arrow">→</b>
                 </button>
               </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Compact Brand Identity Credit: Kasun Navodya (3D Artist & Graphic Designer) -->
+      <div class="brand-credit-wrap" id="brandCredit">
+        <article class="brand-credit">
+          <span class="xh xh--tl"></span><span class="xh xh--tr"></span><span class="xh xh--bl"></span><span class="xh xh--br"></span>
+          <div class="brand-credit__top mono">
+            <span class="brand-credit__kicker" id="designerTag">[ BRAND IDENTITY · 3D &amp; GRAPHIC DESIGN ]</span>
+            <span class="brand-credit__badge" id="designerBadge">ORIGINAL PROX LOGO ARCHITECT</span>
+          </div>
+          <div class="brand-credit__body">
+            <div class="brand-credit__person">
+              <img class="brand-credit__avatar" id="designerPhoto" src="assets/founders/kasun.png" alt="Kasun Navodya" width="84" height="84" loading="lazy">
+              <div class="brand-credit__copy">
+                <div class="brand-credit__head">
+                  <h3 class="brand-credit__name" id="designerName">Kasun Navodya</h3>
+                  <span class="brand-credit__role mono" id="designerRole">3D ARTIST · GRAPHIC DESIGNER</span>
+                </div>
+                <p class="brand-credit__bio" id="designerBio"></p>
+              </div>
+            </div>
+            <div class="brand-credit__showcase" aria-hidden="true">
+              <span class="brand-credit__wm" data-wordmark></span>
+              <span class="brand-credit__sep"></span>
+              <span class="brand-credit__mk" id="designerMark"></span>
+              <span class="brand-credit__cap mono">ALL PROX LOGOS BY KASUN</span>
             </div>
           </div>
         </article>
@@ -576,6 +598,7 @@
           <span class="mono" id="amYear"></span>
           <h3 id="amTitle"></h3>
           <p id="amDesc"></p>
+          <div class="modal__person" id="amPerson" hidden></div>
           <div class="modal__stat mono"><span>RECORD</span><b id="amStat"></b></div>
           <div class="btn-row"><button class="btn btn--rail" id="amPrev">← Prev</button><button class="btn btn--rail" id="amNext">Next →</button></div>
         </div>
@@ -829,18 +852,18 @@
 
   <script src="js/vendor/three.min.js"></script>
   <script src="js/brand-geometry.js"></script>
-  <script src="js/config.js?v=46"></script>
+  <script src="js/config.js?v=47"></script>
   <script src="js/core.js?v=37"></script>
   <script src="js/qr.js"></script>
   <script src="js/art.js?v=37"></script>
   <script src="js/intro.js?v=38"></script>
   <script src="js/helix.js?v=37"></script>
-  <script src="js/sections.js?v=46"></script>
+  <script src="js/sections.js?v=47"></script>
   <script src="js/merch3d.js"></script>
   <script src="js/globe.js"></script>
   <script src="js/cta.js?v=37"></script>
   <script src="js/duel.js"></script>
-  <script src="js/ask.js?v=36"></script>
+  <script src="js/ask.js?v=47"></script>
   <script src="js/proxima.js?v=37"></script>
   <script src="js/motion.js"></script>
   <script src="js/live.js?v=35"></script>
