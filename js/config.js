@@ -420,11 +420,11 @@ window.PROXIMA_CONFIG = {
 
   brandDesigner: {
     tag: "[ BRAND IDENTITY · 3D & GRAPHIC DESIGN ]",
-    badge: "ORIGINAL PROX LOGO ARCHITECT",
+    badge: "OFFICIAL 2D PROX LOGO DESIGNER",
     name: "Kasun Navodya",
     role: "3D ARTIST · GRAPHIC DESIGNER",
     photo: "assets/founders/kasun.png",
-    bio: "The 3D Artist and Graphic Designer who designed every single official PROX logo and emblem entirely by himself. The exact interlocking crimson geometry extruded in 3D across the Discord server and this website is Kasun's original craft."
+    bio: "3D Artist and Graphic Designer from the squad who designed all of our official 2D PROX logos by himself, creating the clean visual identity behind Proxima Squad."
   },
 
   devSpotlight: {
