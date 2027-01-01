@@ -390,6 +390,7 @@
     const amYear = PX.$("#amYear");
     const amTitle = PX.$("#amTitle");
     const amDesc = PX.$("#amDesc");
+    const amPerson = PX.$("#amPerson");
     const amStat = PX.$("#amStat");
     const amPrev = PX.$("#amPrev");
     const amNext = PX.$("#amNext");
@@ -403,6 +404,28 @@
       if (amYear) amYear.textContent = it.year + " // " + it.cat.toUpperCase();
       if (amTitle) amTitle.textContent = it.title;
       if (amDesc) amDesc.textContent = it.desc;
+      if (amPerson) {
+        if (it.person && it.person.photo) {
+          amPerson.hidden = false;
+          amPerson.innerHTML = "";
+          const pImg = document.createElement("img");
+          pImg.className = "modal__person-av";
+          pImg.src = it.person.photo;
+          pImg.alt = it.person.name || "";
+          const pInfo = document.createElement("div");
+          pInfo.className = "modal__person-info";
+          const pName = document.createElement("b");
+          pName.textContent = it.person.name || "";
+          const pRole = document.createElement("span");
+          pRole.className = "mono";
+          pRole.textContent = it.person.badge || "";
+          pInfo.append(pName, pRole);
+          amPerson.append(pImg, pInfo);
+        } else {
+          amPerson.hidden = true;
+          amPerson.innerHTML = "";
+        }
+      }
       if (amStat) amStat.textContent = it.stat;
       if (amCanvas) {
         const ctx = amCanvas.getContext("2d");
@@ -1556,12 +1579,30 @@
       nBar.innerHTML = `<span>LOG // ${PX.pad(i + 1)}</span><span>VERIFIED</span>`;
       const p = document.createElement("p");
       p.textContent = `“${q.text}”`;
-      const ft = PX.el("footer", "mono");
-      const b = document.createElement("b");
-      b.textContent = q.who;
-      const sp = document.createElement("span");
-      sp.textContent = q.role;
-      ft.append(b, sp);
+      const ft = PX.el("footer", "mono" + (q.avatar ? " quote__foot--av" : ""));
+      if (q.avatar) {
+        const av = document.createElement("img");
+        av.className = "quote__avatar";
+        av.src = q.avatar;
+        av.alt = q.who || "";
+        av.width = 40;
+        av.height = 40;
+        av.loading = "lazy";
+        const meta = document.createElement("div");
+        meta.className = "quote__foot-meta";
+        const b = document.createElement("b");
+        b.textContent = q.who;
+        const sp = document.createElement("span");
+        sp.textContent = q.role;
+        meta.append(b, sp);
+        ft.append(av, meta);
+      } else {
+        const b = document.createElement("b");
+        b.textContent = q.who;
+        const sp = document.createElement("span");
+        sp.textContent = q.role;
+        ft.append(b, sp);
+      }
       art.append(nBar, p, ft);
 
       if (q.secret) {
@@ -1687,49 +1728,23 @@
       </article>
     `).join("");
 
-    // Render Inner Circle / Core Pillars (Binupa / Zabo, Vihanga / Batta, Kasun Navodya)
-    const crewGrid = PX.$("#crewGrid");
-    const crewTag = PX.$("#crewTag");
-    if (crewTag && cfg.crewLabel) crewTag.textContent = cfg.crewLabel;
-    if (crewGrid && Array.isArray(cfg.crew)) {
-      crewGrid.innerHTML = cfg.crew.map((m, idx) => {
-        const footHtml = m.action
-          ? `<button type="button" class="crew-card__btn mono" data-crew-idx="${idx}">${m.action.label}</button>`
-          : m.markStamp
-            ? `<div class="crew-card__stamp mono">${PX.markSVG()}<span>${m.markStamp}</span></div>`
-            : "";
-        return `
-          <article class="crew-card">
-            <span class="xh xh--tl"></span><span class="xh xh--br"></span>
-            <div class="founder-card__top mono">
-              <span>${m.code}</span>
-              <span class="founder-card__role">${m.role}</span>
-            </div>
-            <div class="crew-card__head">
-              <img class="crew-card__avatar" src="${m.photo}" alt="${m.name}" width="96" height="96" loading="lazy">
-              <div class="founder-card__id">
-                <h3 class="crew-card__name">${m.name}</h3>
-                <span class="founder-card__ign mono">${m.badge}</span>
-              </div>
-            </div>
-            <p class="crew-card__bio">${m.bio}</p>
-            ${footHtml ? `<div class="crew-card__foot">${footHtml}</div>` : ""}
-          </article>
-        `;
-      }).join("");
-
-      PX.$$("[data-crew-idx]", crewGrid).forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = cfg.crew[Number(btn.dataset.crewIdx)];
-          if (!item || !item.action) return;
-          if (PX.audio && PX.audio.click) PX.audio.click();
-          if (item.action.type === "scroll" && item.action.target) {
-            PX.scrollToId(item.action.target);
-          } else if (item.action.type === "archive" && item.action.archiveId && PX.openArchiveById) {
-            PX.openArchiveById(item.action.archiveId);
-          }
-        });
-      });
+    // Compact Brand Designer Credit (Kasun Navodya, right after Zabo's game spotlight)
+    const des = PX.cfg.brandDesigner;
+    if (des) {
+      const dTag = PX.$("#designerTag");
+      const dBadge = PX.$("#designerBadge");
+      const dPhoto = PX.$("#designerPhoto");
+      const dName = PX.$("#designerName");
+      const dRole = PX.$("#designerRole");
+      const dBio = PX.$("#designerBio");
+      const dMark = PX.$("#designerMark");
+      if (dTag) dTag.textContent = des.tag;
+      if (dBadge) dBadge.textContent = des.badge;
+      if (dPhoto && des.photo) { dPhoto.src = des.photo; dPhoto.alt = des.name; }
+      if (dName) dName.textContent = des.name;
+      if (dRole) dRole.textContent = des.role;
+      if (dBio) dBio.textContent = des.bio;
+      if (dMark) dMark.innerHTML = PX.markSVG();
     }
   };
 

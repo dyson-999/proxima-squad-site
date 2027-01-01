@@ -591,17 +591,37 @@
       }
 
       if (cardType === "batta") {
-        cardEl.appendChild(mkCardHead("[ SQUAD MILESTONE · JAN 2025 ]", "MOD BATTA", true));
+        cardEl.appendChild(mkCardHead("[ SQUAD MILESTONE · JAN 2025 ]", "VIHANGA · MOD BATTA", true));
+        const profile = mkEl("div", "ask-card__row");
+        const who = mkEl("div", "ask-card__who");
+        const av = document.createElement("img");
+        av.className = "ask-card__av ask-card__av--round";
+        av.src = "assets/founders/batta.png";
+        av.alt = "Vihanga Sathsara (Batta)";
+        who.appendChild(av);
+        const info = mkEl("div", "");
+        info.appendChild(mkEl("div", "ask-card__name", "Vihanga Sathsara"));
+        info.appendChild(mkEl("div", "ask-card__sub mono", "AKA // BATTA · MODERATOR"));
+        who.appendChild(info);
+        profile.appendChild(who);
+        profile.appendChild(mkEl("span", "ask-card__rank mono", "1ST TATTOO"));
+        cardEl.appendChild(profile);
         const media = mkEl("div", "ask-card__media");
         const img = document.createElement("img");
         img.className = "ask-card__photo";
         img.src = "assets/gallery/batta-proxima-tattoo.jpg";
-        img.alt = "Batta Proxima Tattoo";
+        img.alt = "Vihanga Sathsara (Batta) Proxima Tattoo";
         media.appendChild(img);
-        media.appendChild(mkEl("p", "ask-card__copy", "Moderator Batta became the very first Proxima Squad member to permanently ink \"Proxima\" onto his hand in January 2025."));
+        media.appendChild(mkEl("p", "ask-card__copy", "Moderator Vihanga Sathsara (Batta) became the very first Proxima Squad member to permanently ink \"Proxima\" in January 2025."));
         cardEl.appendChild(media);
         const acts = mkEl("div", "ask-card__actions");
-        acts.appendChild(mkActionBtn("View Full Photo in Archive →", () => jumpToSection("archive")));
+        acts.appendChild(mkActionBtn("Inspect Full Entry →", () => {
+          PX.closeModal(modal);
+          setTimeout(() => {
+            if (PX.openArchiveById) PX.openArchiveById("A-04");
+            else PX.scrollToId("archive");
+          }, 260);
+        }));
         cardEl.appendChild(acts);
         return;
       }

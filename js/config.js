@@ -263,7 +263,7 @@ window.PROXIMA_CONFIG = {
       { id: "A-01", year: "2022",     cat: "Origin",     title: "Ditching Telegram",     desc: "June 2022: two friends, Dyson and Vix, spin up a private Discord server just to play Valorant together with better voice chat than Telegram.", stat: "2 friends · Est. Jun 2022", art: "mark",   logo: "assets/gallery/archive-origin.jpg?v=2",   fit: "contain", seed: 21 },
       { id: "A-02", year: "2023",     cat: "Community",  title: "Beyond one game",       desc: "What began as a Valorant duo lobby expanded into multi-game squad nights. Today 32 active members play 51+ different games in a single week.", stat: "51+ games weekly", art: "target", logo: "assets/gallery/archive-games-stats.jpg",  fit: "contain", seed: 22 },
       { id: "A-03", year: "2024",     cat: "Growth",     title: "200+ members strong",   desc: "Friendly zero-drama vibes, active voice channels, and late-night hangouts turned a private voice room into a 206-member Discord community.", stat: "150+ → 206 members", art: "dots",   logo: "assets/gallery/archive-server-card.jpg",  fit: "contain", seed: 23 },
-      { id: "A-04", year: "JAN 2025", cat: "Legend",     title: "Proxima in ink",        desc: "January 2025: Moderator Batta became the first member in Proxima Squad history to permanently ink 'Proxima' on his arm, turning a late-night gaming hangout into lifelong loyalty.", stat: "1st Squad Tattoo · Batta (Mod)", art: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain", seed: 29 },
+      { id: "A-04", year: "JAN 2025", cat: "Legend",     title: "Proxima in ink",        desc: "January 2025: Moderator Vihanga Sathsara (Batta) became the first member in Proxima Squad history to permanently ink 'Proxima' on his arm, turning a late-night gaming hangout into lifelong loyalty.", stat: "1st Squad Tattoo · Vihanga Sathsara (Batta)", person: { name: "Vihanga Sathsara", badge: "AKA // BATTA · MODERATOR", photo: "assets/founders/batta.png" }, art: "mark",   logo: "assets/gallery/batta-proxima-tattoo.jpg", fit: "contain", seed: 29 },
       { id: "A-05", year: "2025",     cat: "Identity",   title: "The PROX mark",         desc: "Proxima Squad locks in its signature interlocking red emblem, official PROX guild tag, and Sri Lanka late-lobby identity.", stat: "Tag: [ PROX ]", art: "stairs", logo: "assets/brand/prox-banner.png",            fit: "contain", seed: 24 },
       { id: "A-06", year: "2026",     cat: "Prox App 1", title: "Prox Morgan awakens",   desc: "Launched our custom 24/7 Arthur Morgan voice bot in Hangout, upgraded to RVC v2 across 795 clips with soundboard, duels, and WANTED posters.", stat: "795 RVC v2 clips", art: "bars",   logo: "assets/bots/prox-morgan.jpg",             fit: "contain", seed: 25 },
       { id: "A-07", year: "2026",     cat: "System",     title: "The Proxima Gazette",   desc: "Automated nightly 11:59 PM (Sri Lanka time) recaps in #general, separate Hangout & Gaming VC tracking, Outlaw ranks, and 8 PM-5 AM crackling campfire audio.", stat: "Daily 11:59 PM SL", art: "grid",   logo: "assets/gallery/proxima-gazette.jpg",      fit: "contain", seed: 26 },
@@ -384,9 +384,10 @@ window.PROXIMA_CONFIG = {
         secret: "Lose three ranked games in a row? Switch to ROB RUN or a late-night watch party. Never end on a tilt."
       },
       {
-        text: "In January 2025, Moderator Batta became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.",
-        who: "BATTA · PROXIMA IN INK",
+        text: "In January 2025, Moderator Vihanga Sathsara (Batta) became the first member of Proxima Squad to permanently ink 'Proxima' on his arm, proof that this crew is way more than just a voice lobby.",
+        who: "VIHANGA SATHSARA · BATTA",
         role: "MODERATOR · 1ST SQUAD TATTOO · JAN 2025",
+        avatar: "assets/founders/batta.png",
         secretTag: "ARTHUR NOTE",
         secret: "Now that is true gang loyalty, partner. First outlaw in camp history to wear Proxima in real ink."
       }
@@ -414,37 +415,16 @@ window.PROXIMA_CONFIG = {
         photo: "assets/founders/vix.png",
         bio: "Co-founder and the other half of Lobby Zero. Teamed up with Dyson on day one to leave Telegram behind for Valorant, helping spark the friendly, zero-drama hangout that grew into 200+ members."
       }
-    ],
-    crewLabel: "[ INNER CIRCLE · CORE PILLARS ]",
-    crew: [
-      {
-        code: "CORE // 03",
-        role: "ADMIN · GAME DEV",
-        badge: "AKA // Zabo",
-        name: "Binupa Weerakoon",
-        photo: "assets/founders/zabo.png",
-        bio: "Server Admin, one of Dyson's closest friends right alongside Vix, and a real indie game developer at Sabotage Games. Built and launched his full PC game Wanderer Wheels on Steam in December 2026.",
-        action: { type: "scroll", target: "squadDev", label: "Wanderer Wheels ↓" }
-      },
-      {
-        code: "CORE // 04",
-        role: "MODERATOR · LEGEND",
-        badge: "AKA // Batta",
-        name: "Vihanga Sathsara",
-        photo: "assets/founders/batta.png",
-        bio: "Server Moderator and camp legend who became the very first Proxima Squad member to permanently ink 'Proxima' in real life back in January 2025, turning a late-night hangout into lifelong loyalty.",
-        action: { type: "archive", archiveId: "A-04", label: "View Tattoo Proof →" }
-      },
-      {
-        code: "CORE // 05",
-        role: "3D ARTIST · DESIGNER",
-        badge: "BRAND ARCHITECT",
-        name: "Kasun Navodya",
-        photo: "assets/founders/kasun.png",
-        bio: "3D Artist and Graphic Designer who crafted every single official PROX logo and emblem entirely by himself. The exact interlocking crimson geometry extruded in 3D across this entire website is Kasun's original work.",
-        markStamp: "ALL PROX LOGOS BY KASUN"
-      }
     ]
+  },
+
+  brandDesigner: {
+    tag: "[ BRAND IDENTITY · 3D & GRAPHIC DESIGN ]",
+    badge: "ORIGINAL PROX LOGO ARCHITECT",
+    name: "Kasun Navodya",
+    role: "3D ARTIST · GRAPHIC DESIGNER",
+    photo: "assets/founders/kasun.png",
+    bio: "The 3D Artist and Graphic Designer who designed every single official PROX logo and emblem entirely by himself. The exact interlocking crimson geometry extruded in 3D across the Discord server and this website is Kasun's original craft."
   },
 
   devSpotlight: {
