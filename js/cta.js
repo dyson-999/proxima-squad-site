@@ -1194,7 +1194,6 @@
     const pfDownload = PX.$("#pfDownload");
     const pfActionAlt = PX.$("#pfActionAlt");
     const pmSerial = PX.$("#pmSerial");
-    const pfQrBtns = PX.$$("#pfQrModes button");
     const pfScanBanner = PX.$("#pfScanBanner");
     const pfScanTitle = PX.$("#pfScanTitle");
     const pfScanSub = PX.$("#pfScanSub");
@@ -1427,16 +1426,6 @@
       }
       return authState;
     }
-
-    pfQrBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        if (isReadOnlyInspect) return;
-        qrMode = b.dataset.qr === "discord" ? "discord" : "verify";
-        pfQrBtns.forEach((el) => el.classList.toggle("is-active", el.dataset.qr === qrMode));
-        redrawPass();
-        PX.audio.blip(qrMode === "verify" ? 1020 : 840, 0.04, 0.03);
-      });
-    });
 
     if (passForm) {
       passForm.addEventListener("submit", (e) => e.preventDefault());
