@@ -861,6 +861,7 @@
       });
 
       // Preserve currently inspected star across live background refreshes
+      hoveredStar = null;
       if (prevSerial) {
         const match = memberStars.find((st) => st.member.serial === prevSerial);
         if (match) {
@@ -1110,8 +1111,16 @@
       }
     });
 
-    /* ---------- Fetch Live Constellation from Prox Morgan ---------- */
-    async function loadConstellation() {
+    /* ---------- Fetch Live Constellation from Prox Morgan (Auto-Synced, Zero Manual Refresh) ---------- */
+    let constelFetching = false;
+    let lastConstelAt = 0;
+
+    async function loadConstellation(force) {
+      if (constelFetching) return;
+      const now = Date.now();
+      if (!force && now - lastConstelAt < 4500) return;
+      constelFetching = true;
+      lastConstelAt = now;
       const url = cfg.constellationEndpoint || "/api/constellation";
       try {
         const res = await fetch(url, { cache: "no-store" });
@@ -1140,12 +1149,23 @@
         if (starLiveStat && !constellationMeta.loaded) {
           starLiveStat.textContent = "PROX MORGAN · 3D RANK MAP";
         }
+      } finally {
+        constelFetching = false;
       }
     }
-    loadConstellation();
+    loadConstellation(true);
     setInterval(() => {
-      if (!document.hidden && PX.inView(section)) loadConstellation();
-    }, 60000);
+      if (!document.hidden && PX.inView && PX.inView(section, 260)) loadConstellation(false);
+    }, 10000);
+    window.addEventListener("px:live", (ev) => {
+      const det = ev && ev.detail;
+      if (document.hidden) return;
+      if (det && det.voiceChanged) loadConstellation(true);
+      else if (PX.inView && PX.inView(section, 260) && Date.now() - lastConstelAt > 9000) loadConstellation(false);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && PX.inView && PX.inView(section, 260)) loadConstellation(true);
+    });
 
     let activeTier = -1;
     function setTier(idx, silent) {
@@ -1663,7 +1683,10 @@
 
     renderStars(0, 0.016, true);
     PX.addTicker(section, (time, dt) => renderStars(time, dt, false), (vis) => {
-      if (vis) renderStars(PX.state.time, 0.016, true);
+      if (vis) {
+        renderStars(PX.state.time, 0.016, true);
+        loadConstellation(false);
+      }
     });
   };
 

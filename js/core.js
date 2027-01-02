@@ -576,6 +576,11 @@
   PX.el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   PX.$ = (s, r = document) => r.querySelector(s);
   PX.$$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  PX.inView = function (el, margin = 120) {
+    if (!el || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom >= -margin && r.top <= (window.innerHeight || 800) + margin;
+  };
   PX.createWebGL = function (canvas, opts) {
     if (!canvas || !window.THREE) return null;
     try {

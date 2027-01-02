@@ -300,6 +300,14 @@
     if (ctaLive && online > 0) {
       ctaLive.innerHTML = `<i class="dot"></i> ${fmtNum(online)} ONLINE${inVoice > 0 ? ` · ${inVoice} IN VOICE` : ""}`;
     }
+
+    /* 6. Broadcast live state change so 3D Squad Constellation & Ask Prox auto-sync instantly */
+    const voiceSig = `${inVoice}|${rooms.map((r) => `${r.name}:${r.members}`).join(",")}`;
+    const voiceChanged = live._lastVoiceSig !== undefined && live._lastVoiceSig !== voiceSig;
+    live._lastVoiceSig = voiceSig;
+    try {
+      window.dispatchEvent(new CustomEvent("px:live", { detail: { payload, voiceChanged } }));
+    } catch (_) {}
   };
 
   /* ---------------- Option 2: Oracle Cloud Bot SSE + JSON ---------------- */
@@ -347,10 +355,17 @@
       connectSSE();
       // Pause/resume cleanly when tab is hidden
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && !live._es && !live._pollTimer) fetchOnce();
+        if (!document.hidden) fetchOnce();
       });
+      window.addEventListener("focus", () => fetchOnce());
     } else {
-      live._pollTimer = setInterval(fetchOnce, pollMs);
+      live._pollTimer = setInterval(() => {
+        if (!document.hidden) fetchOnce();
+      }, pollMs);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) fetchOnce();
+      });
+      window.addEventListener("focus", () => fetchOnce());
     }
   }
 

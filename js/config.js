@@ -36,7 +36,7 @@ window.PROXIMA_CONFIG = {
   live: {
     apiUrl: "/",
     useStream: false,       // uses edge-cached Vercel serverless proxy (/api/live)
-    pollMs: 12000,          // live refresh every 12s
+    pollMs: 8000,           // live refresh every 8s (auto-syncs voice & constellation)
     guildId: "",            // optional fallback: Discord Server ID (if Server Widget is enabled)
     inviteCode: "kb7uDbZepf" // permanent Discord invite code fallback
   },

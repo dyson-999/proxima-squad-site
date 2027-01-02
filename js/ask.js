@@ -369,8 +369,11 @@
     }
 
     /* ---------- Live Data Sync (/api/live, /api/constellation, /api/duels) ---------- */
+    let askPollTimer = null;
+    let currentCardType = "";
+
     async function refreshTelemetry(force) {
-      if (!force && Date.now() - cache.loadedAt < 20000 && cache.live) return;
+      if (!force && Date.now() - cache.loadedAt < 5000 && cache.live) return;
       cache.loadedAt = Date.now();
       const jobs = [
         fetch("/api/live", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => { if (d) cache.live = d; }).catch(() => {}),
@@ -379,7 +382,23 @@
       ];
       await Promise.all(jobs);
       if (activeTab === "member") renderMemberList(memberInput ? memberInput.value : "");
+      if (modal.classList.contains("is-open")) {
+        if (activeMemberSerial && cache.constellation && Array.isArray(cache.constellation.members)) {
+          const hit = cache.constellation.members.find((m) => (m.serial || m.callsign) === activeMemberSerial);
+          if (hit) renderMemberCard(hit);
+        } else if (currentCardType && ["overview", "voice", "games", "leaderboard"].includes(currentCardType)) {
+          renderCard(currentCardType);
+        }
+      }
     }
+
+    window.addEventListener("px:live", (ev) => {
+      const det = ev && ev.detail;
+      if (det && det.payload) cache.live = det.payload;
+      if (modal.classList.contains("is-open") && det && det.voiceChanged) {
+        refreshTelemetry(true);
+      }
+    });
 
     /* ---------- Safe DOM Builders for Live Telemetry Cards (Zero untrusted innerHTML) ---------- */
     function mkEl(tag, cls, text) {
@@ -418,6 +437,7 @@
 
     function renderCard(cardType) {
       if (!cardEl) return;
+      currentCardType = cardType || "";
       cardEl.innerHTML = "";
       cardEl.hidden = false;
 
@@ -943,7 +963,11 @@
       const o = opts || {};
       if (typeof PX.stopAudioPreview === "function") PX.stopAudioPreview();
       setTab(o.tab || "live");
-      refreshTelemetry(false);
+      refreshTelemetry(true);
+      if (askPollTimer) clearInterval(askPollTimer);
+      askPollTimer = setInterval(() => {
+        if (!document.hidden && modal.classList.contains("is-open")) refreshTelemetry(true);
+      }, 10000);
 
       if (PX.openModal) PX.openModal(modal);
       else {
@@ -967,6 +991,10 @@
 
     function cleanupAsk() {
       stopSpeech();
+      if (askPollTimer) {
+        clearInterval(askPollTimer);
+        askPollTimer = null;
+      }
       if (waveRaf) {
         cancelAnimationFrame(waveRaf);
         waveRaf = null;
