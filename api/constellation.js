@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
       payload.members = payload.members.map(attachAvatarProxy);
     }
 
-    res.setHeader("Cache-Control", "public, s-maxage=25, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", "public, s-maxage=6, stale-while-revalidate=15");
     return res.status(200).json(payload);
   } catch (_) {
     return res.status(502).json({ ok: false, error: "Could not reach Prox Morgan constellation feed" });

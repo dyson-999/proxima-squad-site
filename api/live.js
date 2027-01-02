@@ -24,8 +24,8 @@ module.exports = async function handler(req, res) {
     }
 
     const data = await upstream.json();
-    // Cache at Vercel's CDN edge for 10s (serves stale up to 30s while revalidating)
-    res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=30");
+    // Cache at Vercel's CDN edge for 5s (serves stale up to 10s while revalidating)
+    res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=10");
     return res.status(200).json(data);
   } catch (err) {
     return res.status(502).json({ ok: false, error: "Could not reach Proxima bot telemetry" });
