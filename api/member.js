@@ -1,6 +1,6 @@
-// Vercel Serverless Function — Verified Squad Member Lookup Proxy
-// Queries Prox Morgan on Oracle Cloud (/api/member?q=...) using existing
-// ORACLE_API_URL and PROXIMA_API_KEY env vars (zero extra Vercel config).
+// Vercel Serverless Function — Read-Only QR Serial Verification Proxy
+// Public username search (?q=) is disabled so nobody can impersonate or mint
+// another squad member's Squad Pass. Minting requires Discord OAuth2 (/api/auth/me).
 
 function attachProxy(m) {
   if (!m || typeof m !== "object") return m;
@@ -22,20 +22,19 @@ module.exports = async function handler(req, res) {
   }
 
   const rawSerial = String((req.query && req.query.serial) || "").trim().toUpperCase();
-  const rawQ = String((req.query && req.query.q) || "").trim().replace(/^@+/, "").trim();
-
-  if (rawSerial) {
-    if (!/^PRX-[A-F0-9]{4}-[A-F0-9]{4}$/.test(rawSerial)) {
-      return res.status(400).json({ ok: false, error: "Invalid Squad Pass serial format." });
-    }
-  } else if (rawQ.length < 2 || rawQ.length > 48) {
-    return res.status(400).json({ ok: false, error: "Enter at least 2 characters of your Discord name or nickname." });
+  if (!rawSerial) {
+    return res.status(403).json({
+      ok: false,
+      error: "Name lookup is disabled. Sign in with Discord to verify and mint your own Squad Pass."
+    });
+  }
+  if (!/^PRX-[A-F0-9]{4}-[A-F0-9]{4}$/.test(rawSerial)) {
+    return res.status(400).json({ ok: false, error: "Invalid Squad Pass serial format." });
   }
 
   try {
     const upstreamUrl = new URL("/api/member", apiUrl);
-    if (rawSerial) upstreamUrl.searchParams.set("serial", rawSerial);
-    else upstreamUrl.searchParams.set("q", rawQ);
+    upstreamUrl.searchParams.set("serial", rawSerial);
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -55,9 +54,9 @@ module.exports = async function handler(req, res) {
     }
 
     if (payload.member) payload.member = attachProxy(payload.member);
-    if (Array.isArray(payload.matches)) payload.matches = payload.matches.map(attachProxy);
+    if (Array.isArray(payload.matches)) payload.matches = [];
 
-    res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
+    res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=20");
     return res.status(200).json(payload);
   } catch (err) {
     return res.status(502).json({ ok: false, error: "Could not reach Prox Morgan verification service" });
