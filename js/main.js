@@ -340,6 +340,22 @@
     }
   })();
 
+  const urlPassAuth = (function () {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const val = (sp.get("pass_auth") || "").trim().toLowerCase();
+      if (!val) return "";
+      sp.delete("pass_auth");
+      const nextUrl = window.location.pathname + (sp.toString() ? "?" + sp.toString() : "") + window.location.hash;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", nextUrl);
+      }
+      return val;
+    } catch (_) {
+      return "";
+    }
+  })();
+
   const urlDuelChallenge = (function () {
     try {
       const sp = new URLSearchParams(window.location.search);
@@ -354,7 +370,7 @@
 
   const lines = CFG.preloader.lines;
   const bootStart = performance.now();
-  const bootDur = (PX.reduced || urlPassSerial || urlDuelChallenge) ? 220 : 1250;
+  const bootDur = (PX.reduced || urlPassSerial || urlPassAuth || urlDuelChallenge) ? 220 : 1250;
   let bootFinished = false;
 
   function finishBoot() {
@@ -371,6 +387,8 @@
     }
     if (urlPassSerial && typeof PX.verifyPassBySerial === "function") {
       PX.verifyPassBySerial(urlPassSerial);
+    } else if (urlPassAuth && typeof PX.handlePassAuthReturn === "function") {
+      PX.handlePassAuthReturn(urlPassAuth);
     } else if (urlDuelChallenge && typeof PX.openDuelModal === "function") {
       PX.openDuelModal(urlDuelChallenge);
     }

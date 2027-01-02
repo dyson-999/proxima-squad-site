@@ -1167,21 +1167,30 @@
       });
     }
 
-    /* ---------- Verified Squad Pass PNG Generator Modal (Live via Prox Morgan) ---------- */
+    /* ---------- Verified Squad Pass PNG Generator Modal (Discord OAuth2 Owner-Locked) ---------- */
     const passModal = PX.$("#passModal");
     const passForm = PX.$("#passForm");
     const passCanvas = PX.$("#passCanvas");
-    const pfLookup = PX.$("#pfLookup");
-    const pfVerifyBtn = PX.$("#pfVerifyBtn");
+    const pmTitle = PX.$("#pmTitle");
+    const pfAuthBox = PX.$("#pfAuthBox");
+    const pfAuthLoggedOut = PX.$("#pfAuthLoggedOut");
+    const pfAuthLoggedIn = PX.$("#pfAuthLoggedIn");
+    const pfAuthUser = PX.$("#pfAuthUser");
+    const pfRefreshAuth = PX.$("#pfRefreshAuth");
+    const pfLogout = PX.$("#pfLogout");
     const pfStatus = PX.$("#pfStatus");
-    const pfMatches = PX.$("#pfMatches");
+    const pfReadOnlyBox = PX.$("#pfReadOnlyBox");
+    const pfBackToMine = PX.$("#pfBackToMine");
     const pfLockedCard = PX.$("#pfLockedCard");
     const pfLockedBadge = PX.$("#pfLockedBadge");
+    const pfLockedRight = PX.$("#pfLockedRight");
     const pfCallsignVal = PX.$("#pfCallsignVal");
     const pfRankVal = PX.$("#pfRankVal");
     const pfStatsVal = PX.$("#pfStatsVal");
+    const pfEditFields = PX.$("#pfEditFields");
     const pfGame = PX.$("#pfGame");
     const pfRegion = PX.$("#pfRegion");
+    const pfBtnRow = PX.$("#pfBtnRow");
     const pfDownload = PX.$("#pfDownload");
     const pfActionAlt = PX.$("#pfActionAlt");
     const pmSerial = PX.$("#pmSerial");
@@ -1228,10 +1237,13 @@
     populateGameSelect(pfGame, PX.cfg.pass.games, PX.cfg.pass.nonGames);
     populateSelect(pfRegion, PX.cfg.pass.regions);
 
-    let verifiedMember = null;
+    let authChecked = false;
+    let authState = { authenticated: false, inServer: false, discordUser: null, member: null };
+    let displayedMember = null;     // Either owner's member OR another member inspected read-only
+    let isReadOnlyInspect = false;  // True ONLY when inspecting another member's QR/star serial
     let loadedAvatarImg = null;
     let avatarLoadToken = 0;
-    let qrMode = "verify"; // "verify" (live check + Discord join) | "discord" (direct invite)
+    let qrMode = "verify";
 
     function setStatus(text, tone) {
       if (!pfStatus) return;
@@ -1241,51 +1253,94 @@
       if (tone === "err") pfStatus.classList.add("is-err");
     }
 
-    function syncLockedUi() {
-      const v = !!verifiedMember;
-      if (pfLockedCard) pfLockedCard.classList.toggle("is-verified", v);
-      if (pfLockedBadge) pfLockedBadge.textContent = v ? "● VERIFIED BY PROX MORGAN" : "○ UNVERIFIED GUEST";
+    function syncPassUi() {
+      const m = displayedMember;
+      const isVerified = !!m;
+      const isOwner = !!(authState.authenticated && authState.inServer && authState.member && m && m.serial === authState.member.serial);
+      const canEditAndDownload = !isReadOnlyInspect && (!isVerified || isOwner);
+
+      if (pmTitle) {
+        pmTitle.textContent = isReadOnlyInspect
+          ? "Verified member pass"
+          : isOwner
+            ? "Customize & download your pass"
+            : "Verify & mint your pass";
+      }
+
+      if (pfAuthBox) pfAuthBox.hidden = isReadOnlyInspect;
+      if (pfAuthLoggedOut) pfAuthLoggedOut.hidden = !!authState.authenticated;
+      if (pfAuthLoggedIn) pfAuthLoggedIn.hidden = !authState.authenticated;
+      if (pfAuthUser && authState.authenticated) {
+        const uLabel = authState.member
+          ? `${authState.member.callsign} (${authState.member.handle})`
+          : `@${(authState.discordUser && authState.discordUser.username) || "discord"}`;
+        pfAuthUser.textContent = authState.inServer
+          ? `✓ SIGNED IN · ${uLabel}`
+          : `● SIGNED IN · ${uLabel}`;
+      }
+
+      if (pfReadOnlyBox) pfReadOnlyBox.hidden = !isReadOnlyInspect;
+      if (pfBackToMine) {
+        const sp = pfBackToMine.querySelector("span") || pfBackToMine;
+        sp.textContent = (authState.authenticated && authState.inServer)
+          ? "Back to My Verified Pass →"
+          : "Verify My Own Pass with Discord →";
+      }
+
+      if (pfEditFields) pfEditFields.hidden = !canEditAndDownload;
+      if (pfBtnRow) pfBtnRow.hidden = !canEditAndDownload;
+
+      if (pfLockedCard) pfLockedCard.classList.toggle("is-verified", isVerified);
+      if (pfLockedBadge) {
+        pfLockedBadge.textContent = isOwner
+          ? "● VERIFIED OWNER · DISCORD AUTH"
+          : isVerified
+            ? "● VERIFIED BY PROX MORGAN"
+            : "○ UNVERIFIED GUEST";
+      }
+      if (pfLockedRight) {
+        pfLockedRight.textContent = isReadOnlyInspect ? "READ-ONLY" : "BOT LOCKED";
+      }
       if (pfCallsignVal) {
-        pfCallsignVal.textContent = v
-          ? `${verifiedMember.callsign} (${verifiedMember.handle})`
-          : "CAMP VISITOR";
+        pfCallsignVal.textContent = isVerified ? `${m.callsign} (${m.handle})` : "CAMP VISITOR";
       }
       if (pfRankVal) {
-        pfRankVal.textContent = v ? verifiedMember.rank : "UNRANKED";
+        pfRankVal.textContent = isVerified ? m.rank : "UNRANKED";
       }
       if (pfStatsVal) {
-        pfStatsVal.textContent = v
-          ? `${verifiedMember.voiceTime} · $${Number(verifiedMember.bounty || 100).toLocaleString("en-US")} · ${verifiedMember.streak}d streak`
+        pfStatsVal.textContent = isVerified
+          ? `${m.voiceTime} · $${Number(m.bounty || 100).toLocaleString("en-US")} · ${m.streak}d streak`
           : "-- · $0";
       }
       if (pfDownload) {
         const sp = pfDownload.querySelector("span") || pfDownload;
-        sp.textContent = v ? "Download Verified PNG" : "Download Guest PNG";
+        sp.textContent = isOwner ? "Download Verified PNG" : "Download Guest PNG";
       }
       if (pfActionAlt) {
         const sp = pfActionAlt.querySelector("span") || pfActionAlt;
-        sp.textContent = v ? "Switch Member" : "Join Discord ↗";
+        sp.textContent = "Join Discord ↗";
       }
     }
 
     function redrawPass() {
       if (!passCanvas) return;
-      const serial = verifiedMember ? verifiedMember.serial : "PRX-GUEST-0000";
+      const m = displayedMember;
+      const serial = m ? m.serial : "PRX-GUEST-0000";
       if (pmSerial) pmSerial.textContent = serial;
       PX.art.drawPass(passCanvas, {
-        verified: !!verifiedMember,
-        callsign: verifiedMember ? verifiedMember.callsign : "CAMP VISITOR",
-        handle: verifiedMember ? verifiedMember.handle : "",
-        serverRole: verifiedMember ? verifiedMember.serverRole : "VISITOR PASS",
-        rank: verifiedMember ? verifiedMember.rank : "Camp Visitor",
-        nextRank: verifiedMember ? verifiedMember.nextRank : null,
-        rankProgress: verifiedMember ? verifiedMember.rankProgress : 0,
-        voiceTime: verifiedMember ? verifiedMember.voiceTime : "--",
-        bounty: verifiedMember ? verifiedMember.bounty : 0,
-        streak: verifiedMember ? verifiedMember.streak : 0,
-        joined: verifiedMember ? verifiedMember.joined : "",
-        online: verifiedMember ? !!verifiedMember.online : false,
-        avatarImg: verifiedMember ? loadedAvatarImg : null,
+        verified: !!m,
+        callsign: m ? m.callsign : "CAMP VISITOR",
+        handle: m ? m.handle : "",
+        serverRole: m ? m.serverRole : "VISITOR PASS",
+        rank: m ? m.rank : "Camp Visitor",
+        nextRank: m ? m.nextRank : null,
+        rankProgress: m ? m.rankProgress : 0,
+        voiceTime: m ? m.voiceTime : "--",
+        bounty: m ? m.bounty : 0,
+        streak: m ? m.streak : 0,
+        joined: m ? m.joined : "",
+        online: m ? !!m.online : false,
+        avatarImg: m ? loadedAvatarImg : null,
         qrMode,
         game: pfGame ? pfGame.value : "Valorant",
         region: pfRegion ? pfRegion.value : "Sri Lanka",
@@ -1293,21 +1348,12 @@
       });
     }
 
-    pfQrBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        qrMode = b.dataset.qr === "discord" ? "discord" : "verify";
-        pfQrBtns.forEach((el) => el.classList.toggle("is-active", el.dataset.qr === qrMode));
-        redrawPass();
-        PX.audio.blip(qrMode === "verify" ? 1020 : 840, 0.04, 0.03);
-      });
-    });
-
-    function applyVerifiedMember(member) {
-      verifiedMember = member;
+    function setDisplayedMember(member, readOnly) {
+      displayedMember = member || null;
+      isReadOnlyInspect = Boolean(readOnly && member && !(authState.member && authState.member.serial === member.serial));
       loadedAvatarImg = null;
       const myToken = ++avatarLoadToken;
 
-      // Auto-select member's currently played Discord game if available
       if (pfGame && member && member.playing) {
         const playingClean = String(member.playing).trim();
         const opts = Array.from(pfGame.options);
@@ -1327,7 +1373,7 @@
         }
       }
 
-      syncLockedUi();
+      syncPassUi();
       redrawPass();
 
       const avatarSrc = member && (member.avatarProxy || "");
@@ -1342,138 +1388,111 @@
       }
     }
 
-    function renderMatches(matches) {
-      if (!pfMatches) return;
-      if (!Array.isArray(matches) || matches.length <= 1) {
-        pfMatches.innerHTML = "";
-        pfMatches.hidden = true;
-        return;
-      }
-      pfMatches.innerHTML = "";
-      matches.forEach((m, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pass-match" + (idx === 0 ? " is-active" : "");
-
-        if (m.avatarProxy) {
-          const av = document.createElement("img");
-          av.src = m.avatarProxy;
-          av.alt = "";
-          av.loading = "lazy";
-          btn.appendChild(av);
-        } else {
-          btn.appendChild(document.createElement("span"));
-        }
-
-        const nameWrap = document.createElement("span");
-        nameWrap.className = "pass-match__name";
-        const bEl = document.createElement("b");
-        bEl.textContent = String(m.callsign || "Outlaw");
-        const smEl = document.createElement("small");
-        smEl.className = "mono";
-        smEl.textContent = String(m.handle || "");
-        nameWrap.appendChild(bEl);
-        nameWrap.appendChild(smEl);
-        btn.appendChild(nameWrap);
-
-        const rankEl = document.createElement("span");
-        rankEl.className = "pass-match__rank mono";
-        rankEl.textContent = String(m.rank || "Camp Drifter");
-        btn.appendChild(rankEl);
-
-        btn.addEventListener("click", () => {
-          PX.$$(".pass-match", pfMatches).forEach((el) => el.classList.remove("is-active"));
-          btn.classList.add("is-active");
-          applyVerifiedMember(m);
-          setStatus(`Verified ${m.callsign} (${m.handle}) · Bot rank & stats locked.`, "ok");
-          PX.audio.blip(1180, 0.05, 0.035);
-        });
-        pfMatches.appendChild(btn);
-      });
-      pfMatches.hidden = false;
-    }
-
-    function clearMember() {
-      verifiedMember = null;
-      loadedAvatarImg = null;
-      avatarLoadToken++;
-      if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
-      if (pfScanBanner) pfScanBanner.hidden = true;
-      if (pfLookup) { pfLookup.value = ""; pfLookup.focus(); }
-      setStatus("Already in Proxima Squad Discord? Enter your username or server nickname to verify & lock your real Callsign, Bot Rank & stats.", "");
-      syncLockedUi();
-      redrawPass();
-    }
-
-    async function lookupMember() {
-      const q = ((pfLookup && pfLookup.value) || "").trim().replace(/^@+/, "").trim();
-      if (q.length < 2) {
-        setStatus("Enter at least 2 characters of your Discord username or server nickname.", "err");
-        return;
-      }
-      if (pfVerifyBtn) pfVerifyBtn.disabled = true;
-      if (pfScanBanner) pfScanBanner.hidden = true;
-      setStatus("Checking Proxima Squad Discord via Prox Morgan...", "");
-      if (pfMatches) { pfMatches.innerHTML = ""; pfMatches.hidden = true; }
-
+    async function loadMySession(force, keepInspect) {
+      if (authChecked && !force) return authState;
+      authChecked = true;
       try {
-        const endpoint = (PX.cfg.pass && PX.cfg.pass.memberEndpoint) || "/api/member";
-        const r = await fetch(`${endpoint}?q=${encodeURIComponent(q)}`, { cache: "no-store" });
+        const r = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
         const data = await r.json().catch(() => null);
-        if (!r.ok || !data || !data.ok) {
-          setStatus((data && data.error) || "Could not verify right now. Make sure Prox Morgan is online.", "err");
-          return;
+        if (r.ok && data && data.ok) {
+          authState = {
+            authenticated: !!data.authenticated,
+            inServer: !!data.inServer,
+            discordUser: data.discordUser || null,
+            member: data.member || null
+          };
+        } else if (data && data.authenticated) {
+          authState = { authenticated: true, inServer: false, discordUser: null, member: null };
+          setStatus(data.error || "Signed in, but Prox Morgan could not be reached right now.", "err");
         }
-        if (!data.found || !data.member) {
-          verifiedMember = null;
-          loadedAvatarImg = null;
-          syncLockedUi();
-          redrawPass();
-          setStatus(`No Discord member matching "${q}". Check spelling or join Discord first.`, "err");
-          PX.audio.blip(340, 0.06, 0.03);
-          return;
-        }
+      } catch (_) {}
 
-        applyVerifiedMember(data.member);
-        renderMatches(data.matches || []);
-        const extra = (data.matches && data.matches.length > 1) ? ` (${data.matches.length} matches, pick yours below)` : "";
-        setStatus(`✓ Verified ${data.member.callsign} (${data.member.handle})${extra}`, "ok");
-        if (PX.audio.ready) PX.audio.ready();
-        else PX.audio.blip(1320, 0.07, 0.04);
-      } catch (_) {
-        setStatus("Verification offline. Check your connection or try again shortly.", "err");
-      } finally {
-        if (pfVerifyBtn) pfVerifyBtn.disabled = false;
+      if (!keepInspect) {
+        if (authState.authenticated && authState.inServer && authState.member) {
+          if (pfScanBanner) pfScanBanner.hidden = true;
+          setDisplayedMember(authState.member, false);
+          setStatus(`✓ Discord verified as ${authState.member.callsign} (${authState.member.handle}). Only you can edit and download your pass.`, "ok");
+        } else if (authState.authenticated && !authState.inServer) {
+          setDisplayedMember(null, false);
+          const uname = (authState.discordUser && authState.discordUser.username) || "your Discord account";
+          setStatus(`Signed in as @${uname}, but you haven't joined Proxima Squad Discord yet. Join first, then click Refresh.`, "err");
+        } else {
+          setDisplayedMember(null, false);
+          setStatus("Sign in with Discord (read-only identity check) to verify your account and mint your personal pass. Only you can edit or download your own Squad Pass.", "");
+        }
+      } else if (displayedMember) {
+        // Re-evaluate owner lock if user was inspecting their own serial
+        isReadOnlyInspect = !(authState.member && authState.member.serial === displayedMember.serial);
+        syncPassUi();
       }
+      return authState;
     }
+
+    pfQrBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        if (isReadOnlyInspect) return;
+        qrMode = b.dataset.qr === "discord" ? "discord" : "verify";
+        pfQrBtns.forEach((el) => el.classList.toggle("is-active", el.dataset.qr === qrMode));
+        redrawPass();
+        PX.audio.blip(qrMode === "verify" ? 1020 : 840, 0.04, 0.03);
+      });
+    });
 
     if (passForm) {
-      passForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        lookupMember();
-      });
+      passForm.addEventListener("submit", (e) => e.preventDefault());
     }
 
     [pfGame, pfRegion].forEach((el) => {
-      if (el) el.addEventListener("change", redrawPass);
+      if (el) el.addEventListener("change", () => { if (!isReadOnlyInspect) redrawPass(); });
     });
+
+    if (pfRefreshAuth) {
+      pfRefreshAuth.addEventListener("click", async () => {
+        setStatus("Refreshing your live Discord rank via Prox Morgan...", "");
+        await loadMySession(true, false);
+        if (PX.audio && PX.audio.click) PX.audio.click();
+      });
+    }
+
+    if (pfLogout) {
+      pfLogout.addEventListener("click", async () => {
+        try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch (_) {}
+        authState = { authenticated: false, inServer: false, discordUser: null, member: null };
+        authChecked = true;
+        if (pfScanBanner) pfScanBanner.hidden = true;
+        setDisplayedMember(null, false);
+        setStatus("Signed out. Sign in with Discord anytime to verify and mint your personal Squad Pass.", "");
+        if (PX.audio && PX.audio.click) PX.audio.click(0.88);
+      });
+    }
+
+    if (pfBackToMine) {
+      pfBackToMine.addEventListener("click", () => {
+        if (authState.authenticated && authState.inServer && authState.member) {
+          if (pfScanBanner) pfScanBanner.hidden = true;
+          setDisplayedMember(authState.member, false);
+          setStatus(`✓ Returned to your verified pass (${authState.member.callsign}).`, "ok");
+          if (PX.audio && PX.audio.click) PX.audio.click();
+        } else {
+          window.location.href = "/api/auth/login";
+        }
+      });
+    }
 
     if (pfActionAlt) {
       pfActionAlt.addEventListener("click", () => {
-        if (verifiedMember) {
-          clearMember();
-          PX.audio.blip(780, 0.045, 0.03);
-        } else {
-          window.open(PX.cfg.links.discord, "_blank", "noopener");
-          PX.audio.blip(1040, 0.05, 0.035);
-        }
+        window.open(PX.cfg.links.discord, "_blank", "noopener");
+        PX.audio.blip(1040, 0.05, 0.035);
       });
     }
 
     if (pfDownload && passCanvas) {
       pfDownload.addEventListener("click", () => {
+        if (isReadOnlyInspect) return;
+        const isOwner = !!(authState.authenticated && authState.inServer && authState.member && displayedMember && displayedMember.serial === authState.member.serial);
+        if (displayedMember && !isOwner) return;
         redrawPass();
-        const slug = (verifiedMember ? verifiedMember.callsign : "guest")
+        const slug = (isOwner ? displayedMember.callsign : "guest")
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-|-$/g, "") || "member";
@@ -1486,17 +1505,44 @@
       });
     }
 
-    syncLockedUi();
+    syncPassUi();
+    // Quietly check existing signed Discord session in background on boot
+    loadMySession(false, false);
 
-    PX.openPassModal = function () {
-      redrawPass();
+    PX.openPassModal = async function () {
+      if (pfScanBanner) pfScanBanner.hidden = true;
       if (PX.openModal && passModal) PX.openModal(passModal);
-      if (pfLookup && !verifiedMember) setTimeout(() => pfLookup.focus(), 120);
+      if (isReadOnlyInspect) {
+        if (authState.authenticated && authState.inServer && authState.member) {
+          setDisplayedMember(authState.member, false);
+        } else {
+          setDisplayedMember(null, false);
+        }
+      }
+      redrawPass();
+      await loadMySession(true, false);
       if (PX.audio.menu) PX.audio.menu(true);
       else PX.audio.blip(1040, 0.05, 0.04);
     };
 
-    /* ---------- Auto-Verify Scanned QR Serial (?pass=PRX-XXXX-XXXX) ---------- */
+    PX.handlePassAuthReturn = async function (code) {
+      if (pfScanBanner) pfScanBanner.hidden = true;
+      if (PX.openModal && passModal) PX.openModal(passModal);
+      redrawPass();
+      if (code === "ok") {
+        setStatus("Discord identity confirmed. Loading your live Prox Morgan rank...", "");
+        await loadMySession(true, false);
+        if (authState.inServer && PX.audio && PX.audio.ready) PX.audio.ready();
+      } else if (code === "cancelled") {
+        await loadMySession(false, false);
+        setStatus("Discord sign-in cancelled. Click Verify with Discord whenever you're ready.", "");
+      } else {
+        await loadMySession(false, false);
+        setStatus("Discord verification didn't complete. Please try clicking Verify with Discord again.", "err");
+      }
+    };
+
+    /* ---------- Read-Only Verification for Scanned QR / Star / Ask Serial (?pass=PRX-XXXX-XXXX) ---------- */
     PX.verifyPassBySerial = async function (rawSerial) {
       const serial = String(rawSerial || "").trim().toUpperCase();
       if (!serial) return;
@@ -1510,6 +1556,8 @@
       if (PX.openModal && passModal) PX.openModal(passModal);
       redrawPass();
 
+      await loadMySession(false, true);
+
       try {
         const endpoint = (PX.cfg.pass && PX.cfg.pass.memberEndpoint) || "/api/member";
         const r = await fetch(`${endpoint}?serial=${encodeURIComponent(serial)}`, { cache: "no-store" });
@@ -1521,25 +1569,25 @@
           return;
         }
         if (!data.found || !data.member) {
-          verifiedMember = null;
-          loadedAvatarImg = null;
-          syncLockedUi();
-          redrawPass();
+          setDisplayedMember(null, false);
           if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
           if (pfScanTitle) pfScanTitle.textContent = `✕ PASS NOT RECOGNIZED (${serial})`;
           if (pfScanSub) pfScanSub.textContent = "This serial does not match an active Proxima Squad member, or they have left the server.";
           return;
         }
 
-        applyVerifiedMember(data.member);
-        if (pfLookup) pfLookup.value = data.member.callsign || "";
+        const isOwner = !!(authState.member && authState.member.serial === data.member.serial);
+        setDisplayedMember(data.member, !isOwner);
         if (pfScanBanner) pfScanBanner.classList.remove("is-invalid");
-        if (pfScanTitle) pfScanTitle.textContent = "✓ AUTHENTIC PROXIMA SQUAD PASS · VERIFIED LIVE";
+        if (pfScanTitle) {
+          pfScanTitle.textContent = isOwner
+            ? "✓ YOUR AUTHENTIC PROXIMA SQUAD PASS · OWNER VERIFIED"
+            : "✓ AUTHENTIC PROXIMA SQUAD PASS · VERIFIED LIVE (READ-ONLY)";
+        }
         if (pfScanSub) {
           const liveNote = data.member.online ? "Currently online in Discord" : "Verified active server member";
           pfScanSub.textContent = `${data.member.callsign} (${data.member.handle}) · ${data.member.rank} · ${data.member.voiceTime} in VC · ${liveNote}.`;
         }
-        setStatus(`✓ QR Serial ${serial} verified live via Prox Morgan.`, "ok");
       } catch (_) {
         if (pfScanBanner) pfScanBanner.classList.add("is-invalid");
         if (pfScanTitle) pfScanTitle.textContent = "✕ VERIFICATION OFFLINE";
